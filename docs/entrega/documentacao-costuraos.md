@@ -44,8 +44,7 @@ Este documento descreve o **CosturaOS**, um sistema de ordens de serviço para u
 | Casos de uso (diagrama UML e especificações) | Seção 4 |
 | Diagrama de classes (UML)          | Seção 5         |
 | Diagrama Entidade-Relacionamento   | Seção 6         |
-| Máquina de estados e diagrama de sequência | Apêndices A e B |
-| Dicionário de dados completo       | Apêndice C      |
+| Dicionário de dados completo       | Apêndice A      |
 
 ## Siglas
 
@@ -65,7 +64,7 @@ Este documento descreve o **CosturaOS**, um sistema de ordens de serviço para u
 
 | Ferramenta  | Uso                                                        |
 |-------------|------------------------------------------------------------|
-| Lucidchart  | Diagramas UML (casos de uso, classes, estados, sequência) e DER |
+| Lucidchart  | Diagramas UML (casos de uso e classes) e DER                |
 | PlantUML    | Versão em texto dos diagramas, guardada no repositório      |
 | GitHub      | Versionamento da documentação e do código                  |
 
@@ -397,7 +396,7 @@ Todos os casos de uso do técnico têm como pré-condição o operador estar aut
 
 ![Figura 2 — Diagrama de classes de domínio do CosturaOS](img/02-diagrama-classes.png){width=100%}
 
-O diagrama mostra os atributos e operações principais de cada classe. A lista completa de campos está no dicionário de dados (Apêndice C).
+O diagrama mostra os atributos e operações principais de cada classe. A lista completa de campos está no dicionário de dados (Apêndice A).
 
 ## Classes
 
@@ -440,7 +439,7 @@ O diagrama mostra os atributos e operações principais de cada classe. A lista 
 
 ![Figura 3 — DER lógico do CosturaOS (colunas principais)](img/05-der-logico.png){width=100%}
 
-A figura mostra as chaves e as colunas principais de cada tabela, com os mesmos nomes do script do banco (`schema.sql`). Todas as colunas, tipos e obrigatoriedades estão no Apêndice C.
+A figura mostra as chaves e as colunas principais de cada tabela, com os mesmos nomes do script do banco (`schema.sql`). Todas as colunas, tipos e obrigatoriedades estão no Apêndice A.
 
 **Como ler as linhas (notação pé de galinha):** dois traços (‖) significam **exatamente um**; círculo com pé de galinha significa **zero ou muitos**; traço com pé de galinha significa **um ou muitos**. **PK** é chave primária, **FK** é chave estrangeira e **AK** é valor único.
 
@@ -465,33 +464,7 @@ A figura mostra as chaves e as colunas principais de cada tabela, com os mesmos 
 - Itens, checklist e histórico são apagados junto com a OS (`CASCADE`); clientes, máquinas e OS com pagamento não podem ser apagados enquanto tiverem vínculos (`RESTRICT`).
 - O banco só libera os dados a operadores autenticados. O portal público usa uma consulta própria, que devolve apenas dados não sensíveis.
 
-# Apêndice A — Máquina de estados da OS {-}
-
-![Figura 4 — Ciclo de vida da Ordem de Serviço](img/03-maquina-estados.png){width=100%}
-
-| Estado               | O que significa                                                | Como sai                                                      |
-|----------------------|----------------------------------------------------------------|---------------------------------------------------------------|
-| Recebida             | Máquina entrou com checklist conferido.                        | Técnico aloca na bancada → Em Diagnóstico                      |
-| Em Diagnóstico       | Técnico avalia o defeito e prepara laudo e orçamento.          | Orçamento pronto → Aguardando Aprovação                        |
-| Aguardando Aprovação | Orçamento enviado ao cliente.                                  | Aprovado → Em Bancada; reprovado → Recusada                    |
-| Em Bancada           | Reparo em andamento (Executando Reparo ⇄ Aguardando Peça).     | Testes concluídos → Pronta, com aviso pelo WhatsApp            |
-| Pronta               | Máquina testada, aguardando retirada.                          | Devolução conferida e OS paga → Entregue, com garantia         |
-| Recusada             | Cliente não aprovou o orçamento.                               | Devolução conferida → Entregue, sem garantia                   |
-| Entregue             | Máquina devolvida ao cliente. Estado final.                    | —                                                             |
-
-# Apêndice B — Diagrama de sequência: abertura de OS {-}
-
-![Figura 5 — Sequência da abertura de OS e envio do comprovante](img/04-diagrama-sequencia.png){width=100%}
-
-| Passos | O que acontece                                                                                         |
-|--------|--------------------------------------------------------------------------------------------------------|
-| 1 a 3  | O técnico informa o telefone; a API busca ou cadastra o cliente no banco.                              |
-| 4 e 5  | O técnico preenche máquina, checklist e tempo; a interface envia a OS para a API.                       |
-| 6 a 8  | Em uma única transação, o banco grava máquina, OS, checklist e histórico, e devolve o número da OS.    |
-| 9 e 10 | A interface abre o WhatsApp com o comprovante pronto (`wa.me`); o técnico confirma o envio.            |
-| 11     | A OS aparece no painel da bancada.                                                                     |
-
-# Apêndice C — Dicionário de dados {-}
+# Apêndice A — Dicionário de dados {-}
 
 Convenções: chaves primárias `id` do tipo UUID; datas em `TIMESTAMPTZ` (UTC); "Sim" na coluna Obrigatório significa `NOT NULL`.
 

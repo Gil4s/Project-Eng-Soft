@@ -1,0 +1,28 @@
+@startuml
+skinparam roundcorner 10
+skinparam state {
+  BackgroundColor LightYellow
+  BorderColor DarkOrange
+}
+
+[*] --> Recebida : Equipamento recebido no balcão\n[Checklist de acessórios conferido]
+
+Recebida --> EmDiagnostico : Técnico aloca na bancada
+EmDiagnostico --> AguardandoAprovacao : Laudo e orçamento elaborados
+
+AguardandoAprovacao --> EmBancada : Orçamento aprovado pelo cliente\n[Disparo via WhatsApp]
+AguardandoAprovacao --> Recusada : Orçamento reprovado
+
+state EmBancada {
+  [*] --> ExecutandoReparo
+  ExecutandoReparo --> AguardandoPeca : Peça indisponível no estoque
+  AguardandoPeca --> ExecutandoReparo : Peça entregue à oficina
+  ExecutandoReparo --> [*] : Testes e calibração OK
+}
+
+EmBancada --> Pronta : Equipamento pronto para retirada\n[Aviso WhatsApp disparado]
+Recusada --> Entregue : Equipamento retirado sem reparo
+Pronta --> Entregue : Checkout realizado\n[PIX/Cartão Sandbox liquidado]
+
+Entregue --> [*] : Emitido Termo de Garantia (90 dias)
+@enduml

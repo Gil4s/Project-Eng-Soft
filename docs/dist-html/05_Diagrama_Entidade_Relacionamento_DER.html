@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Diagrama Entidade-Relacionamento — CosturaOS</title><style>
+@page { size: A4; margin: 10mm 12mm 10mm 12mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; color: #0f172a; background: #fff; line-height: 1.34; font-size: 8.5pt; margin: 0; padding: 0; }
+.header { border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; }
+.header h1 { font-size: 11.5pt; color: #1e3a8a; margin: 0 0 1px 0; text-transform: uppercase; font-weight: 800; letter-spacing: 0.2px; }
+.header h2 { font-size: 8.8pt; color: #334155; font-weight: 600; margin: 0 0 1px 0; }
+.header .doc-type { font-size: 8.2pt; color: #2563eb; font-weight: 700; }
+.meta { text-align: right; font-size: 7.5pt; color: #475569; line-height: 1.25; }
+.meta strong { color: #0f172a; }
+.sec-title { font-size: 9.5pt; color: #1e3a8a; font-weight: 800; border-left: 3.5px solid #2563eb; padding-left: 5px; margin: 7px 0 4px 0; text-transform: uppercase; }
+.sub-title { font-size: 8.6pt; color: #0f172a; font-weight: 700; margin: 5px 0 2px 0; }
+p { margin: 0 0 4px 0; text-align: justify; }
+ul { margin: 2px 0 4px 0; padding-left: 15px; }
+li { margin-bottom: 1.5px; text-align: justify; }
+table { width: 100%; border-collapse: collapse; margin: 5px 0 6px 0; font-size: 7.7pt; }
+th, td { border: 1px solid #cbd5e1; padding: 3.5px 5px; text-align: left; vertical-align: middle; }
+th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+tr:nth-child(even) td { background: #f8fafc; }
+.th-dark th { background: #1e3a8a; color: #ffffff; }
+.box-highlight { background: #f0fdf4; border: 1px solid #86efac; border-left: 3.5px solid #16a34a; border-radius: 3px; padding: 5px 8px; margin: 5px 0; font-size: 8pt; }
+.box-callout { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 3.5px solid #2563eb; border-radius: 3px; padding: 5px 8px; margin: 5px 0; font-size: 8pt; }
+.box-member { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3.5px solid #0284c7; border-radius: 4px; padding: 6px 9px; margin-bottom: 7px; }
+.box-member-title { font-weight: 800; color: #1e3a8a; font-size: 8.3pt; margin-bottom: 2px; }
+.diagram-wrap { margin: 5px 0 6px 0; text-align: center; }
+.diagram-caption { font-size: 7.2pt; font-weight: 700; color: #475569; margin-top: 2px; text-transform: uppercase; }
+svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.footer { border-top: 1px solid #cbd5e1; padding-top: 3px; font-size: 7pt; color: #64748b; display: flex; justify-content: space-between; margin-top: 6px; }
+.badge { display: inline-block; padding: 1px 4px; border-radius: 2px; font-size: 7pt; font-weight: 700; text-transform: uppercase; }
+.b-blue { background: #e0e7ff; color: #3730a3; }
+.b-green { background: #dcfce7; color: #166534; }
+.b-amber { background: #fef3c7; color: #92400e; }
+.page-break { page-break-before: always; }
+</style></head><body>
+<div class="header">
+  <div>
+    <h1>Universidade Federal Rural do Semi-Árido — UFERSA</h1>
+    <h2>Engenharia de Software 2026.2 | Sistema CosturaOS</h2>
+    <div class="doc-type">Documento 05 — Diagrama Entidade-Relacionamento (DER Lógico)</div>
+  </div>
+  <div class="meta">
+    <strong>Data:</strong> 02/11/2026<br>
+    <strong>Autor:</strong> Equipe CosturaOS<br>
+    <strong>Versão:</strong> 2.0 (Unidade II)
+  </div>
+</div>
+
+<div class="sec-title">1. Modelo Lógico Relacional de Banco de Dados (PostgreSQL / Supabase)</div>
+<div class="diagram-wrap">
+  <svg width="670" height="340" viewBox="0 0 670 340" xmlns="http://www.w3.org/2000/svg">
+    <!-- CLIENTE -->
+    <rect x="5" y="10" width="165" height="110" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+    <rect x="5" y="10" width="165" height="18" fill="#1e3a8a"/>
+    <text x="87" y="22" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">CLIENTE</text>
+    <text x="12" y="38" fill="#b91c1c" font-size="6.5" font-weight="bold">PK  id: UUID</text>
+    <text x="12" y="48" fill="#0f172a" font-size="6.5">     nome: VARCHAR(150)</text>
+    <text x="12" y="58" fill="#0f172a" font-size="6.5">     telefone: VARCHAR(20)</text>
+    <text x="12" y="68" fill="#0f172a" font-size="6.5">     whatsapp: VARCHAR(20)</text>
+    <text x="12" y="78" fill="#0f172a" font-size="6.5">     cpf_cnpj: VARCHAR(20)</text>
+    <text x="12" y="88" fill="#0f172a" font-size="6.5">     endereco: TEXT</text>
+    <text x="12" y="98" fill="#64748b" font-size="6.5">     criado_em: TIMESTAMPTZ</text>
+
+    <!-- EQUIPAMENTO -->
+    <rect x="5" y="155" width="165" height="120" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+    <rect x="5" y="155" width="165" height="18" fill="#1e3a8a"/>
+    <text x="87" y="167" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">EQUIPAMENTO</text>
+    <text x="12" y="183" fill="#b91c1c" font-size="6.5" font-weight="bold">PK  id: UUID</text>
+    <text x="12" y="193" fill="#0369a1" font-size="6.5" font-weight="bold">FK  cliente_id: UUID</text>
+    <text x="12" y="203" fill="#0f172a" font-size="6.5">     tipo_maquina: VARCHAR(50)</text>
+    <text x="12" y="213" fill="#0f172a" font-size="6.5">     marca: VARCHAR(80)</text>
+    <text x="12" y="223" fill="#0f172a" font-size="6.5">     modelo: VARCHAR(80)</text>
+    <text x="12" y="233" fill="#0f172a" font-size="6.5">     numero_serie: VARCHAR(100)</text>
+    <text x="12" y="243" fill="#0f172a" font-size="6.5">     estado_conservacao: TEXT</text>
+    <text x="12" y="253" fill="#64748b" font-size="6.5">     criado_em: TIMESTAMPTZ</text>
+
+    <line x1="87" y1="120" x2="87" y2="155" stroke="#0f172a" stroke-width="1.2"/>
+    <circle cx="87" cy="123" r="2.5" fill="#ffffff" stroke="#0f172a"/>
+    <path d="M 82 150 L 87 155 L 92 150" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+
+    <!-- ORDEM_SERVICO -->
+    <rect x="225" y="10" width="200" height="195" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+    <rect x="225" y="10" width="200" height="18" fill="#1e3a8a"/>
+    <text x="325" y="22" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">ORDEM_SERVICO</text>
+    <text x="232" y="38" fill="#b91c1c" font-size="6.5" font-weight="bold">PK  id: UUID</text>
+    <text x="232" y="48" fill="#0f172a" font-size="6.5">UK  numero_os: VARCHAR(30)</text>
+    <text x="232" y="58" fill="#0369a1" font-size="6.5" font-weight="bold">FK  cliente_id: UUID</text>
+    <text x="232" y="68" fill="#0369a1" font-size="6.5" font-weight="bold">FK  equipamento_id: UUID</text>
+    <text x="232" y="78" fill="#0f172a" font-size="6.5">     status: VARCHAR(30)</text>
+    <text x="232" y="88" fill="#0f172a" font-size="6.5">     classificacao_tempo: VARCHAR(30)</text>
+    <text x="232" y="98" fill="#0f172a" font-size="6.5">     defeito_relatado: TEXT</text>
+    <text x="232" y="108" fill="#0f172a" font-size="6.5">     laudo_tecnico: TEXT</text>
+    <text x="232" y="118" fill="#0f172a" font-size="6.5">     data_entrada: TIMESTAMPTZ</text>
+    <text x="232" y="128" fill="#0f172a" font-size="6.5">     previsao_entrega: TIMESTAMPTZ</text>
+    <text x="232" y="138" fill="#0f172a" font-size="6.5">     data_conclusao: TIMESTAMPTZ</text>
+    <text x="232" y="148" fill="#0f172a" font-size="6.5">     valor_servicos: NUMERIC(10,2)</text>
+    <text x="232" y="158" fill="#0f172a" font-size="6.5">     valor_pecas: NUMERIC(10,2)</text>
+    <text x="232" y="168" fill="#0f172a" font-size="6.5">     valor_desconto: NUMERIC(10,2)</text>
+    <text x="232" y="178" fill="#15803d" font-size="6.5" font-weight="bold">     valor_total: NUMERIC(10,2)</text>
+
+    <line x1="170" y1="58" x2="225" y2="58" stroke="#0f172a" stroke-width="1.2"/>
+    <path d="M 220 53 L 225 58 L 220 63" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+
+    <line x1="170" y1="210" x2="245" y2="210" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="245" y1="210" x2="245" y2="205" stroke="#0f172a" stroke-width="1.2"/>
+    <path d="M 240 205 L 245 200 L 250 205" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+
+    <!-- CHECKLIST -->
+    <rect x="475" y="10" width="185" height="120" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+    <rect x="475" y="10" width="185" height="18" fill="#1e3a8a"/>
+    <text x="567" y="22" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">CHECKLIST_ACESSORIOS</text>
+    <text x="482" y="38" fill="#b91c1c" font-size="6.5" font-weight="bold">PK  id: UUID</text>
+    <text x="482" y="48" fill="#0369a1" font-size="6.5" font-weight="bold">FK  ordem_servico_id: UUID (UK)</text>
+    <text x="482" y="58" fill="#0f172a" font-size="6.5">     pedal_eletrico: BOOLEAN</text>
+    <text x="482" y="68" fill="#0f172a" font-size="6.5">     cabo_forca: BOOLEAN</text>
+    <text x="482" y="78" fill="#0f172a" font-size="6.5">     caixa_bobina: BOOLEAN</text>
+    <text x="482" y="88" fill="#0f172a" font-size="6.5">     qtd_bobinas: INT</text>
+    <text x="482" y="98" fill="#0f172a" font-size="6.5">     calcador_instalado: BOOLEAN</text>
+    <text x="482" y="108" fill="#0f172a" font-size="6.5">     calcadores_adicionais: TEXT</text>
+    <text x="482" y="118" fill="#0f172a" font-size="6.5">     bastidores_bordar: TEXT</text>
+
+    <line x1="425" y1="68" x2="475" y2="68" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="435" y1="64" x2="435" y2="72" stroke="#0f172a"/>
+    <line x1="465" y1="64" x2="465" y2="72" stroke="#0f172a"/>
+
+    <!-- ITEM_SERVICO_PECA -->
+    <rect x="475" y="150" width="185" height="95" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+    <rect x="475" y="150" width="185" height="18" fill="#1e3a8a"/>
+    <text x="567" y="162" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">ITEM_SERVICO_PECA</text>
+    <text x="482" y="178" fill="#b91c1c" font-size="6.5" font-weight="bold">PK  id: UUID</text>
+    <text x="482" y="188" fill="#0369a1" font-size="6.5" font-weight="bold">FK  ordem_servico_id: UUID</text>
+    <text x="482" y="198" fill="#0f172a" font-size="6.5">     tipo: VARCHAR(20) (servico|peca)</text>
+    <text x="482" y="208" fill="#0f172a" font-size="6.5">     descricao: VARCHAR(150)</text>
+    <text x="482" y="218" fill="#0f172a" font-size="6.5">     quantidade: INT</text>
+    <text x="482" y="228" fill="#0f172a" font-size="6.5">     valor_unitario: NUMERIC(10,2)</text>
+    <text x="482" y="238" fill="#15803d" font-size="6.5">     subtotal: NUMERIC(10,2)</text>
+
+    <line x1="425" y1="140" x2="455" y2="140" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="455" y1="140" x2="455" y2="188" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="455" y1="188" x2="475" y2="188" stroke="#0f172a" stroke-width="1.2"/>
+    <path d="M 470 183 L 475 188 L 470 193" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+
+    <!-- HISTORICO -->
+    <rect x="225" y="235" width="200" height="90" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+    <rect x="225" y="235" width="200" height="18" fill="#1e3a8a"/>
+    <text x="325" y="247" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">HISTORICO_STATUS</text>
+    <text x="232" y="263" fill="#b91c1c" font-size="6.5" font-weight="bold">PK  id: UUID</text>
+    <text x="232" y="273" fill="#0369a1" font-size="6.5" font-weight="bold">FK  ordem_servico_id: UUID</text>
+    <text x="232" y="283" fill="#0f172a" font-size="6.5">     status_anterior: VARCHAR(30)</text>
+    <text x="232" y="293" fill="#0f172a" font-size="6.5">     status_novo: VARCHAR(30)</text>
+    <text x="232" y="303" fill="#0f172a" font-size="6.5">     responsavel: VARCHAR(100)</text>
+    <text x="232" y="313" fill="#64748b" font-size="6.5">     data_mudanca: TIMESTAMPTZ</text>
+
+    <line x1="325" y1="205" x2="325" y2="235" stroke="#0f172a" stroke-width="1.2"/>
+    <path d="M 320 230 L 325 235 L 330 230" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+
+    <!-- PAGAMENTO -->
+    <rect x="475" y="260" width="185" height="75" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
+    <rect x="475" y="260" width="185" height="18" fill="#1e3a8a"/>
+    <text x="567" y="272" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">PAGAMENTO</text>
+    <text x="482" y="288" fill="#b91c1c" font-size="6.5" font-weight="bold">PK  id: UUID</text>
+    <text x="482" y="298" fill="#0369a1" font-size="6.5" font-weight="bold">FK  ordem_servico_id: UUID</text>
+    <text x="482" y="308" fill="#0f172a" font-size="6.5">     metodo: VARCHAR(30) | valor: NUMERIC</text>
+    <text x="482" y="318" fill="#0f172a" font-size="6.5">     status: VARCHAR(30) | gateway_id: VARCHAR</text>
+  </svg>
+  <div class="diagram-caption">Figura 3 — Diagrama Entidade-Relacionamento Lógico (DER)</div>
+</div>
+
+<div class="footer">
+  <span>UFERSA — Engenharia de Software 2026.2 | CosturaOS</span>
+  <span>Documento 05 — DER • Página 1 de 1</span>
+</div>
+</body></html>

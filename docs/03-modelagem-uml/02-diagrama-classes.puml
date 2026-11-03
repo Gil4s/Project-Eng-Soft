@@ -1,0 +1,118 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam roundcorner 5
+
+class Cliente {
+  + id: UUID
+  + nome: String
+  + telefone: String
+  + whatsapp: String
+  + cpfCnpj: String
+  + endereco: String
+  + criadoEm: DateTime
+  --
+  + cadastrar(): void
+  + atualizar(): void
+  + listarEquipamentos(): List<Equipamento>
+  + buscarPorTelefone(tel: String): Cliente
+}
+
+class Equipamento {
+  + id: UUID
+  + clienteId: UUID
+  + tipo: TipoMaquina
+  + marca: String
+  + modelo: String
+  + numeroSerie: String
+  + estadoConservacao: String
+  --
+  + vincularCliente(c: Cliente): void
+  + obterHistoricoOS(): List<OrdemServico>
+}
+
+class ChecklistAcessorios {
+  + id: UUID
+  + ordemServicoId: UUID
+  + pedalEletrico: Boolean
+  + caboForca: Boolean
+  + caixaBobina: Boolean
+  + qtdBobinas: Integer
+  + calcadorInstalado: Boolean
+  + calcadoresAdicionais: String
+  + bastidoresBordar: String
+  + outrosItens: String
+  --
+  + conferirEntrada(): void
+  + conferirDevolucao(): Boolean
+  + gerarRelatorioPerifericos(): String
+}
+
+class OrdemServico {
+  + id: UUID
+  + numeroOS: String
+  + clienteId: UUID
+  + equipamentoId: UUID
+  + status: StatusOS
+  + classificacaoTempo: TipoTempo
+  + defeitoRelatado: String
+  + laudoTecnico: String
+  + dataEntrada: DateTime
+  + previsaoEntrega: DateTime
+  + dataConclusao: DateTime
+  + valorTotal: Decimal
+  --
+  + abrirOS(c, eq, check, tempo): OrdemServico
+  + triarComplexidade(t: TipoTempo): void
+  + adicionarItem(item: ItemServicoPeca): void
+  + atualizarStatus(novoStatus: StatusOS): void
+  + calcularTotal(): Decimal
+  + emitirTermoGarantia(): Documento
+}
+
+class ItemServicoPeca {
+  + id: UUID
+  + ordemServicoId: UUID
+  + tipo: TipoItem
+  + descricao: String
+  + quantidade: Integer
+  + valorUnitario: Decimal
+  + subtotal: Decimal
+  --
+  + calcularSubtotal(): Decimal
+}
+
+class HistoricoStatus {
+  + id: UUID
+  + ordemServicoId: UUID
+  + statusAnterior: StatusOS
+  + statusNovo: StatusOS
+  + observacao: String
+  + dataMudanca: DateTime
+  + responsavel: String
+  --
+  + registrarTransicao(): void
+}
+
+class Pagamento {
+  + id: UUID
+  + ordemServicoId: UUID
+  + metodo: MetodoPagamento
+  + status: StatusPagamento
+  + idGatewaySandbox: String
+  + valor: Decimal
+  + dataPagamento: DateTime
+  --
+  + gerarPixSandbox(): String
+  + confirmarRecebimento(): void
+}
+
+Cliente "1" -- "0..*" Equipamento : possui >
+Cliente "1" -- "0..*" OrdemServico : solicita >
+Equipamento "1" -- "0..*" OrdemServico : objeto da >
+OrdemServico "1" *-- "1" ChecklistAcessorios : contém
+OrdemServico "1" *-- "1..*" ItemServicoPeca : discrimina
+OrdemServico "1" -- "1..*" HistoricoStatus : registra >
+OrdemServico "1" -- "0..*" Pagamento : liquida >
+
+@enduml

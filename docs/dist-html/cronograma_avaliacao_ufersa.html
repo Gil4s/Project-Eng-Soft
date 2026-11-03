@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Plano de Desenvolvimento e Avaliação de Cronograma — Engenharia de Software UFERSA 2026.2</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm 14mm 10mm 14mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.35;
+      font-size: 9.5pt;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .header-left h1 {
+      font-size: 13.5pt;
+      color: #1e3a8a;
+      margin: 0 0 2px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .header-left h2 {
+      font-size: 10pt;
+      color: #334155;
+      font-weight: 600;
+      margin: 0 0 4px 0;
+    }
+    .header-right {
+      text-align: right;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    .header-right strong {
+      color: #0f172a;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-ufersa {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .badge-success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    h3 {
+      font-size: 10.5pt;
+      color: #1e3a8a;
+      border-left: 3.5px solid #2563eb;
+      padding-left: 6px;
+      margin: 10px 0 6px 0;
+    }
+    p {
+      margin: 0 0 6px 0;
+      text-align: justify;
+      font-size: 9pt;
+    }
+    .calendar-highlight {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 4px solid #16a34a;
+      border-radius: 4px;
+      padding: 7px 10px;
+      margin: 6px 0 10px 0;
+      font-size: 8.8pt;
+    }
+    .calendar-highlight strong {
+      color: #15803d;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 8px 0;
+      font-size: 8.5pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4.5px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 8.5pt;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .timeline-table th {
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+    .eval-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      background: #ffffff;
+    }
+    .eval-title {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      border-bottom: 1px dashed #e2e8f0;
+      padding-bottom: 3px;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 12px;
+      font-size: 8pt;
+      margin-bottom: 6px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .box {
+      width: 11px;
+      height: 11px;
+      border: 1.2px solid #475569;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .signature-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 8pt;
+      color: #475569;
+    }
+    .signature-line {
+      width: 190px;
+      border-top: 1px solid #94a3b8;
+      text-align: center;
+      padding-top: 1px;
+      font-size: 7.5pt;
+    }
+    .rules-list {
+      margin: 4px 0 8px 0;
+      padding-left: 16px;
+      font-size: 8.8pt;
+    }
+    .rules-list li {
+      margin-bottom: 3px;
+    }
+    .footer {
+      margin-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 4px;
+      font-size: 7.5pt;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PÁGINA 1: CALENDÁRIO, EQUIPE E CRONOGRAMA -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Universidade Federal Rural do Semi-Árido — UFERSA</h1>
+      <h2>Disciplina: Engenharia de Software | Semestre Letivo 2026.2</h2>
+      <div>
+        <span class="badge badge-ufersa">Projeto Prático</span>
+        <span class="badge badge-success">CosturaOS — Manutenção de Máquinas</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <strong>Plano & Avaliação de Cronograma</strong><br>
+      Data: 01/10/2026 | Versão: 1.0<br>
+      Tech Lead: Guilherme Silva Aguiar (Gil)
+    </div>
+  </div>
+
+  <h3>1. Validação Institucional do Calendário Acadêmico (UFERSA 2026.2)</h3>
+  <p>
+    Para resguardar o time de sobrecargas de final de período e garantir que todo o escopo seja concluído antes das avaliações finais, o cronograma foi calibrado estritamente sobre as datas oficiais aprovadas pelo CONSEPE/UFERSA:
+  </p>
+
+  <div class="calendar-highlight">
+    <strong>Parâmetros Oficiais do Calendário Acadêmico UFERSA 2026.2:</strong><br>
+    • <strong>Aulas Regulares:</strong> 03/08/2026 a 07/12/2026 &nbsp;|&nbsp; 
+    • <strong>Exames Finais (Recuperação):</strong> 08/12 a 15/12/2026 &nbsp;|&nbsp; 
+    • <strong>Consolidação no SIGAA:</strong> 18/12/2026<br>
+    <strong>Aplicação da Margem de Segurança Exigida (15 a 20 dias de antecedência):</strong><br>
+    A data limite de entrega oficial e congelamento do código foi cravada em <strong>20 de Novembro de 2026 (Sexta-feira)</strong>. Isso assegura <strong>17 dias corridos de folga antes do fim das aulas (07/12)</strong> e <strong>25 dias antes dos Exames Finais (08/12)</strong>, permitindo avaliação tranquila pelo docente e apresentação formal sem correria.
+  </div>
+
+  <h3>2. Matriz de Atribuições da Equipe (5 Integrantes)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 28%;">Integrante</th>
+        <th style="width: 22%;">Papel Formal</th>
+        <th style="width: 38%;">Módulo / Foco Técnico Principal</th>
+        <th style="width: 12%;">Carga</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Guilherme Silva Aguiar (Gil)</strong></td>
+        <td>Tech Lead & Arquiteto</td>
+        <td>Arquitetura, DevOps/CI-CD, Backend Core, Code Review e Envoltório Tauri v2.</td>
+        <td>12h / sem</td>
+      </tr>
+      <tr>
+        <td><strong>João Victor F. da Silva</strong></td>
+        <td>Frontend Developer</td>
+        <td>Telas em React/Tailwind, componentes shadcn/ui, recepção e UX de OS.</td>
+        <td>8h / sem</td>
+      </tr>
+      <tr>
+        <td><strong>Lucas Assis da Costa Pereira</strong></td>
+        <td>Full Stack Developer</td>
+        <td>Regras de negócio, endpoints de API e catálogo de máquinas de costura e bordar.</td>
+        <td>8h / sem</td>
+      </tr>
+      <tr>
+        <td><strong>Anderson da Cruz Almeida</strong></td>
+        <td>Full Stack Developer</td>
+        <td>Fluxo e status de bancada, histórico por número de série e validações técnicas.</td>
+        <td>8h / sem</td>
+      </tr>
+      <tr>
+        <td><strong>Roniere Freire de Oliveira Jr.</strong></td>
+        <td>Full Stack Developer</td>
+        <td>Módulo de clientes, laudo técnico, orçamentos, integração de WhatsApp e relatórios.</td>
+        <td>8h / sem</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3. Cronograma de Desenvolvimento (Outubro a Novembro de 2026)</h3>
+  <table class="timeline-table">
+    <thead>
+      <tr>
+        <th style="width: 15%;">Período</th>
+        <th style="width: 25%;">Etapa de Engenharia</th>
+        <th style="width: 46%;">Entregáveis e Objetivos Práticos</th>
+        <th style="width: 14%;">Responsáveis</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Semana 1 e 2</strong><br><small>29/09 a 09/10</small></td>
+        <td><strong>Fase 1: Concepção & Requisitos</strong></td>
+        <td>Entrevista com o cliente da oficina, Documento de Visão, especificação de Requisitos Funcionais e Casos de Uso.</td>
+        <td>Toda a equipe</td>
+      </tr>
+      <tr>
+        <td><strong>Semana 3 e 4</strong><br><small>10/10 a 20/10</small></td>
+        <td><strong>Fase 2: Modelagem & Setup</strong></td>
+        <td>Diagramas UML no Lucidchart (Classes, Casos de Uso, Sequência). Setup do repositório (Vite + React + Tailwind + Supabase).</td>
+        <td>Gil + Equipe</td>
+      </tr>
+      <tr>
+        <td><strong>Semana 5</strong><br><small>21/10 a 30/10</small></td>
+        <td><strong>Sprint 1: Núcleo Cadastros (MVP 1)</strong></td>
+        <td>Autenticação, cadastro/busca de clientes e cadastro de máquinas (marcas, modelos e checklist de acessórios deixados).</td>
+        <td>João, Lucas e Gil</td>
+      </tr>
+      <tr>
+        <td><strong>Semana 6 e 7</strong><br><small>31/10 a 10/11</small></td>
+        <td><strong>Sprint 2: Ordem de Serviço & Bancada</strong></td>
+        <td>Abertura de OS, categorização (40 min vs 4h), controle de bancada, laudo técnico, peças trocadas e orçamentos.</td>
+        <td>Anderson, Roniere, Lucas e João</td>
+      </tr>
+      <tr>
+        <td><strong>Semana 8</strong><br><small>11/11 a 17/11</small></td>
+        <td><strong>Sprint 3: Pagamentos & Portal</strong></td>
+        <td>Sandbox de pagamento (PIX Mercado Pago), envio de orçamento no WhatsApp e consulta pública web de status da OS.</td>
+        <td>Gil + Equipe</td>
+      </tr>
+      <tr style="background: #f0fdf4; font-weight: bold;">
+        <td><strong>Marco Final</strong><br><small>18/11 a 20/11</small></td>
+        <td><strong>Homologação & Congelamento</strong></td>
+        <td>Testes integrados, validação com o cliente real, relatório final acadêmico e congelamento do código no GitHub.</td>
+        <td>Toda a equipe</td>
+      </tr>
+      <tr style="background: #fefce8; color: #854d0e;">
+        <td><strong>21/11 a 07/12</strong></td>
+        <td><strong>Margem Livre de Segurança (17 dias)</strong></td>
+        <td>Apresentação em sala de aula e feedback do docente. 100% livre de provas finais ou recuperação!</td>
+        <td>Entrega Feita</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer" style="margin-top: 4px;">
+    Documento oficial da disciplina de Engenharia de Software — UFERSA 2026.2 &nbsp;|&nbsp; Página 1 de 2
+  </div>
+
+  <!-- PÁGINA 2: ACORDO DE TRABALHO E AVALIAÇÃO INDIVIDUAL -->
+  <div class="page-break"></div>
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Engenharia de Software — UFERSA 2026.2</h1>
+      <h2>Acordo Operacional da Equipe e Ficha de Avaliação Individual</h2>
+    </div>
+    <div class="header-right">
+      <strong>CosturaOS</strong><br>Página 2 de 2
+    </div>
+  </div>
+
+  <h3>4. Acordo Operacional e Processo Ágil (Scrumban)</h3>
+  <ul class="rules-list">
+    <li><strong>Reunião Semanal Síncrona:</strong> Toda <strong>terça-feira às 20h00</strong> (Google Meet / Discord) com duração de 45 min. Presença mandatória.</li>
+    <li><strong>Daily Assíncrona no WhatsApp:</strong> Postar até as 18h: <em>1) O que fiz ontem? 2) O que farei hoje? 3) Algum impedimento?</em></li>
+    <li><strong>Fluxo Git Obrigatório:</strong> NUNCA commitar direto na <code>main</code> nem na <code>develop</code>. Criar branch <code>feature/nome-da-tarefa</code> e abrir PR.</li>
+    <li><strong>Code Review Obrigatório:</strong> Nenhum PR será mergeado sem a aprovação do Tech Lead (Gil), garantindo a qualidade do código.</li>
+  </ul>
+
+  <h3>5. Ficha de Avaliação e Aceite Formal do Cronograma</h3>
+  <p style="font-size: 8.5pt; margin-bottom: 6px;">
+    <em>Cada integrante deve validar a viabilidade dos prazos em relação ao calendário acadêmico da UFERSA e assinar o compromisso com a entrega até 20/11/2026.</em>
+  </p>
+
+  <!-- 1. JOAO -->
+  <div class="eval-card">
+    <div class="eval-title">
+      <span>1. João Victor Ferreira da Silva (Frontend Developer)</span>
+      <span style="font-weight: normal; color: #64748b; font-size: 8pt;">Módulo: Recepção, Telas e UX de OS</span>
+    </div>
+    <div class="checkbox-grid">
+      <div class="checkbox-item"><span class="box"></span> Cronograma é viável frente à carga horária do semestre</div>
+      <div class="checkbox-item"><span class="box"></span> Compreendo os entregáveis de Frontend do MVP 1 e MVP 2</div>
+      <div class="checkbox-item"><span class="box"></span> Concordo com a data final em 20/11/2026 (antes da recuperação)</div>
+      <div class="checkbox-item"><span class="box"></span> Comprometo-me com a Daily assíncrona e a reunião de terça</div>
+    </div>
+    <div class="signature-row">
+      <span>Disponibilidade declarada: [ &nbsp; ] 6h a 8h/sem &nbsp; [ &nbsp; ] 8h a 10h/sem</span>
+      <div class="signature-line">Assinatura / De Acordo</div>
+    </div>
+  </div>
+
+  <!-- 2. LUCAS -->
+  <div class="eval-card">
+    <div class="eval-title">
+      <span>2. Lucas Assis da Costa Pereira (Full Stack Developer)</span>
+      <span style="font-weight: normal; color: #64748b; font-size: 8pt;">Módulo: Regras de Equipamentos, Tipagem e APIs</span>
+    </div>
+    <div class="checkbox-grid">
+      <div class="checkbox-item"><span class="box"></span> Cronograma é viável frente à carga horária do semestre</div>
+      <div class="checkbox-item"><span class="box"></span> Compreendo os entregáveis do módulo de máquinas e backend</div>
+      <div class="checkbox-item"><span class="box"></span> Concordo com a data final em 20/11/2026 (antes da recuperação)</div>
+      <div class="checkbox-item"><span class="box"></span> Comprometo-me com o fluxo de PRs e Conventional Commits</div>
+    </div>
+    <div class="signature-row">
+      <span>Disponibilidade declarada: [ &nbsp; ] 6h a 8h/sem &nbsp; [ &nbsp; ] 8h a 10h/sem</span>
+      <div class="signature-line">Assinatura / De Acordo</div>
+    </div>
+  </div>
+
+  <!-- 3. ANDERSON -->
+  <div class="eval-card">
+    <div class="eval-title">
+      <span>3. Anderson da Cruz Almeida (Full Stack Developer)</span>
+      <span style="font-weight: normal; color: #64748b; font-size: 8pt;">Módulo: Fila de Bancada, Validações e Histórico</span>
+    </div>
+    <div class="checkbox-grid">
+      <div class="checkbox-item"><span class="box"></span> Cronograma é viável frente à carga horária do semestre</div>
+      <div class="checkbox-item"><span class="box"></span> Compreendo a máquina de estados da OS (40 min vs 4h)</div>
+      <div class="checkbox-item"><span class="box"></span> Concordo com a data final em 20/11/2026 (antes da recuperação)</div>
+      <div class="checkbox-item"><span class="box"></span> Comprometo-me com a Daily assíncrona e a reunião de terça</div>
+    </div>
+    <div class="signature-row">
+      <span>Disponibilidade declarada: [ &nbsp; ] 6h a 8h/sem &nbsp; [ &nbsp; ] 8h a 10h/sem</span>
+      <div class="signature-line">Assinatura / De Acordo</div>
+    </div>
+  </div>
+
+  <!-- 4. RONIERE -->
+  <div class="eval-card">
+    <div class="eval-title">
+      <span>4. Roniere Freire de Oliveira Junior (Full Stack Developer)</span>
+      <span style="font-weight: normal; color: #64748b; font-size: 8pt;">Módulo: Clientes, Laudo Técnico e Orçamentos</span>
+    </div>
+    <div class="checkbox-grid">
+      <div class="checkbox-item"><span class="box"></span> Cronograma é viável frente à carga horária do semestre</div>
+      <div class="checkbox-item"><span class="box"></span> Compreendo os requisitos de laudo, peças e WhatsApp</div>
+      <div class="checkbox-item"><span class="box"></span> Concordo com a data final em 20/11/2026 (antes da recuperação)</div>
+      <div class="checkbox-item"><span class="box"></span> Comprometo-me com as entregas nos prazos estipulados</div>
+    </div>
+    <div class="signature-row">
+      <span>Disponibilidade declarada: [ &nbsp; ] 6h a 8h/sem &nbsp; [ &nbsp; ] 8h a 10h/sem</span>
+      <div class="signature-line">Assinatura / De Acordo</div>
+    </div>
+  </div>
+
+  <!-- 5. GIL -->
+  <div class="eval-card" style="background: #f8fafc; border-color: #94a3b8; margin-bottom: 2px;">
+    <div class="eval-title" style="color: #0f172a;">
+      <span>5. Guilherme Silva Aguiar — Gil (Tech Lead / Arquiteto / Scrum Master)</span>
+      <span style="font-weight: normal; color: #0369a1; font-size: 8pt;">Coordenação Técnica Geral</span>
+    </div>
+    <div style="font-size: 7.8pt; color: #334155; margin-bottom: 4px;">
+      Declaro que a arquitetura do sistema, o repositório, o scaffolding inicial e a mentoria técnica estão estruturados para garantir que todos os membros desempenhem suas funções até 20/11/2026, com total segurança acadêmica e alinhamento à UFERSA.
+    </div>
+    <div class="signature-row">
+      <span>Data de Homologação: 01/10/2026</span>
+      <div class="signature-line" style="border-top-color: #0f172a;">Guilherme Silva Aguiar (Tech Lead)</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Documento oficial da disciplina de Engenharia de Software — UFERSA 2026.2 &nbsp;|&nbsp; Repositório: <code>Project Eng Soft</code>
+  </div>
+
+</body>
+</html>

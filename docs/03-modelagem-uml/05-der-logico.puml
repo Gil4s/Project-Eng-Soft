@@ -94,7 +94,7 @@ c ||..o{ eq : "possui"
 c ||..o{ os : "solicita"
 eq ||..o{ os : "vincula"
 os ||..|| ch : "registra"
-os ||..|{ it : "discrimina"
+os ||..o{ it : "discrimina"
 os ||..|{ hs : "audita"
 os ||..o{ pg : "gera"
 @enduml

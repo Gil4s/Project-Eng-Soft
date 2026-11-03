@@ -111,7 +111,7 @@ Cliente "1" -- "0..*" Equipamento : possui >
 Cliente "1" -- "0..*" OrdemServico : solicita >
 Equipamento "1" -- "0..*" OrdemServico : objeto da >
 OrdemServico "1" *-- "1" ChecklistAcessorios : contém
-OrdemServico "1" *-- "1..*" ItemServicoPeca : discrimina
+OrdemServico "1" *-- "0..*" ItemServicoPeca : discrimina
 OrdemServico "1" -- "1..*" HistoricoStatus : registra >
 OrdemServico "1" -- "0..*" Pagamento : liquida >
 

@@ -4,7 +4,7 @@ subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modela
 author:
   - "Guilherme Silva Aguiar · João Victor Ferreira da Silva · Lucas Assis da Costa Pereira"
   - "Anderson da Cruz Almeida · Roniere Freire de Oliveira Junior"
-date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 3.0 · 03/11/2026"
+date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 3.1 · 03/11/2026"
 lang: pt-BR
 toc-title: "Sumário"
 ---
@@ -18,6 +18,7 @@ toc-title: "Sumário"
 | 1.0    | 01/10/2026 | Planejamento do projeto: problema, processo de software, cronograma e tecnologias.                          |
 | 2.0    | 02/11/2026 | Unidade II: requisitos, casos de uso, diagrama de classes e DER.                                            |
 | 3.0    | 03/11/2026 | Reenvio: correções de modelagem, especificação completa dos casos de uso e diagramas refeitos no Lucidchart. |
+| 3.1    | 03/11/2026 | Plataforma explícita no escopo: aplicativo desktop no balcão da oficina e portal web no celular do cliente.  |
 
 ## Equipe {-}
 
@@ -118,20 +119,22 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 
 | Dentro do escopo                                              | Fora do escopo                                            |
 |---------------------------------------------------------------|-----------------------------------------------------------|
-| Login dos operadores da oficina                               | Emissão de nota fiscal (NF-e / NFC-e)                     |
+| Aplicativo desktop (Tauri v2) no computador do balcão         | Emissão de nota fiscal (NF-e / NFC-e)                     |
+| Login dos operadores da oficina                               |                                                           |
 | Cadastro de clientes e máquinas                               | Controle de estoque e venda de produtos                   |
 | Checklist de acessórios na entrada e na devolução             | Pagamentos reais (só ambiente de testes — Sandbox)        |
 | Abertura de OS com triagem de tempo                           | Aplicativo nas lojas Google Play / App Store              |
 | Painel de bancada (Kanban) com alerta de capacidade           | API paga do WhatsApp Business                             |
 | Laudo técnico e orçamento (mão de obra + peças)               |                                                           |
 | Envio de orçamento e aviso pelo WhatsApp (link `wa.me`)       |                                                           |
-| Portal público de consulta da OS                              |                                                           |
+| Portal público de consulta da OS, no navegador do celular     |                                                           |
 | Registro de pagamento (dinheiro, PIX e cartão em Sandbox)     |                                                           |
 | Termo de garantia de 90 dias e histórico por número de série  |                                                           |
 
 ## Premissas e restrições
 
 - Entrega final do projeto em **20/11/2026**, 17 dias antes do fim das aulas (07/12/2026).
+- A oficina usa o sistema no **computador do balcão**, como aplicativo desktop (Tauri v2). O cliente usa o **portal pelo navegador do celular**, sem instalar aplicativo. As duas pontas usam o mesmo código web (React).
 - Pagamentos com PIX e cartão rodam apenas no **Sandbox do Mercado Pago**; dinheiro é registrado direto no balcão.
 - O WhatsApp é usado por **link `wa.me`** com a mensagem pronta: o operador revisa e envia. Não há custo de API.
 - Banco de dados PostgreSQL no **Supabase**, no plano gratuito.

@@ -47,7 +47,7 @@ Entidade central do sistema.
 | `cliente_id` | `UUID` | NÃO | — | FK para `clientes.id`. |
 | `equipamento_id` | `UUID` | NÃO | — | FK para `equipamentos.id`. |
 | `status` | `VARCHAR(30)` | NÃO | `'recebida'` | Status operacional da OS. |
-| `classificacao_tempo` | `VARCHAR(30)`| NÃO | `'rapido_40min'` | `rapido_40min`, `padrao`, `complexo_4h`. |
+| `classificacao_tempo` | `VARCHAR(30)`| NÃO | — | `rapido_40min` ou `complexo_4h`. Sem padrão: a triagem é obrigatória na abertura (RN02). |
 | `defeito_relatado` | `TEXT` | NÃO | — | Relato do cliente no balcão. |
 | `laudo_tecnico` | `TEXT` | SIM | — | Diagnóstico mecânico emitido pelo técnico. |
 | `data_entrada` | `TIMESTAMPTZ` | NÃO | `NOW()` | Data de abertura. |

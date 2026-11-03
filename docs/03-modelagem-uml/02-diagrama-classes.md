@@ -11,7 +11,7 @@ O diagrama de classes reflete o núcleo do domínio (*Domain-Driven Design*) ind
 
 1. **Agregação Estrita (Composição `*--`):**
    - Uma `OrdemServico` possui composição forte com `ChecklistAcessorios` (o checklist não tem sentido de vida sem sua OS).
-   - Uma `OrdemServico` compõe um ou mais `ItemServicoPeca` (peças e serviços discriminados).
+   - Uma `OrdemServico` compõe zero ou mais `ItemServicoPeca` (peças e serviços discriminados). A OS nasce sem itens: eles entram no diagnóstico, e uma OS recusada pode não ter nenhum.
 2. **Rastreabilidade e Auditoria:**
    - A classe `HistoricoStatus` audita todas as transições com carimbo de tempo e identificação do técnico responsável.
 3. **Desacoplamento de Pagamento:**

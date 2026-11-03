@@ -21,7 +21,7 @@ docs/
 │   └── regras-de-negocio.md                   # RN01 a RN08 (Checklist, 40min vs 4h, garantia, etc.)
 ├── 03-modelagem-uml/
 │   ├── 01-casos-de-uso.puml                   # Código PlantUML do Diagrama de Casos de Uso
-│   ├── 01-casos-de-uso.md                     # Especificação textual dos Casos de Uso (CSU01-CSU05)
+│   ├── 01-casos-de-uso.md                     # Relações e especificação textual dos Casos de Uso (CSU01-CSU11)
 │   ├── 02-diagrama-classes.puml               # Código PlantUML do Diagrama de Classes
 │   ├── 02-diagrama-classes.md                 # Detalhamento das entidades e operações
 │   ├── 03-maquina-estados.puml                # Código PlantUML da Máquina de Estados da OS
@@ -58,6 +58,6 @@ docs/
 
 1. **Checklist Obrigatório de Acessórios:** Nenhuma máquina entra sem conferência dos itens periféricos (pedal elétrico, cabos, caixa de bobina, sapatas/calcadores e bastidores de bordar).
 2. **Triagem de Tempo:** Separação entre serviço rápido (~40 min) e complexo (~4h), otimizando o rodízio do espaço físico de bancada.
-3. **Portal Público Web:** O cliente consulta o andamento da máquina pelo smartphone usando `Número da OS + Telefone`, sem precisar ligar ou ir à oficina.
-4. **Notificações via WhatsApp:** Envio automatizado de laudos e aviso de máquina pronta.
+3. **Portal Público Web:** O cliente consulta o andamento da máquina pelo smartphone usando `Número da OS + 4 últimos dígitos do celular`, sem precisar ligar ou ir à oficina.
+4. **Notificações via WhatsApp:** Envio de laudos e aviso de máquina pronta com 1 clique, por link `wa.me` com a mensagem preenchida (ADR-004).
 5. **Garantia de 90 Dias:** Emissão de certificado digital de garantia legal (CDC).

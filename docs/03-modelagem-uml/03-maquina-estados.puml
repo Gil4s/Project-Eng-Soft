@@ -21,8 +21,8 @@ state EmBancada {
 }
 
 EmBancada --> Pronta : Equipamento pronto para retirada\n[Aviso WhatsApp disparado]
-Recusada --> Entregue : Equipamento retirado sem reparo
-Pronta --> Entregue : Checkout realizado\n[PIX/Cartão Sandbox liquidado]
+Recusada --> Entregue : Cliente retira sem reparo\n[checklist de devolução conferido]
+Pronta --> Entregue : Cliente retira\n[checklist de devolução conferido e OS quitada]\n/ emitir Termo de Garantia (90 dias)
 
-Entregue --> [*] : Emitido Termo de Garantia (90 dias)
+Entregue --> [*]
 @enduml

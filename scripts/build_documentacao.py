@@ -289,6 +289,8 @@ def cover_page_break(doc):
     toc.addprevious(brk)
 
 
+ROTEIRO = ENTREGA / "roteiro-falas.md"
+ROTEIRO_DOCX = ENTREGA / "Roteiro_de_Falas.docx"
 SEPARADOS_DIR = ENTREGA / "separados"
 # (arquivo, nome do documento, títulos de nível 1 do documento completo que ele reúne, trocas de texto)
 SEPARADOS = [
@@ -378,8 +380,11 @@ def main():
             md.write_text(markdown, encoding="utf-8")
             build_docx(md, tmp / f"{name}.docx", ref, toc=False)
             pairs.append((tmp / f"{name}.docx", SEPARADOS_DIR / f"{name}.pdf"))
+        build_docx(ROTEIRO, ROTEIRO_DOCX, ref, toc=False)
+        pairs.append((ROTEIRO_DOCX, ROTEIRO_DOCX.with_suffix(".pdf")))
         export_pdfs(pairs)
-    print("OK:", DOCX.name, "e", PDF.name, "+", len(SEPARADOS), "documentos em", SEPARADOS_DIR.relative_to(ROOT))
+    print("OK:", DOCX.name, "e", PDF.name, "+", len(SEPARADOS), "documentos em", SEPARADOS_DIR.relative_to(ROOT),
+          "+", ROTEIRO_DOCX.stem)
 
 
 if __name__ == "__main__":

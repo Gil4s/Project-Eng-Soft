@@ -81,7 +81,7 @@ docs["01_Visao_e_Escopo"] = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta ch
 <ul>
   <li><strong>Recepção Estruturada com Checklist Digital:</strong> Emissão de Ordem de Serviço (OS) com registro explícito de cada acessório deixado e fotos do estado do equipamento.</li>
   <li><strong>Fila Visual de Bancada Categorizada:</strong> Separação entre fluxos rápidos (40 min) e complexos (4h) com painel de alerta de ocupação física da oficina.</li>
-  <li><strong>Orçamentos Automatizados no WhatsApp:</strong> Discriminação de mão de obra e peças substituídas, enviadas com um clique ao cliente.</li>
+  <li><strong>Orçamentos Padronizados no WhatsApp:</strong> Discriminação de mão de obra e peças substituídas, enviadas com um clique ao cliente.</li>
   <li><strong>Portal Público de Acompanhamento:</strong> Link web seguro para o cliente consultar o status da OS pelo celular, reduzindo em 80% as interrupções de balcão.</li>
   <li><strong>Histórico por Máquina e Termo de Garantia:</strong> Rastreabilidade de consertos anteriores por número de série e emissão de certificado formal de garantia de 90 dias (art. 26 do CDC).</li>
 </ul>
@@ -94,7 +94,7 @@ docs["01_Visao_e_Escopo"] = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta ch
       • Autenticação e gestão de operadores da oficina.<br>
       • Cadastro rápido e busca preditiva de clientes por WhatsApp.<br>
       • Catálogo de máquinas com marcas, modelos e número de série.<br>
-      • Checklist digital obrigatório de acessórios de entrada.<br>
+      • Checklist digital obrigatório de acessórios na entrada e na devolução.<br>
       • Triagem e fila de bancada (40 min vs 4 horas).<br>
       • Elaboração de laudo técnico e orçamentos.<br>
       • Disparo padronizado de orçamentos e avisos via WhatsApp.<br>
@@ -147,14 +147,14 @@ docs["02_Levantamento_Requisitos"] = f"""<!DOCTYPE html><html lang="pt-BR"><head
     <tr><td><strong>RF01</strong></td><td>Autenticação</td><td>Permitir login seguro de operadores da oficina com e-mail/senha.</td><td>Essencial</td></tr>
     <tr><td><strong>RF02</strong></td><td>Clientes</td><td>Cadastrar e pesquisar clientes por telefone/WhatsApp, nome e CPF.</td><td>Essencial</td></tr>
     <tr><td><strong>RF03</strong></td><td>Máquinas</td><td>Vincular máquina ao cliente: tipo (mecânica, industrial, overlock, bordar), marca, modelo e chassi.</td><td>Essencial</td></tr>
-    <tr><td><strong>RF04</strong></td><td>Checklist</td><td>Registrar itens deixados na entrada: pedal, cabos, calcadores, bobinas e bastidores de bordar.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF04</strong></td><td>Checklist</td><td>Registrar itens deixados na entrada e conferi-los na devolução: pedal, cabos, calcadores, bobinas e bastidores de bordar.</td><td>Essencial</td></tr>
     <tr><td><strong>RF05</strong></td><td>Abertura de OS</td><td>Gerar código sequencial único (OS-2026-XXXX) vinculando cliente, máquina e defeito relatado.</td><td>Essencial</td></tr>
     <tr><td><strong>RF06</strong></td><td>Triagem de Tempo</td><td>Classificar a OS: <em>Serviço Rápido (~40 min)</em> ou <em>Serviço Complexo (~4 horas)</em>.</td><td>Essencial</td></tr>
     <tr><td><strong>RF07</strong></td><td>Estados da OS</td><td>Controlar transição: Recebida ➔ Diagnóstico ➔ Aguard. Aprovação ➔ Em Bancada ➔ Pronta ➔ Entregue.</td><td>Essencial</td></tr>
     <tr><td><strong>RF08</strong></td><td>Painel de Bancada</td><td>Exibir Kanban e alertar visualmente quando o volume atingir o limite físico da bancada.</td><td>Importante</td></tr>
     <tr><td><strong>RF09</strong></td><td>Laudo e Orçamento</td><td>Discriminar mão de obra técnica e peças substituídas, totalizando valores líquidos.</td><td>Essencial</td></tr>
     <tr><td><strong>RF10</strong></td><td>Envio WhatsApp</td><td>Gerar mensagem estruturada pronta com link para envio do orçamento e aviso de máquina pronta.</td><td>Importante</td></tr>
-    <tr><td><strong>RF11</strong></td><td>Portal Público</td><td>Disponibilizar página web para o cliente consultar o andamento da OS via Número OS + Telefone.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF11</strong></td><td>Portal Público</td><td>Disponibilizar página web para o cliente consultar o andamento da OS via Número OS + 4 últimos dígitos do celular.</td><td>Essencial</td></tr>
     <tr><td><strong>RF12</strong></td><td>Checkout Sandbox</td><td>Simular pagamentos PIX dinâmico e cartão de crédito via API Sandbox do Mercado Pago.</td><td>Desejável</td></tr>
     <tr><td><strong>RF13</strong></td><td>Termo de Garantia</td><td>Gerar comprovante digital de entrega e certificado formal de garantia técnica de 90 dias (CDC).</td><td>Importante</td></tr>
     <tr><td><strong>RF14</strong></td><td>Histórico por Chassi</td><td>Consultar manutenções passadas, peças trocadas e reincidências de uma máquina específica.</td><td>Importante</td></tr>
@@ -174,7 +174,7 @@ docs["02_Levantamento_Requisitos"] = f"""<!DOCTYPE html><html lang="pt-BR"><head
     <tr><td><strong>RNF01</strong></td><td>Desempenho Desktop</td><td>A aplicação instalada na oficina (Tauri v2) deve operar consumindo menos de 50MB de RAM.</td></tr>
     <tr><td><strong>RNF02</strong></td><td>Tempo de Resposta</td><td>Consultas públicas de OS devem responder em menos de 800ms sob conexão móvel 4G.</td></tr>
     <tr><td><strong>RNF03</strong></td><td>Responsividade</td><td>A interface deve ser responsiva (Tailwind CSS), adaptando-se de celulares (360px) a monitores Full HD.</td></tr>
-    <tr><td><strong>RNF04</strong></td><td>Privacidade</td><td>A consulta pública exige Número da OS + Telefone, evitando acesso indevido a dados de terceiros.</td></tr>
+    <tr><td><strong>RNF04</strong></td><td>Privacidade</td><td>A consulta pública exige Número da OS + 4 últimos dígitos do celular, com limite de tentativas e RLS no banco, evitando acesso indevido a dados de terceiros.</td></tr>
     <tr><td><strong>RNF05</strong></td><td>Confiabilidade</td><td>Banco relacional PostgreSQL em nuvem (Supabase) com foreign keys estritas e backups automáticos.</td></tr>
     <tr><td><strong>RNF06</strong></td><td>Manutenibilidade</td><td>Código 100% tipado em TypeScript no modo estrito (*strict mode*), desacoplado em camadas limpas.</td></tr>
   </tbody>
@@ -211,8 +211,13 @@ docs["03_Diagrama_Casos_de_Uso_UML"] = f"""<!DOCTYPE html><html lang="pt-BR"><he
 
 <div class="sec-title">1. Diagrama de Casos de Uso UML do Sistema</div>
 <div class="diagram-wrap">
-  <svg width="670" height="235" viewBox="0 0 670 235" xmlns="http://www.w3.org/2000/svg">
-    <rect x="130" y="8" width="410" height="220" rx="8" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.8"/>
+  <svg width="670" height="270" viewBox="0 0 670 270" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="seta-dep" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path d="M 0 0 L 7 3.5 L 0 7" fill="none" stroke="#64748b" stroke-width="1"/>
+      </marker>
+    </defs>
+    <rect x="130" y="8" width="410" height="255" rx="8" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.8"/>
     <text x="335" y="22" fill="#1e3a8a" font-size="8.5" font-weight="bold" text-anchor="middle">SISTEMA COSTURAOS (FRONTEIRA DA APLICAÇÃO)</text>
 
     <!-- ATOR TÉCNICO -->
@@ -233,10 +238,10 @@ docs["03_Diagrama_Casos_de_Uso_UML"] = f"""<!DOCTYPE html><html lang="pt-BR"><he
     <text x="615" y="142" fill="#065f46" font-size="7.5" font-weight="bold" text-anchor="middle">Cliente</text>
     <text x="615" y="152" fill="#065f46" font-size="7.5" font-weight="bold" text-anchor="middle">Final</text>
 
-    <!-- ATOR GATEWAY -->
-    <rect x="580" y="185" width="70" height="32" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
-    <text x="615" y="198" fill="#92400e" font-size="6.8" font-weight="bold" text-anchor="middle">&lt;&lt;serviço&gt;&gt;</text>
-    <text x="615" y="208" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">Gateway MP</text>
+    <!-- ATOR GATEWAY (SÓ PIX E CARTÃO) -->
+    <rect x="20" y="222" width="70" height="32" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+    <text x="55" y="235" fill="#92400e" font-size="6.8" font-weight="bold" text-anchor="middle">&lt;&lt;serviço&gt;&gt;</text>
+    <text x="55" y="245" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">Gateway MP</text>
 
     <!-- CASOS DE USO -->
     <ellipse cx="215" cy="42" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
@@ -249,7 +254,7 @@ docs["03_Diagrama_Casos_de_Uso_UML"] = f"""<!DOCTYPE html><html lang="pt-BR"><he
     <text x="215" y="117" fill="#0f172a" font-size="6.6" text-anchor="middle">CSU03: Registrar Checklist</text>
 
     <ellipse cx="370" cy="78" rx="72" ry="16" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6"/>
-    <text x="370" y="81" fill="#1e3a8a" font-size="7" font-weight="bold" text-anchor="middle">CSU04: Abrir OS & Triar Tempo</text>
+    <text x="370" y="81" fill="#1e3a8a" font-size="7" font-weight="bold" text-anchor="middle">CSU04: Abrir OS &amp; Triar Tempo</text>
 
     <ellipse cx="215" cy="150" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
     <text x="215" y="153" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU05: Gerenciar Bancada</text>
@@ -263,33 +268,48 @@ docs["03_Diagrama_Casos_de_Uso_UML"] = f"""<!DOCTYPE html><html lang="pt-BR"><he
     <ellipse cx="465" cy="42" rx="65" ry="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
     <text x="465" y="45" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">CSU08: Consultar OS Pública</text>
 
-    <ellipse cx="215" cy="192" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-    <text x="215" y="195" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU09: Checkout Sandbox</text>
+    <ellipse cx="360" cy="198" rx="72" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="360" y="201" fill="#0f172a" font-size="6.6" text-anchor="middle">CSU11: Registrar Entrega/Devolução</text>
 
-    <ellipse cx="370" cy="198" rx="68" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-    <text x="370" y="201" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU10: Emitir Garantia 90d</text>
+    <ellipse cx="215" cy="236" rx="65" ry="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+    <text x="215" y="239" fill="#0f172a" font-size="6.6" text-anchor="middle">CSU09: Registrar Pagamento</text>
 
+    <ellipse cx="480" cy="236" rx="58" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="480" y="239" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU10: Emitir Garantia 90d</text>
+
+    <!-- CONEXÕES TÉCNICO -->
     <line x1="70" y1="105" x2="150" y2="45" stroke="#1e3a8a" stroke-width="1.2"/>
     <line x1="70" y1="110" x2="150" y2="80" stroke="#1e3a8a" stroke-width="1.2"/>
     <line x1="70" y1="115" x2="150" y2="115" stroke="#1e3a8a" stroke-width="1.2"/>
     <line x1="70" y1="120" x2="150" y2="150" stroke="#1e3a8a" stroke-width="1.2"/>
-    <line x1="70" y1="128" x2="155" y2="188" stroke="#1e3a8a" stroke-width="1.2"/>
     <line x1="70" y1="122" x2="305" y2="130" stroke="#1e3a8a" stroke-width="1.2"/>
     <line x1="70" y1="118" x2="300" y2="80" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="125" x2="289" y2="196" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="130" x2="154" y2="230" stroke="#1e3a8a" stroke-width="1.2"/>
 
+    <!-- CONEXÕES CLIENTE -->
     <line x1="595" y1="80" x2="528" y2="48" stroke="#16a34a" stroke-width="1.2"/>
     <line x1="595" y1="95" x2="528" y2="155" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3,3"/>
 
-    <line x1="280" y1="195" x2="580" y2="198" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <!-- CONEXÃO GATEWAY (PIX / CARTÃO) -->
+    <line x1="150" y1="238" x2="90" y2="238" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <text x="120" y="233" fill="#92400e" font-size="5.6" text-anchor="middle">PIX / Cartão</text>
 
-    <path d="M 305 74 L 278 52" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+    <!-- INCLUDES (DA BASE PARA O INCLUÍDO) -->
+    <path d="M 305 74 L 278 52" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
     <text x="295" y="60" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
-    <path d="M 300 80 L 280 80" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+    <path d="M 300 80 L 282 80" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
     <text x="286" y="78" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
-    <path d="M 308 86 L 278 106" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+    <path d="M 308 86 L 278 106" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
     <text x="296" y="100" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
-    <path d="M 405 138 L 438 150" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
-    <text x="424" y="142" fill="#64748b" font-size="5.8">&lt;&lt;extend&gt;&gt;</text>
+
+    <!-- EXTENDS (DA EXTENSÃO PARA A BASE) -->
+    <path d="M 438 150 L 408 139" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="442" y="141" fill="#64748b" font-size="5.8">&lt;&lt;extend&gt;&gt;</text>
+    <path d="M 266 228 L 300 208" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="288" y="230" fill="#64748b" font-size="5.6">&lt;&lt;extend&gt;&gt; [OS reparada]</text>
+    <path d="M 438 226 L 414 208" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="436" y="212" fill="#64748b" font-size="5.6">&lt;&lt;extend&gt;&gt; [reparada e quitada]</text>
   </svg>
   <div class="diagram-caption">Figura 1 — Diagrama de Casos de Uso UML do CosturaOS</div>
 </div>
@@ -297,6 +317,7 @@ docs["03_Diagrama_Casos_de_Uso_UML"] = f"""<!DOCTYPE html><html lang="pt-BR"><he
 <div class="sec-title">2. Especificações dos Casos de Uso Críticos</div>
 <p><strong>[CSU04] Abertura de OS com Triagem e Checklist:</strong> Ator Técnico. O operador busca/cadastra o cliente e máquina, registra o defeito relatado, preenche o checklist obrigatório de acessórios (pedal, calcadores, bastidores) e classifica o tempo (~40 min vs ~4 horas). O sistema gera a OS (OS-AAAA-XXXX) no status <code>Recebida</code> e permite disparar o comprovante de recepção no WhatsApp.</p>
 <p><strong>[CSU08] Consulta Pública de Status de OS:</strong> Ator Cliente. O cliente acessa o portal web, digita o Número da OS e os 4 dígitos finais do celular. O sistema exibe o status em tempo real, acessórios deixados, laudo e alerta de máquina pronta.</p>
+<p><strong>[CSU11] Registrar Entrega e Conferir Devolução:</strong> Ator Técnico. O sistema reexibe os acessórios marcados na entrada e o técnico confere a devolução com o cliente. Se a OS foi reparada, registra o pagamento em dinheiro, PIX ou cartão (CSU09, Gateway só em PIX e cartão) e emite o termo de garantia de 90 dias (CSU10). Se a OS foi recusada, a máquina é devolvida sem cobrança de reparo e sem garantia.</p>
 
 <div class="footer">
   <span>UFERSA — Engenharia de Software 2026.2 | CosturaOS</span>
@@ -417,7 +438,7 @@ docs["04_Diagrama_Classes_UML"] = f"""<!DOCTYPE html><html lang="pt-BR"><head><m
     <line x1="455" y1="145" x2="455" y2="185" stroke="#0f172a" stroke-width="1.2"/>
     <line x1="455" y1="185" x2="470" y2="185" stroke="#0f172a" stroke-width="1.2"/>
     <text x="448" y="140" fill="#0f172a" font-size="6.5">1</text>
-    <text x="460" y="180" fill="#0f172a" font-size="6.5">1..*</text>
+    <text x="460" y="180" fill="#0f172a" font-size="6.5">0..*</text>
 
     <!-- HISTORICO -->
     <rect x="230" y="240" width="180" height="85" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.3"/>
@@ -564,6 +585,7 @@ docs["05_Diagrama_Entidade_Relacionamento_DER"] = f"""<!DOCTYPE html><html lang=
     <line x1="455" y1="140" x2="455" y2="188" stroke="#0f172a" stroke-width="1.2"/>
     <line x1="455" y1="188" x2="475" y2="188" stroke="#0f172a" stroke-width="1.2"/>
     <path d="M 470 183 L 475 188 L 470 193" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="457" y="184" fill="#0f172a" font-size="5.8">0..N</text>
 
     <!-- HISTORICO -->
     <rect x="225" y="235" width="200" height="90" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
@@ -649,14 +671,14 @@ docs["06_Arquitetura_e_Estados_OS"] = f"""<!DOCTYPE html><html lang="pt-BR"><hea
     <text x="567" y="49" fill="#047857" font-size="6" text-anchor="middle">Banco Relacional, Auth e Realtime</text>
     <rect x="482" y="56" width="170" height="24" rx="3" fill="#ffffff" stroke="#a7f3d0"/>
     <text x="567" y="68" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">Gateways Sandbox & WhatsApp</text>
-    <text x="567" y="77" fill="#047857" font-size="6" text-anchor="middle">Mercado Pago (PIX) + API de Mensagem</text>
+    <text x="567" y="77" fill="#047857" font-size="6" text-anchor="middle">Mercado Pago (PIX) + Links wa.me</text>
   </svg>
   <div class="diagram-caption">Figura 4 — Arquitetura de Software em Camadas do CosturaOS</div>
 </div>
 
 <div class="sec-title">2. Ciclo de Vida da Ordem de Serviço (Máquina de Estados)</div>
 <div class="diagram-wrap">
-  <svg width="670" height="85" viewBox="0 0 670 85" xmlns="http://www.w3.org/2000/svg">
+  <svg width="670" height="106" viewBox="0 0 670 106" xmlns="http://www.w3.org/2000/svg">
     <rect x="5" y="20" width="85" height="34" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
     <text x="47" y="35" fill="#1e3a8a" font-size="6.8" font-weight="bold" text-anchor="middle">RECEBIDA</text>
     <text x="47" y="45" fill="#64748b" font-size="6" text-anchor="middle">Balcão / Entrada</text>
@@ -693,12 +715,25 @@ docs["06_Arquitetura_e_Estados_OS"] = f"""<!DOCTYPE html><html lang="pt-BR"><hea
     <text x="527" y="35" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">PRONTA</text>
     <text x="527" y="45" fill="#047857" font-size="6" text-anchor="middle">Avisar Retirada</text>
 
+    <text x="582" y="9" fill="#166534" font-size="5.6" text-anchor="middle">[checklist de devolução ok e OS quitada]</text>
+    <text x="582" y="16" fill="#166534" font-size="5.6" text-anchor="middle">/ emitir garantia de 90 dias</text>
     <polygon points="592,37 586,33 586,41" fill="#059669"/>
     <path d="M 570 37 L 590 37" stroke="#059669" stroke-width="1.5"/>
 
     <rect x="595" y="20" width="70" height="34" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
     <text x="630" y="35" fill="#15803d" font-size="6.8" font-weight="bold" text-anchor="middle">ENTREGUE</text>
-    <text x="630" y="45" fill="#166534" font-size="6" text-anchor="middle">Pago & Garantia</text>
+    <text x="630" y="45" fill="#166534" font-size="6" text-anchor="middle">Devolução Conferida</text>
+
+    <polygon points="283,72 291,72 287,78" fill="#64748b"/>
+    <path d="M 287 54 L 287 73" stroke="#64748b" stroke-width="1.3"/>
+    <text x="291" y="66" fill="#475569" font-size="5.6">reprovado</text>
+
+    <rect x="235" y="78" width="105" height="22" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+    <text x="287" y="92" fill="#334155" font-size="6.6" font-weight="bold" text-anchor="middle">RECUSADA</text>
+
+    <path d="M 340 89 L 630 89 L 630 59" fill="none" stroke="#64748b" stroke-width="1.3"/>
+    <polygon points="626,60 634,60 630,54" fill="#64748b"/>
+    <text x="510" y="98" fill="#475569" font-size="5.6" text-anchor="middle">retirada sem reparo [checklist de devolução ok] — sem termo de garantia</text>
   </svg>
   <div class="diagram-caption">Figura 5 — Máquina de Estados da Ordem de Serviço</div>
 </div>

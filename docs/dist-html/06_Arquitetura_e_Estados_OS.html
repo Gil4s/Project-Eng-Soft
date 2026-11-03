@@ -82,14 +82,14 @@ svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
     <text x="567" y="49" fill="#047857" font-size="6" text-anchor="middle">Banco Relacional, Auth e Realtime</text>
     <rect x="482" y="56" width="170" height="24" rx="3" fill="#ffffff" stroke="#a7f3d0"/>
     <text x="567" y="68" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">Gateways Sandbox & WhatsApp</text>
-    <text x="567" y="77" fill="#047857" font-size="6" text-anchor="middle">Mercado Pago (PIX) + API de Mensagem</text>
+    <text x="567" y="77" fill="#047857" font-size="6" text-anchor="middle">Mercado Pago (PIX) + Links wa.me</text>
   </svg>
   <div class="diagram-caption">Figura 4 — Arquitetura de Software em Camadas do CosturaOS</div>
 </div>
 
 <div class="sec-title">2. Ciclo de Vida da Ordem de Serviço (Máquina de Estados)</div>
 <div class="diagram-wrap">
-  <svg width="670" height="85" viewBox="0 0 670 85" xmlns="http://www.w3.org/2000/svg">
+  <svg width="670" height="106" viewBox="0 0 670 106" xmlns="http://www.w3.org/2000/svg">
     <rect x="5" y="20" width="85" height="34" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
     <text x="47" y="35" fill="#1e3a8a" font-size="6.8" font-weight="bold" text-anchor="middle">RECEBIDA</text>
     <text x="47" y="45" fill="#64748b" font-size="6" text-anchor="middle">Balcão / Entrada</text>
@@ -126,12 +126,25 @@ svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
     <text x="527" y="35" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">PRONTA</text>
     <text x="527" y="45" fill="#047857" font-size="6" text-anchor="middle">Avisar Retirada</text>
 
+    <text x="582" y="9" fill="#166534" font-size="5.6" text-anchor="middle">[checklist de devolução ok e OS quitada]</text>
+    <text x="582" y="16" fill="#166534" font-size="5.6" text-anchor="middle">/ emitir garantia de 90 dias</text>
     <polygon points="592,37 586,33 586,41" fill="#059669"/>
     <path d="M 570 37 L 590 37" stroke="#059669" stroke-width="1.5"/>
 
     <rect x="595" y="20" width="70" height="34" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
     <text x="630" y="35" fill="#15803d" font-size="6.8" font-weight="bold" text-anchor="middle">ENTREGUE</text>
-    <text x="630" y="45" fill="#166534" font-size="6" text-anchor="middle">Pago & Garantia</text>
+    <text x="630" y="45" fill="#166534" font-size="6" text-anchor="middle">Devolução Conferida</text>
+
+    <polygon points="283,72 291,72 287,78" fill="#64748b"/>
+    <path d="M 287 54 L 287 73" stroke="#64748b" stroke-width="1.3"/>
+    <text x="291" y="66" fill="#475569" font-size="5.6">reprovado</text>
+
+    <rect x="235" y="78" width="105" height="22" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+    <text x="287" y="92" fill="#334155" font-size="6.6" font-weight="bold" text-anchor="middle">RECUSADA</text>
+
+    <path d="M 340 89 L 630 89 L 630 59" fill="none" stroke="#64748b" stroke-width="1.3"/>
+    <polygon points="626,60 634,60 630,54" fill="#64748b"/>
+    <text x="510" y="98" fill="#475569" font-size="5.6" text-anchor="middle">retirada sem reparo [checklist de devolução ok] — sem termo de garantia</text>
   </svg>
   <div class="diagram-caption">Figura 5 — Máquina de Estados da Ordem de Serviço</div>
 </div>

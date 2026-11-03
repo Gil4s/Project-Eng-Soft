@@ -59,14 +59,14 @@ svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
     <tr><td><strong>RF01</strong></td><td>Autenticação</td><td>Permitir login seguro de operadores da oficina com e-mail/senha.</td><td>Essencial</td></tr>
     <tr><td><strong>RF02</strong></td><td>Clientes</td><td>Cadastrar e pesquisar clientes por telefone/WhatsApp, nome e CPF.</td><td>Essencial</td></tr>
     <tr><td><strong>RF03</strong></td><td>Máquinas</td><td>Vincular máquina ao cliente: tipo (mecânica, industrial, overlock, bordar), marca, modelo e chassi.</td><td>Essencial</td></tr>
-    <tr><td><strong>RF04</strong></td><td>Checklist</td><td>Registrar itens deixados na entrada: pedal, cabos, calcadores, bobinas e bastidores de bordar.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF04</strong></td><td>Checklist</td><td>Registrar itens deixados na entrada e conferi-los na devolução: pedal, cabos, calcadores, bobinas e bastidores de bordar.</td><td>Essencial</td></tr>
     <tr><td><strong>RF05</strong></td><td>Abertura de OS</td><td>Gerar código sequencial único (OS-2026-XXXX) vinculando cliente, máquina e defeito relatado.</td><td>Essencial</td></tr>
     <tr><td><strong>RF06</strong></td><td>Triagem de Tempo</td><td>Classificar a OS: <em>Serviço Rápido (~40 min)</em> ou <em>Serviço Complexo (~4 horas)</em>.</td><td>Essencial</td></tr>
     <tr><td><strong>RF07</strong></td><td>Estados da OS</td><td>Controlar transição: Recebida ➔ Diagnóstico ➔ Aguard. Aprovação ➔ Em Bancada ➔ Pronta ➔ Entregue.</td><td>Essencial</td></tr>
     <tr><td><strong>RF08</strong></td><td>Painel de Bancada</td><td>Exibir Kanban e alertar visualmente quando o volume atingir o limite físico da bancada.</td><td>Importante</td></tr>
     <tr><td><strong>RF09</strong></td><td>Laudo e Orçamento</td><td>Discriminar mão de obra técnica e peças substituídas, totalizando valores líquidos.</td><td>Essencial</td></tr>
     <tr><td><strong>RF10</strong></td><td>Envio WhatsApp</td><td>Gerar mensagem estruturada pronta com link para envio do orçamento e aviso de máquina pronta.</td><td>Importante</td></tr>
-    <tr><td><strong>RF11</strong></td><td>Portal Público</td><td>Disponibilizar página web para o cliente consultar o andamento da OS via Número OS + Telefone.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF11</strong></td><td>Portal Público</td><td>Disponibilizar página web para o cliente consultar o andamento da OS via Número OS + 4 últimos dígitos do celular.</td><td>Essencial</td></tr>
     <tr><td><strong>RF12</strong></td><td>Checkout Sandbox</td><td>Simular pagamentos PIX dinâmico e cartão de crédito via API Sandbox do Mercado Pago.</td><td>Desejável</td></tr>
     <tr><td><strong>RF13</strong></td><td>Termo de Garantia</td><td>Gerar comprovante digital de entrega e certificado formal de garantia técnica de 90 dias (CDC).</td><td>Importante</td></tr>
     <tr><td><strong>RF14</strong></td><td>Histórico por Chassi</td><td>Consultar manutenções passadas, peças trocadas e reincidências de uma máquina específica.</td><td>Importante</td></tr>
@@ -86,7 +86,7 @@ svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
     <tr><td><strong>RNF01</strong></td><td>Desempenho Desktop</td><td>A aplicação instalada na oficina (Tauri v2) deve operar consumindo menos de 50MB de RAM.</td></tr>
     <tr><td><strong>RNF02</strong></td><td>Tempo de Resposta</td><td>Consultas públicas de OS devem responder em menos de 800ms sob conexão móvel 4G.</td></tr>
     <tr><td><strong>RNF03</strong></td><td>Responsividade</td><td>A interface deve ser responsiva (Tailwind CSS), adaptando-se de celulares (360px) a monitores Full HD.</td></tr>
-    <tr><td><strong>RNF04</strong></td><td>Privacidade</td><td>A consulta pública exige Número da OS + Telefone, evitando acesso indevido a dados de terceiros.</td></tr>
+    <tr><td><strong>RNF04</strong></td><td>Privacidade</td><td>A consulta pública exige Número da OS + 4 últimos dígitos do celular, com limite de tentativas e RLS no banco, evitando acesso indevido a dados de terceiros.</td></tr>
     <tr><td><strong>RNF05</strong></td><td>Confiabilidade</td><td>Banco relacional PostgreSQL em nuvem (Supabase) com foreign keys estritas e backups automáticos.</td></tr>
     <tr><td><strong>RNF06</strong></td><td>Manutenibilidade</td><td>Código 100% tipado em TypeScript no modo estrito (*strict mode*), desacoplado em camadas limpas.</td></tr>
   </tbody>

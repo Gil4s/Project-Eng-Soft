@@ -20,7 +20,7 @@
 | **RF08** | Painel de Capacidade de Bancada | O sistema deve exibir painel Kanban da oficina e alertar quando a capacidade física de bancada atingir o limite estipulado. | Importante |
 | **RF09** | Emissão de Laudo e Orçamento | O sistema deve permitir discriminar itens de mão de obra técnica e peças substituídas, totalizando valores com descontos opcionais. | Essencial |
 | **RF10** | Integração com WhatsApp | O sistema deve gerar links e mensagens pré-formatadas para envio do orçamento e aviso de máquina pronta diretamente ao WhatsApp do cliente. | Importante |
-| **RF11** | Portal Público de Consulta | O sistema deve disponibilizar página pública responsiva onde o cliente visualiza o status e laudo da sua OS mediante `Número da OS + Telefone`. | Essencial |
+| **RF11** | Portal Público de Consulta | O sistema deve disponibilizar página pública responsiva onde o cliente visualiza o status e laudo da sua OS mediante `Número da OS + 4 últimos dígitos do celular cadastrado` (RN07). | Essencial |
 | **RF12** | Checkout Sandbox de Pagamento | O sistema deve simular recebimentos via PIX dinâmico (QR Code) e cartão de crédito via API Sandbox do Mercado Pago. | Desejável |
 | **RF13** | Emissão de Termo de Garantia | O sistema deve gerar comprovante digital de entrega e termo de garantia de 90 dias com base no art. 26 do CDC. | Importante |
 | **RF14** | Histórico por Número de Série | O sistema deve permitir consultar todo o histórico pregresso de manutenções e peças trocadas de uma máquina específica pelo número de série. | Importante |
@@ -34,6 +34,6 @@
 | **RNF01** | Desempenho e Leveza | A versão desktop de bancada (Tauri v2) deve operar consumindo menos de 50MB de memória RAM. |
 | **RNF02** | Tempo de Resposta | Requisições de consulta pública no portal devem responder em menos de 800 milissegundos sob rede móvel 4G. |
 | **RNF03** | Usabilidade e Responsividade | A interface web deve ser responsiva (Tailwind CSS), adaptando-se perfeitamente de telas de smartphones (360px) a monitores Full HD (1920px). |
-| **RNF04** | Segurança e Privacidade | A consulta pública de OS deve validar conjuntamente o Código da OS e o Telefone do cliente, prevenindo enumeração de dados de terceiros. |
+| **RNF04** | Segurança e Privacidade | A consulta pública de OS deve validar conjuntamente o Código da OS e os 4 últimos dígitos do celular do cliente (RN07), limitar as tentativas (máx. 5 por IP a cada 15 minutos) e responder com mensagem genérica, prevenindo enumeração de dados de terceiros. As tabelas devem ter Row Level Security ativo no Supabase. |
 | **RNF05** | Disponibilidade e Persistência | Os dados devem ser armazenados em banco relacional PostgreSQL em nuvem (Supabase) com redundância e backups gerenciados. |
 | **RNF06** | Manutenibilidade e Tipagem | O frontend e os adaptadores de dados devem ser construídos estritamente em TypeScript com tipagem estrita (*strict mode*). |

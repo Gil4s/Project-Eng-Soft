@@ -62,9 +62,9 @@ CREATE TABLE IF NOT EXISTS ordens_servico (
         'recusada',
         'cancelada'
     )),
-    classificacao_tempo VARCHAR(30) NOT NULL DEFAULT 'rapido_40min' CHECK (classificacao_tempo IN (
+    -- Sem DEFAULT: a triagem é obrigatória e explícita na abertura (RN02)
+    classificacao_tempo VARCHAR(30) NOT NULL CHECK (classificacao_tempo IN (
         'rapido_40min',
-        'padrao',
         'complexo_4h'
     )),
     defeito_relatado TEXT NOT NULL,
@@ -137,3 +137,53 @@ CREATE TABLE IF NOT EXISTS pagamentos (
 );
 
 CREATE INDEX IF NOT EXISTS idx_pagamentos_os ON pagamentos(ordem_servico_id);
+
+-- 8. SEGURANÇA: ROW LEVEL SECURITY (RNF04 / LGPD)
+-- Sem RLS, a chave pública (anon) do Supabase lê e altera todas as tabelas pela API REST.
+-- Só operadores autenticados (RF01) acessam os dados. Desative o cadastro público de
+-- usuários no painel do Supabase para que "authenticated" signifique "operador da oficina".
+DO $$
+DECLARE
+    tabela TEXT;
+BEGIN
+    FOREACH tabela IN ARRAY ARRAY[
+        'clientes', 'equipamentos', 'ordens_servico', 'checklists_acessorios',
+        'itens_servico_peca', 'historico_status', 'pagamentos'
+    ] LOOP
+        EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', tabela);
+        EXECUTE format('DROP POLICY IF EXISTS operadores_acesso_total ON %I', tabela);
+        EXECUTE format(
+            'CREATE POLICY operadores_acesso_total ON %I FOR ALL TO authenticated USING (true) WITH CHECK (true)',
+            tabela
+        );
+    END LOOP;
+END $$;
+
+-- 9. PORTAL PÚBLICO (RN07): consulta por número da OS + 4 últimos dígitos do celular (WhatsApp).
+-- SECURITY DEFINER contorna o RLS e devolve só campos não sensíveis (sem nome, telefone ou CPF).
+-- O limite de tentativas (RNF04) fica na API, antes de chamar esta função.
+CREATE OR REPLACE FUNCTION consultar_os_publica(p_numero_os TEXT, p_ultimos4 TEXT)
+RETURNS TABLE (
+    numero_os VARCHAR,
+    status VARCHAR,
+    marca VARCHAR,
+    modelo VARCHAR,
+    laudo_tecnico TEXT,
+    previsao_entrega TIMESTAMPTZ
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT os.numero_os, os.status, eq.marca, eq.modelo, os.laudo_tecnico, os.previsao_entrega
+    FROM ordens_servico os
+    JOIN equipamentos eq ON eq.id = os.equipamento_id
+    JOIN clientes c ON c.id = os.cliente_id
+    WHERE os.numero_os = p_numero_os
+      AND p_ultimos4 ~ '^[0-9]{4}$'
+      AND right(regexp_replace(c.whatsapp, '[^0-9]', '', 'g'), 4) = p_ultimos4;
+$$;
+
+REVOKE ALL ON FUNCTION consultar_os_publica(TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION consultar_os_publica(TEXT, TEXT) TO anon, authenticated;

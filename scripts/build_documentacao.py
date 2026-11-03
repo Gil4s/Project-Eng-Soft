@@ -23,11 +23,14 @@ SOURCE = ENTREGA / "documentacao-costuraos.md"
 DOCX = ENTREGA / "CosturaOS_Documentacao_Engenharia_Software.docx"
 PDF = DOCX.with_suffix(".pdf")
 
-NAVY = RGBColor(0x1E, 0x3A, 0x8A)
-BLUE = RGBColor(0x25, 0x63, 0xEB)
-INK = RGBColor(0x0F, 0x17, 0x2A)
+LOGO = ENTREGA / "img" / "ufersa-logo.png"
+
+# Paleta da identidade visual da UFERSA: azul #243E6A e verde #99CC33 (verde escurecido para texto legível)
+NAVY = RGBColor(0x24, 0x3E, 0x6A)
+GREEN_TEXT = RGBColor(0x4D, 0x7A, 0x14)
+INK = RGBColor(0x1F, 0x29, 0x37)
 GRAY = RGBColor(0x47, 0x55, 0x69)
-HEADER_FILL = "DBEAFE"
+HEADER_FILL = "E3E9F2"
 BORDER = "CBD5E1"
 FOOTER_TEXT = "CosturaOS · Documentação de Engenharia de Software · UFERSA 2026.2"
 
@@ -77,9 +80,9 @@ def build_reference(path):
         compact.space_before = compact.space_after = Pt(0)
         compact.line_spacing = 1.0
     style_font(styles["Title"], 34, NAVY, bold=True)
-    styles["Title"].paragraph_format.space_before = Pt(150)
+    styles["Title"].paragraph_format.space_before = Pt(70)
     styles["Title"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    style_font(styles["Subtitle"], 16, BLUE)
+    style_font(styles["Subtitle"], 16, GREEN_TEXT)
     styles["Subtitle"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     styles["Subtitle"].paragraph_format.space_after = Pt(60)
     for name, size, color in (("Author", 11, INK), ("Date", 10, GRAY)):
@@ -89,7 +92,7 @@ def build_reference(path):
     style_font(styles["Heading 1"], 18, NAVY, bold=True)
     styles["Heading 1"].paragraph_format.page_break_before = True
     styles["Heading 1"].paragraph_format.space_after = Pt(12)
-    style_font(styles["Heading 2"], 14, BLUE, bold=True)
+    style_font(styles["Heading 2"], 14, GREEN_TEXT, bold=True)
     styles["Heading 2"].paragraph_format.space_before = Pt(14)
     style_font(styles["Heading 3"], 12, NAVY, bold=True)
     styles["Heading 3"].paragraph_format.space_before = Pt(12)
@@ -263,6 +266,15 @@ def landscape_figures(doc):
         caption_pr.append(section_break_pr(True, template))
 
 
+def cover_logo(doc):
+    """Coloca a logo oficial da UFERSA no topo da capa, acima do título."""
+    title = next(p for p in doc.paragraphs if p.style.name == "Title")
+    logo = title.insert_paragraph_before()
+    logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    logo.paragraph_format.space_before = Pt(40)
+    logo.add_run().add_picture(str(LOGO), width=Cm(9))
+
+
 def cover_page_break(doc):
     body = doc.element.body
     toc = body.find(qn("w:sdt"))
@@ -277,35 +289,97 @@ def cover_page_break(doc):
     toc.addprevious(brk)
 
 
-def main():
-    with tempfile.TemporaryDirectory() as tmp:
-        ref = pathlib.Path(tmp) / "reference.docx"
-        build_reference(ref)
-        subprocess.run(
-            ["pandoc", str(SOURCE), "-o", str(DOCX), "--reference-doc", str(ref), "--toc", "--toc-depth=2",
-             "--number-sections", "--resource-path", str(ENTREGA)],
-            check=True,
-        )
-    doc = Document(DOCX)
+SEPARADOS_DIR = ENTREGA / "separados"
+# (arquivo, nome do documento, títulos de nível 1 do documento completo que ele reúne, trocas de texto)
+SEPARADOS = [
+    ("01_Visao_e_Escopo", "Visão e Escopo", ["Visão e escopo"], []),
+    ("02_Levantamento_de_Requisitos", "Levantamento de Requisitos", ["Levantamento de requisitos"], []),
+    ("03_Casos_de_Uso", "Casos de Uso", ["Casos de uso"], []),
+    ("04_Diagrama_de_Classes", "Diagrama de Classes", ["Diagrama de classes"],
+     [("no dicionário de dados (Apêndice A)", "no dicionário de dados do documento 5 (DER)")]),
+    ("05_DER", "Diagrama Entidade-Relacionamento", ["Diagrama Entidade-Relacionamento", "Apêndice A — Dicionário de dados"],
+     [("estão no Apêndice A", "estão na seção 2"), ("# Apêndice A — Dicionário de dados {-}", "# Dicionário de dados")]),
+]
+
+
+def split_level1(markdown):
+    """Separa o corpo do Markdown por título de nível 1: {título sem marcadores: bloco com o título}."""
+    body = markdown.split("\n---\n", 1)[1]
+    blocks, title, lines = {}, None, []
+    for line in body.split("\n"):
+        if line.startswith("# "):
+            if title:
+                blocks[title] = "\n".join(lines)
+            title, lines = line[2:].replace("{-}", "").strip(), [line]
+        elif title:
+            lines.append(line)
+    blocks[title] = "\n".join(lines)
+    return blocks
+
+
+def separate_sources():
+    """Monta o Markdown de cada documento separado a partir do documento completo."""
+    text = SOURCE.read_text(encoding="utf-8")
+    front = text.split("\n---\n", 1)[0] + "\n---\n"
+    blocks = split_level1(text)
+    for n, (name, label, titles, swaps) in enumerate(SEPARADOS, start=1):
+        meta = front.replace(
+            'subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modelagem"',
+            f'subtitle: "Documento {n} de 5 — {label}"',
+        ).replace('toc-title: "Sumário"\n', "")
+        content = "\n".join(blocks[t] for t in titles)
+        for old, new in swaps:
+            assert old in content, (name, old)
+            content = content.replace(old, new)
+        yield name, meta + "\n" + content
+
+
+def build_docx(source, docx, ref, toc):
+    args = ["pandoc", str(source), "-o", str(docx), "--reference-doc", str(ref), "--number-sections",
+            "--resource-path", str(ENTREGA)]
+    if toc:
+        args += ["--toc", "--toc-depth=2"]
+    subprocess.run(args, check=True)
+    doc = Document(docx)
     style_tables(doc)
     fit_table_columns(doc)
     keep_short_tables_together(doc)
     landscape_figures(doc)
+    cover_logo(doc)
     cover_page_break(doc)
-    doc.save(DOCX)
+    doc.save(docx)
 
+
+def export_pdfs(pairs):
     word = win32com.client.DispatchEx("Word.Application")
     word.Visible = False
     try:
-        d = word.Documents.Open(str(DOCX))
-        for toc in d.TablesOfContents:
-            toc.Update()
-        d.Save()
-        d.SaveAs2(str(PDF), FileFormat=17)
-        d.Close(False)
+        for docx, pdf in pairs:
+            d = word.Documents.Open(str(docx))
+            for toc in d.TablesOfContents:
+                toc.Update()
+            d.Save()
+            d.SaveAs2(str(pdf), FileFormat=17)
+            d.Close(False)
     finally:
         word.Quit()
-    print("OK:", DOCX.name, "e", PDF.name)
+
+
+def main():
+    SEPARADOS_DIR.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        ref = tmp / "reference.docx"
+        build_reference(ref)
+        build_docx(SOURCE, DOCX, ref, toc=True)
+        pairs = [(DOCX, PDF)]
+        for name, markdown in separate_sources():
+            md = tmp / f"{name}.md"
+            md.write_text(markdown, encoding="utf-8")
+            build_docx(md, tmp / f"{name}.docx", ref, toc=False)
+            pairs.append((tmp / f"{name}.docx", SEPARADOS_DIR / f"{name}.pdf"))
+        export_pdfs(pairs)
+    print("OK:", DOCX.name, "e", PDF.name, "+", len(SEPARADOS), "documentos em", SEPARADOS_DIR.relative_to(ROOT))
 
 
 if __name__ == "__main__":

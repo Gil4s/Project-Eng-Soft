@@ -16,7 +16,7 @@
 | **RF04** | Checklist de Acessórios | Na entrada e na devolução do equipamento, o sistema deve registrar a conferência obrigatória de acessórios deixados (pedal, cabos, calcadores, bobinas, bastidores). | Essencial |
 | **RF05** | Abertura de Ordem de Serviço | O sistema deve gerar um número sequencial único de OS (ex: `OS-2026-0042`) associando cliente, máquina e defeito relatado. | Essencial |
 | **RF06** | Triagem e Classificação de Tempo | O sistema deve permitir classificar a OS em duas modalidades de vazão: *Serviço Rápido (~40 min)* ou *Serviço Complexo (~4 horas)*. | Essencial |
-| **RF07** | Gestão de Estados da OS | O sistema deve atualizar o status da OS no ciclo: `Recebida` ➔ `Em Diagnóstico` ➔ `Aguardando Aprovação` ➔ `Em Bancada` ➔ `Pronta` ➔ `Entregue`. | Essencial |
+| **RF07** | Gestão de Estados da OS | O sistema deve atualizar o status da OS no ciclo: `Recebida` ➔ `Em Diagnóstico` ➔ `Aguardando Aprovação` ➔ `Em Bancada` ➔ `Pronta` ➔ `Entregue`, com os desvios `Aguardando Peça` (durante o reparo) e `Recusada` (orçamento reprovado), registrando cada mudança no histórico. | Essencial |
 | **RF08** | Painel de Capacidade de Bancada | O sistema deve exibir painel Kanban da oficina e alertar quando a capacidade física de bancada atingir o limite estipulado. | Importante |
 | **RF09** | Emissão de Laudo e Orçamento | O sistema deve permitir discriminar itens de mão de obra técnica e peças substituídas, totalizando valores com descontos opcionais. | Essencial |
 | **RF10** | Integração com WhatsApp | O sistema deve gerar links e mensagens pré-formatadas para envio do orçamento e aviso de máquina pronta diretamente ao WhatsApp do cliente. | Importante |

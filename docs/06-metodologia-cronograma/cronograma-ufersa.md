@@ -9,16 +9,16 @@
 
 ## 1. Prazos Oficiais e Margem de Segurança
 
-Conforme estabelecido pela coordenação da disciplina e alinhado com o calendário acadêmico da UFERSA, o cronograma foi construído com **margem de antecipação estratégica de 17 dias** antes do término das aulas e **25 dias antes da recuperação**:
+Conforme estabelecido pela coordenação da disciplina e alinhado com o calendário acadêmico da UFERSA, o cronograma foi construído com **margem de antecipação estratégica de 17 dias** antes do término das aulas, 18 dias antes do início dos exames finais e 25 dias antes do fim deles:
 
 | Marco Acadêmico | Data de Referência | Status do Projeto |
 |---|---|---|
 | **Início da Unidade II** | 29/09/2026 | Entrevista de Requisitos com Roniere & Concepção |
-| **Entrega Planejamento & Modelagem (Unidade II)** | 03/11/2026 | **HOMOLOGADO** (Documentos e Blueprints UML) |
+| **Entrega Planejamento & Modelagem (Unidade II)** | 03/11/2026 | Entregue; reenvio com correções (versão 3.0) |
 | **Início da Unidade III (Sprints de Código)** | 04/11/2026 | Início do desenvolvimento de telas e Supabase |
 | **Code Freeze e Entrega Final da Equipe** | **20/11/2026** | **Envio final (17 dias antes do término letivo)** |
 | **Fim do Período de Aulas Regulares** | 07/12/2026 | Margem de folga cumprida com segurança |
-| **Exames Finais / Recuperação** | 08/12/2026 a 12/12/2026 | Nenhuma entrega da equipe concorre com exames |
+| **Exames Finais / Recuperação** | 08/12/2026 a 15/12/2026 | Nenhuma entrega da equipe concorre com exames |
 
 ---
 

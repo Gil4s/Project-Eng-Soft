@@ -59,8 +59,7 @@ CREATE TABLE IF NOT EXISTS ordens_servico (
         'aguardando_peca',
         'pronta',
         'entregue',
-        'recusada',
-        'cancelada'
+        'recusada'
     )),
     -- Sem DEFAULT: a triagem é obrigatória e explícita na abertura (RN02)
     classificacao_tempo VARCHAR(30) NOT NULL CHECK (classificacao_tempo IN (

@@ -296,95 +296,100 @@ Entregue --> [*]
 
 ```plantuml
 @startuml
-!define table(x) class x << (T,#FFAAAA) >>
 hide methods
 hide stereotypes
 
-entity "CLIENTE" as c {
+entity "clientes" as c {
   * id : UUID <<PK>>
   --
-  nome : VARCHAR(150)
-  telefone : VARCHAR(20)
-  whatsapp : VARCHAR(20)
+  * nome : VARCHAR(150)
+  * telefone : VARCHAR(20)
+  * whatsapp : VARCHAR(20)
   cpf_cnpj : VARCHAR(20)
   endereco : TEXT
-  criado_em : TIMESTAMPTZ
+  * criado_em : TIMESTAMPTZ
+  * atualizado_em : TIMESTAMPTZ
 }
 
-entity "EQUIPAMENTO" as eq {
+entity "equipamentos" as eq {
   * id : UUID <<PK>>
   --
   * cliente_id : UUID <<FK>>
-  tipo_maquina : VARCHAR(50)
-  marca : VARCHAR(80)
-  modelo : VARCHAR(80)
+  * tipo_maquina : VARCHAR(50)
+  * marca : VARCHAR(80)
+  * modelo : VARCHAR(80)
   numero_serie : VARCHAR(100)
   estado_conservacao : TEXT
-  criado_em : TIMESTAMPTZ
+  * criado_em : TIMESTAMPTZ
 }
 
-entity "ORDEM_SERVICO" as os {
+entity "ordens_servico" as os {
   * id : UUID <<PK>>
   --
   * numero_os : VARCHAR(30) <<UK>>
   * cliente_id : UUID <<FK>>
   * equipamento_id : UUID <<FK>>
-  status : VARCHAR(30)
-  classificacao_tempo : VARCHAR(30)
-  defeito_relatado : TEXT
+  * status : VARCHAR(30)
+  * classificacao_tempo : VARCHAR(30)
+  * defeito_relatado : TEXT
   laudo_tecnico : TEXT
-  data_entrada : TIMESTAMPTZ
+  * data_entrada : TIMESTAMPTZ
   previsao_entrega : TIMESTAMPTZ
   data_conclusao : TIMESTAMPTZ
-  valor_servicos : NUMERIC(10,2)
-  valor_pecas : NUMERIC(10,2)
-  valor_desconto : NUMERIC(10,2)
-  valor_total : NUMERIC(10,2)
+  * valor_servicos : NUMERIC(10,2)
+  * valor_pecas : NUMERIC(10,2)
+  * valor_desconto : NUMERIC(10,2)
+  * valor_total : NUMERIC(10,2)
+  * atualizado_em : TIMESTAMPTZ
 }
 
-entity "CHECKLIST_ACESSORIOS" as ch {
+entity "checklists_acessorios" as ch {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK, UK>>
-  pedal_eletrico : BOOLEAN
-  cabo_forca : BOOLEAN
-  caixa_bobina : BOOLEAN
-  qtd_bobinas : INT
-  calcador_instalado : BOOLEAN
+  * pedal_eletrico : BOOLEAN
+  * cabo_forca : BOOLEAN
+  * caixa_bobina : BOOLEAN
+  * quantidade_bobinas : INT
+  * calcador_instalado : BOOLEAN
   calcadores_adicionais : TEXT
   bastidores_bordar : TEXT
+  outros_itens : TEXT
+  * conferido_entrada_em : TIMESTAMPTZ
+  conferido_devolucao_em : TIMESTAMPTZ
 }
 
-entity "ITEM_SERVICO_PECA" as it {
+entity "itens_servico_peca" as it {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK>>
-  tipo : VARCHAR(20)
-  descricao : VARCHAR(150)
-  quantidade : INT
-  valor_unitario : NUMERIC(10,2)
-  subtotal : NUMERIC(10,2)
+  * tipo : VARCHAR(20)
+  * descricao : VARCHAR(150)
+  * quantidade : INT
+  * valor_unitario : NUMERIC(10,2)
+  * subtotal : NUMERIC(10,2)
 }
 
-entity "HISTORICO_STATUS" as hs {
+entity "historico_status" as hs {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK>>
   status_anterior : VARCHAR(30)
-  status_novo : VARCHAR(30)
-  responsavel : VARCHAR(100)
-  data_mudanca : TIMESTAMPTZ
+  * status_novo : VARCHAR(30)
+  observacao : TEXT
+  * responsavel : VARCHAR(100)
+  * data_mudanca : TIMESTAMPTZ
 }
 
-entity "PAGAMENTO" as pg {
+entity "pagamentos" as pg {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK>>
-  metodo : VARCHAR(30)
-  valor : NUMERIC(10,2)
-  status : VARCHAR(30)
+  * metodo : VARCHAR(30)
+  * status : VARCHAR(30)
   id_gateway_sandbox : VARCHAR(100)
-  data_pagamento : TIMESTAMPTZ
+  * valor : NUMERIC(10,2)
+  * data_pagamento : TIMESTAMPTZ
 }
 
 c ||..o{ eq : "possui"

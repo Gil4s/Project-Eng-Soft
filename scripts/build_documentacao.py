@@ -15,6 +15,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from docx.text.paragraph import Paragraph
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENTREGA = ROOT / "docs" / "entrega"
@@ -186,6 +187,20 @@ def fit_table_columns(doc):
                 cell.width = Cm(w)
 
 
+def keep_short_tables_together(doc, max_rows=16):
+    """Evita que tabelas curtas sejam partidas entre duas páginas (sobra de poucas linhas)."""
+    for table in doc.tables:
+        if len(table.rows) > max_rows:
+            continue
+        for row in table.rows[:-1]:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
+        intro = table._tbl.getprevious()
+        if intro is not None and intro.tag == qn("w:p"):
+            Paragraph(intro, table._parent).paragraph_format.keep_with_next = True
+
+
 def section_break_pr(landscape, template):
     sect = copy.deepcopy(template)
     pg_sz = sect.find(qn("w:pgSz"))
@@ -274,6 +289,7 @@ def main():
     doc = Document(DOCX)
     style_tables(doc)
     fit_table_columns(doc)
+    keep_short_tables_together(doc)
     landscape_figures(doc)
     cover_page_break(doc)
     doc.save(DOCX)

@@ -24,14 +24,14 @@ No fim há uma lista de **perguntas que podem surgir**, com uma resposta curta p
 | Slide | Tema                        | Quem apresenta (sugestão) | Por quê                                   | Tempo (min)   |
 |-------|-----------------------------|---------------------------|-------------------------------------------|---------------|
 | 1     | Capa                        | Guilherme                 | Tech Lead: abre e apresenta a equipe      | 0:30          |
-| 2     | Visão e escopo              | Roniere                   | Representa o cliente e conhece a oficina  | 1:30          |
-| 3     | Levantamento de requisitos  | Lucas                     | Responsável pelas regras de negócio       | 1:30          |
+| 2     | Visão e escopo              | Roniere                   | Representa o cliente e conhece a oficina  | 2:00          |
+| 3     | Levantamento de requisitos  | Lucas                     | Responsável pelas regras de negócio       | 2:00          |
 | 4     | Casos de uso                | João Victor               | Responsável pelas telas e fluxos de uso   | 2:00          |
 | 5     | Diagrama de classes         | Anderson                  | Responsável pelo fluxo da OS              | 1:30          |
 | 6     | DER                         | Guilherme                 | Responsável pelo banco de dados           | 1:30          |
 | 7     | Encerramento                | Guilherme                 | Fecha e abre para perguntas               | 0:30          |
 
-**Total:** cerca de 9 min 30 s, mais as perguntas.
+**Total:** cerca de 10 min 30 s, mais as perguntas.
 
 # Slide 1 — Capa {-}
 
@@ -54,47 +54,66 @@ No fim há uma lista de **perguntas que podem surgir**, com uma resposta curta p
 
 # Slide 2 — Visão e escopo {-}
 
-**Quem apresenta:** Roniere · **Tempo:** 1 min 30 s
+**Quem apresenta:** Roniere · **Tempo:** 2 min
 
-**O que está na tela:** o problema em uma linha; quatro objetivos com meta (100% das OS com checklist, −70% de interrupções no balcão, orçamento em 1 clique e garantia de 90 dias); e o que está dentro e fora do escopo.
+**O que está na tela:**
+
+- A estrutura usada: a declaração do problema do Documento de Visão do RUP, um padrão da indústria.
+- Cinco colunas, uma por problema da oficina, lidas de cima para baixo: o problema, o impacto no dia a dia e a solução no CosturaOS.
+- Embaixo, o que está dentro e fora do escopo.
 
 **Fala:**
 
-> O primeiro documento é a visão e escopo. Ele responde três perguntas: qual é o problema, o que queremos alcançar e até onde o sistema vai.
+> O primeiro documento é a visão e escopo. Seguimos a declaração do problema do Documento de Visão do RUP, um padrão da indústria. Cada coluna é um problema real da oficina e se lê de cima para baixo: o problema, o impacto no dia a dia e a solução no CosturaOS. Esses problemas afetam o técnico da oficina e os clientes.
 >
-> O problema: a oficina conserta máquinas de costura e de bordar, e todo o controle é feito em papel. O cliente deixa pedal, cabo e bastidor, e na devolução falta coisa; a bancada lota sem controle; e os clientes ligam toda hora para saber se a máquina ficou pronta.
+> Primeira coluna: os acessórios se perdem. Pedal, cabo, calcador e bastidor somem na devolução. A solução é o checklist obrigatório na entrada e na devolução.
 >
-> Os objetivos têm meta medível. Abrir 100% das ordens de serviço com checklist de acessórios. Reduzir em pelo menos 70% as interrupções no balcão, com o portal de consulta. Mandar o orçamento pelo WhatsApp com um clique. E emitir o termo de garantia de 90 dias em toda entrega com reparo, como manda o Código de Defesa do Consumidor.
+> Segunda: a bancada lota, porque a oficina aceita máquinas além do espaço físico. A solução é o painel de bancada com alerta de limite.
+>
+> Terceira: a fila é misturada, e um ajuste de 40 minutos espera atrás de um conserto de 4 horas. A solução é a triagem na abertura da OS.
+>
+> Quarta: o balcão é interrompido por clientes perguntando se a máquina ficou pronta. A solução é o portal de consulta e o aviso pelo WhatsApp.
+>
+> Quinta: não há histórico, e a máquina volta sem ninguém saber o que já foi trocado. A solução é o histórico pelo número de série.
 >
 > Embaixo está o escopo. Dentro: clientes, máquinas, checklist, OS com triagem, bancada, orçamento, WhatsApp, portal, pagamento e garantia. Fora: nota fiscal, controle de estoque, pagamento real (usamos só o Sandbox do Mercado Pago) e app nas lojas. Deixar isso claro evita prometer o que não vamos entregar.
+>
+> No documento, essa parte traz ainda os envolvidos, o antes e depois, os objetivos com meta medível, as premissas e os riscos.
 
 **Não pode faltar:**
 
-- O problema: controle em papel, acessórios perdidos e interrupções no balcão.
-- Os objetivos têm meta medível.
+- A estrutura segue um padrão da indústria: o Documento de Visão do RUP.
+- Cada coluna vai do problema à solução, passando pelo impacto.
+- Os problemas afetam o técnico da oficina e os clientes.
 - O que fica fora do escopo, e por quê.
 
 # Slide 3 — Levantamento de requisitos {-}
 
-**Quem apresenta:** Lucas · **Tempo:** 1 min 30 s
+**Quem apresenta:** Lucas · **Tempo:** 2 min
 
-**O que está na tela:** a origem dos requisitos (entrevista de 29/09/2026), os números 14 requisitos funcionais, 6 não funcionais e 8 regras de negócio, e as três regras principais (RN01, RN02 e RN06).
+**O que está na tela:**
+
+- A origem dos requisitos: a entrevista de 29/09/2026.
+- À esquerda, o quadro dos 14 requisitos funcionais, com ID, nome e o que o sistema faz.
+- À direita, o quadro dos 6 requisitos não funcionais, com a meta de cada um.
 
 **Fala:**
 
-> O segundo documento é o levantamento de requisitos. A fonte foi uma entrevista estruturada com o Roniere, que conhece a rotina da oficina, feita em 29 de setembro. Perguntamos como é o controle hoje, como a máquina é identificada, o que trava a bancada, como funcionam o orçamento, as peças, o pagamento e a garantia.
+> O segundo documento é o levantamento de requisitos. A fonte foi uma entrevista estruturada com o Roniere, que conhece a rotina da oficina, feita em 29 de setembro. Perguntamos como é o controle hoje, o que trava a bancada e como funcionam o orçamento, o pagamento e a garantia.
 >
-> Disso saíram 14 requisitos funcionais, que dizem o que o sistema faz, por exemplo abrir OS e triar o tempo. Saíram também 6 requisitos não funcionais, que dizem como ele deve se comportar: desempenho, segurança, usabilidade. E 8 regras de negócio, que são as regras da oficina.
+> À esquerda estão os 14 requisitos funcionais: o que o sistema faz. Eles começam no cadastro do cliente e da máquina e passam pelo checklist de acessórios, pela abertura da OS com a triagem de tempo e pelo controle dos estados. Depois vêm o orçamento, o envio pelo WhatsApp, o portal do cliente, o pagamento, a garantia e o histórico da máquina pelo número de série.
 >
-> Três regras resumem o sistema: a OS não avança sem o checklist de acessórios; toda OS é classificada como rápida ou complexa; e a garantia de 90 dias vale só para serviço concluído e pago.
+> À direita estão os 6 requisitos não funcionais: como o sistema deve se comportar. Cada um tem uma meta que dá para medir. O aplicativo usa menos de 50 MB de memória, e o portal responde em menos de 800 milissegundos.
 >
-> No documento, uma tabela de rastreabilidade liga cada requisito ao caso de uso que o atende.
+> O documento traz ainda 8 regras de negócio, que são as regras da oficina. As principais são três. A OS não avança sem o checklist. Toda OS é rápida ou complexa. E a garantia de 90 dias vale só para serviço concluído e pago.
+>
+> No documento, cada requisito tem a descrição completa, a prioridade e o caso de uso que o atende.
 
 **Não pode faltar:**
 
 - A técnica de levantamento: entrevista estruturada com o representante do cliente.
-- A diferença entre requisito funcional, não funcional e regra de negócio.
-- A rastreabilidade entre requisitos e casos de uso.
+- A diferença entre os dois quadros: o requisito funcional diz o que o sistema faz; o não funcional diz como ele se comporta, com uma meta que dá para medir.
+- As regras de negócio e a rastreabilidade entre requisitos e casos de uso.
 
 # Slide 4 — Casos de uso {-}
 
@@ -181,6 +200,7 @@ No fim há uma lista de **perguntas que podem surgir**, com uma resposta curta p
 
 | Pergunta | Resposta curta |
 |----------|----------------|
+| O que é o Documento de Visão do RUP? | É o modelo de visão do Rational Unified Process (RUP), da IBM, muito usado na indústria. Ele organiza a visão em declarações curtas: a do problema (problema, quem afeta, impacto e solução) e a de posição do produto (para quem é, o que é e do que se diferencia). |
 | Como vocês levantaram os requisitos? | Com uma entrevista estruturada, em 29/09/2026, com o Roniere, representante do cliente, e com a análise do controle atual em papel. |
 | Qual a diferença entre requisito funcional e não funcional? | O funcional diz **o que** o sistema faz (abrir OS). O não funcional diz **como** ele deve funcionar (rápido, seguro, responsivo). |
 | Qual a diferença entre «include» e «extend»? | O include sempre acontece junto com o caso base. O extend é opcional e só acontece numa condição. |

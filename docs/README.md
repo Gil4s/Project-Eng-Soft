@@ -39,6 +39,10 @@ docs/
 ├── 06-metodologia-cronograma/
 │   ├── cronograma-ufersa.md                   # Calendário acadêmico, sprints e datas de entrega
 │   └── equipe-e-papeis.md                     # Atribuições dos 5 membros e regras de review
+├── entrega/                                   # Documentação oficial de reenvio (versão 3.0)
+│   ├── documentacao-costuraos.md              # Fonte do documento (editar aqui)
+│   ├── CosturaOS_Documentacao_Engenharia_Software.docx / .pdf  # Gerados por scripts/build_documentacao.py
+│   └── img/                                   # Diagramas exportados do Lucidchart (versão enxuta)
 ├── 07-prompts-ia/
 │   └── CLAUDE_LUCIDCHART_PROMPT.md            # Prompt otimizado para gerar os 5 diagramas no Lucidchart
 └── dist-pdf/                                  # Caderno oficial de PDFs gerados para a disciplina

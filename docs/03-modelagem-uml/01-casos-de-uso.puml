@@ -1,0 +1,45 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam roundcorner 10
+skinparam shadowing false
+skinparam handwritten false
+
+actor "Atendente / Técnico\n(Oficina)" as Tecnico
+actor "Cliente Final" as Cliente
+actor "Gateway Sandbox\n(Mercado Pago)" as Gateway <<service>>
+
+rectangle "Sistema CosturaOS" {
+  usecase "CSU01: Cadastrar / Buscar Cliente" as UC01
+  usecase "CSU02: Cadastrar Máquina" as UC02
+  usecase "CSU03: Registrar Checklist Acessórios" as UC03
+  usecase "CSU04: Abrir OS e Triar Tempo\n(40min vs 4h)" as UC04 #AliceBlue
+  usecase "CSU05: Gerenciar Fila de Bancada" as UC05
+  usecase "CSU06: Emitir Laudo e Orçamento" as UC06
+  usecase "CSU07: Disparar Orçamento via WhatsApp" as UC07 #Honeydew
+  usecase "CSU08: Consultar Status de OS\n(Portal Público Web)" as UC08 #Honeydew
+  usecase "CSU09: Checkout Sandbox (PIX/Cartão)" as UC09
+  usecase "CSU10: Emitir Termo de Garantia 90d" as UC10
+}
+
+Tecnico --> UC01
+Tecnico --> UC02
+Tecnico --> UC03
+Tecnico --> UC04
+Tecnico --> UC05
+Tecnico --> UC06
+Tecnico --> UC07
+Tecnico --> UC09
+Tecnico --> UC10
+
+Cliente --> UC08
+Cliente ..> UC07 : <<recebe>>
+
+UC09 --> Gateway
+
+UC04 ..> UC01 : <<include>>
+UC04 ..> UC02 : <<include>>
+UC04 ..> UC03 : <<include>>
+UC06 <.. UC07 : <<extend>>
+UC10 ..> UC09 : <<include>>
+@enduml

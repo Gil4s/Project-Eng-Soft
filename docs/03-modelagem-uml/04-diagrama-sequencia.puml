@@ -1,0 +1,38 @@
+@startuml
+autonumber
+actor "Atendente / Técnico\n(Oficina)" as User
+participant "Interface CosturaOS\n(Web / Desktop Tauri)" as UI
+participant "Backend Core\n(TypeScript API)" as API
+database "PostgreSQL\n(Supabase)" as DB
+participant "API Mensageria\n(WhatsApp)" as WPP
+
+User -> UI: Informa telefone do cliente e dados da máquina
+activate UI
+UI -> API: POST /clientes/busca-ou-cria
+activate API
+API -> DB: SELECT / INSERT cliente
+DB --> API: Retorna Cliente (id, nome, whatsapp)
+API --> UI: Dados do Cliente confirmados
+deactivate API
+
+User -> UI: Preenche Checklist de Acessórios (pedal, calcador, bastidor)
+User -> UI: Seleciona Complexidade (Rápido ~40min vs Complexo ~4h)
+User -> UI: Clica em "Abrir Ordem de Serviço"
+
+UI -> API: POST /ordens-servico {dadosCliente, dadosEq, checklist, tempo}
+activate API
+API -> DB: INSERT INTO ORDEM_SERVICO
+API -> DB: INSERT INTO CHECKLIST_ACESSORIOS
+API -> DB: INSERT INTO HISTORICO_STATUS ('Recebida')
+DB --> API: Retorna OS criada (ex: OS-2026-0042)
+API --> UI: Confirmação com número de OS
+deactivate API
+
+UI -> WPP: Dispara mensagem com Comprovante Digital de Entrada
+activate WPP
+WPP --> UI: Confirmação de envio
+deactivate WPP
+
+UI --> User: Exibe card no Painel Kanban de Bancada
+deactivate UI
+@enduml

@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Levantamento de Requisitos — CosturaOS</title><style>
+@page { size: A4; margin: 10mm 12mm 10mm 12mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; color: #0f172a; background: #fff; line-height: 1.34; font-size: 8.5pt; margin: 0; padding: 0; }
+.header { border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; }
+.header h1 { font-size: 11.5pt; color: #1e3a8a; margin: 0 0 1px 0; text-transform: uppercase; font-weight: 800; letter-spacing: 0.2px; }
+.header h2 { font-size: 8.8pt; color: #334155; font-weight: 600; margin: 0 0 1px 0; }
+.header .doc-type { font-size: 8.2pt; color: #2563eb; font-weight: 700; }
+.meta { text-align: right; font-size: 7.5pt; color: #475569; line-height: 1.25; }
+.meta strong { color: #0f172a; }
+.sec-title { font-size: 9.5pt; color: #1e3a8a; font-weight: 800; border-left: 3.5px solid #2563eb; padding-left: 5px; margin: 7px 0 4px 0; text-transform: uppercase; }
+.sub-title { font-size: 8.6pt; color: #0f172a; font-weight: 700; margin: 5px 0 2px 0; }
+p { margin: 0 0 4px 0; text-align: justify; }
+ul { margin: 2px 0 4px 0; padding-left: 15px; }
+li { margin-bottom: 1.5px; text-align: justify; }
+table { width: 100%; border-collapse: collapse; margin: 5px 0 6px 0; font-size: 7.7pt; }
+th, td { border: 1px solid #cbd5e1; padding: 3.5px 5px; text-align: left; vertical-align: middle; }
+th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+tr:nth-child(even) td { background: #f8fafc; }
+.th-dark th { background: #1e3a8a; color: #ffffff; }
+.box-highlight { background: #f0fdf4; border: 1px solid #86efac; border-left: 3.5px solid #16a34a; border-radius: 3px; padding: 5px 8px; margin: 5px 0; font-size: 8pt; }
+.box-callout { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 3.5px solid #2563eb; border-radius: 3px; padding: 5px 8px; margin: 5px 0; font-size: 8pt; }
+.box-member { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3.5px solid #0284c7; border-radius: 4px; padding: 6px 9px; margin-bottom: 7px; }
+.box-member-title { font-weight: 800; color: #1e3a8a; font-size: 8.3pt; margin-bottom: 2px; }
+.diagram-wrap { margin: 5px 0 6px 0; text-align: center; }
+.diagram-caption { font-size: 7.2pt; font-weight: 700; color: #475569; margin-top: 2px; text-transform: uppercase; }
+svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.footer { border-top: 1px solid #cbd5e1; padding-top: 3px; font-size: 7pt; color: #64748b; display: flex; justify-content: space-between; margin-top: 6px; }
+.badge { display: inline-block; padding: 1px 4px; border-radius: 2px; font-size: 7pt; font-weight: 700; text-transform: uppercase; }
+.b-blue { background: #e0e7ff; color: #3730a3; }
+.b-green { background: #dcfce7; color: #166534; }
+.b-amber { background: #fef3c7; color: #92400e; }
+.page-break { page-break-before: always; }
+</style></head><body>
+<div class="header">
+  <div>
+    <h1>Universidade Federal Rural do Semi-Árido — UFERSA</h1>
+    <h2>Engenharia de Software 2026.2 | Sistema CosturaOS</h2>
+    <div class="doc-type">Documento 02 — Levantamento e Catálogo de Requisitos de Software</div>
+  </div>
+  <div class="meta">
+    <strong>Data:</strong> 02/11/2026<br>
+    <strong>Autor:</strong> Equipe CosturaOS<br>
+    <strong>Versão:</strong> 2.0 (Unidade II)
+  </div>
+</div>
+
+<div class="sec-title">1. Requisitos Funcionais (RF)</div>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 10%;">Código</th>
+      <th style="width: 25%;">Título</th>
+      <th style="width: 53%;">Descrição Comportamental</th>
+      <th style="width: 12%;">Prioridade</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>RF01</strong></td><td>Autenticação</td><td>Permitir login seguro de operadores da oficina com e-mail/senha.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF02</strong></td><td>Clientes</td><td>Cadastrar e pesquisar clientes por telefone/WhatsApp, nome e CPF.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF03</strong></td><td>Máquinas</td><td>Vincular máquina ao cliente: tipo (mecânica, industrial, overlock, bordar), marca, modelo e chassi.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF04</strong></td><td>Checklist</td><td>Registrar itens deixados na entrada: pedal, cabos, calcadores, bobinas e bastidores de bordar.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF05</strong></td><td>Abertura de OS</td><td>Gerar código sequencial único (OS-2026-XXXX) vinculando cliente, máquina e defeito relatado.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF06</strong></td><td>Triagem de Tempo</td><td>Classificar a OS: <em>Serviço Rápido (~40 min)</em> ou <em>Serviço Complexo (~4 horas)</em>.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF07</strong></td><td>Estados da OS</td><td>Controlar transição: Recebida ➔ Diagnóstico ➔ Aguard. Aprovação ➔ Em Bancada ➔ Pronta ➔ Entregue.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF08</strong></td><td>Painel de Bancada</td><td>Exibir Kanban e alertar visualmente quando o volume atingir o limite físico da bancada.</td><td>Importante</td></tr>
+    <tr><td><strong>RF09</strong></td><td>Laudo e Orçamento</td><td>Discriminar mão de obra técnica e peças substituídas, totalizando valores líquidos.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF10</strong></td><td>Envio WhatsApp</td><td>Gerar mensagem estruturada pronta com link para envio do orçamento e aviso de máquina pronta.</td><td>Importante</td></tr>
+    <tr><td><strong>RF11</strong></td><td>Portal Público</td><td>Disponibilizar página web para o cliente consultar o andamento da OS via Número OS + Telefone.</td><td>Essencial</td></tr>
+    <tr><td><strong>RF12</strong></td><td>Checkout Sandbox</td><td>Simular pagamentos PIX dinâmico e cartão de crédito via API Sandbox do Mercado Pago.</td><td>Desejável</td></tr>
+    <tr><td><strong>RF13</strong></td><td>Termo de Garantia</td><td>Gerar comprovante digital de entrega e certificado formal de garantia técnica de 90 dias (CDC).</td><td>Importante</td></tr>
+    <tr><td><strong>RF14</strong></td><td>Histórico por Chassi</td><td>Consultar manutenções passadas, peças trocadas e reincidências de uma máquina específica.</td><td>Importante</td></tr>
+  </tbody>
+</table>
+
+<div class="sec-title">2. Requisitos Não-Funcionais (RNF)</div>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 12%;">Código</th>
+      <th style="width: 25%;">Categoria</th>
+      <th style="width: 63%;">Critério de Aceitação e Métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>RNF01</strong></td><td>Desempenho Desktop</td><td>A aplicação instalada na oficina (Tauri v2) deve operar consumindo menos de 50MB de RAM.</td></tr>
+    <tr><td><strong>RNF02</strong></td><td>Tempo de Resposta</td><td>Consultas públicas de OS devem responder em menos de 800ms sob conexão móvel 4G.</td></tr>
+    <tr><td><strong>RNF03</strong></td><td>Responsividade</td><td>A interface deve ser responsiva (Tailwind CSS), adaptando-se de celulares (360px) a monitores Full HD.</td></tr>
+    <tr><td><strong>RNF04</strong></td><td>Privacidade</td><td>A consulta pública exige Número da OS + Telefone, evitando acesso indevido a dados de terceiros.</td></tr>
+    <tr><td><strong>RNF05</strong></td><td>Confiabilidade</td><td>Banco relacional PostgreSQL em nuvem (Supabase) com foreign keys estritas e backups automáticos.</td></tr>
+    <tr><td><strong>RNF06</strong></td><td>Manutenibilidade</td><td>Código 100% tipado em TypeScript no modo estrito (*strict mode*), desacoplado em camadas limpas.</td></tr>
+  </tbody>
+</table>
+
+<div class="sec-title">3. Regras de Negócio (RN)</div>
+<ul>
+  <li><strong>RN01:</strong> Nenhuma OS pode avançar para diagnóstico sem a confirmação formal do checklist de acessórios de entrada.</li>
+  <li><strong>RN02:</strong> A OS não pode iniciar reparo mecânico (Em Bancada) sem aprovação expressa do cliente, salvo limite pré-autorizado.</li>
+  <li><strong>RN03:</strong> Serviços Rápidos possuem prazo de entrega estimado de até 24h; Serviços Complexos dependem de peças sob encomenda.</li>
+  <li><strong>RN04:</strong> Todo conserto concluído goza de garantia legal de 90 dias restrita aos componentes substituídos e ao serviço laudo.</li>
+</ul>
+
+<div class="footer">
+  <span>UFERSA — Engenharia de Software 2026.2 | CosturaOS</span>
+  <span>Documento 02 — Requisitos • Página 1 de 1</span>
+</div>
+</body></html>

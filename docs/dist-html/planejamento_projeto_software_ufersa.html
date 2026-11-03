@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Documento de Planejamento e Especificação do Projeto de Software — CosturaOS | UFERSA 2026.2</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm 13mm 10mm 13mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.32;
+      font-size: 8.4pt;
+      margin: 0;
+      padding: 0;
+    }
+    /* PÁGINAS FÍSICAS COM QUEBRA ESTRITA */
+    .sheet {
+      page-break-after: always;
+      height: 275mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sheet:last-child {
+      page-break-after: avoid;
+    }
+    .sheet-content {
+      flex: 1;
+    }
+
+    /* CABEÇALHOS */
+    .doc-header {
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .inst-title h1 {
+      font-size: 12pt;
+      color: #1e3a8a;
+      margin: 0 0 1px 0;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .inst-title h2 {
+      font-size: 9pt;
+      color: #334155;
+      font-weight: 600;
+      margin: 0 0 2px 0;
+    }
+    .inst-title .doc-type {
+      font-size: 8.2pt;
+      color: #2563eb;
+      font-weight: 700;
+    }
+    .doc-meta {
+      text-align: right;
+      font-size: 7.5pt;
+      color: #475569;
+      line-height: 1.25;
+    }
+    .doc-meta strong {
+      color: #0f172a;
+    }
+    .running-header {
+      border-bottom: 1.5px solid #1e3a8a;
+      padding-bottom: 3px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .running-header h2 {
+      font-size: 9.5pt;
+      color: #1e3a8a;
+      margin: 0;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .running-header .page-tag {
+      font-size: 7.5pt;
+      color: #64748b;
+      font-weight: bold;
+    }
+
+    /* EQUIPE */
+    .team-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #1e3a8a;
+      border-radius: 4px;
+      padding: 5px 8px;
+      margin-bottom: 8px;
+      font-size: 8pt;
+    }
+    .team-card-title {
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      font-size: 7.8pt;
+      letter-spacing: 0.2px;
+    }
+    .team-members {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px 8px;
+    }
+    .member-item strong {
+      color: #0f172a;
+    }
+
+    /* SEÇÕES */
+    .sec-h1 {
+      font-size: 9.8pt;
+      color: #1e3a8a;
+      font-weight: 800;
+      border-left: 3.5px solid #2563eb;
+      padding-left: 5px;
+      margin: 8px 0 5px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+    .sec-h2 {
+      font-size: 8.8pt;
+      color: #0f172a;
+      font-weight: 700;
+      margin: 6px 0 3px 0;
+    }
+    p {
+      margin: 0 0 5px 0;
+      text-align: justify;
+    }
+    ul {
+      margin: 2px 0 4px 0;
+      padding-left: 14px;
+    }
+    li {
+      margin-bottom: 1.5px;
+      text-align: justify;
+    }
+
+    /* BOXES */
+    .callout-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #0284c7;
+      border-radius: 4px;
+      padding: 5px 8px;
+      margin: 5px 0 6px 0;
+      font-size: 8pt;
+    }
+    .interview-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 3.5px solid #16a34a;
+      border-radius: 4px;
+      padding: 5px 8px;
+      margin: 5px 0 6px 0;
+      font-size: 8pt;
+    }
+    .interview-box strong {
+      color: #15803d;
+    }
+    .calendar-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 3.5px solid #2563eb;
+      border-radius: 4px;
+      padding: 5px 8px;
+      margin: 5px 0 6px 0;
+      font-size: 8pt;
+    }
+    .calendar-banner strong {
+      color: #1e40af;
+    }
+
+    /* TABELAS */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 6px 0;
+      font-size: 7.7pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 3.5px 5px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .th-dark th {
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+
+    /* DIAGRAMAS */
+    .diagram-container {
+      margin: 5px 0 7px 0;
+      text-align: center;
+    }
+    .diagram-title {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* RODAPÉ */
+    .page-footer {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 3px;
+      font-size: 7.2pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-size: 7pt;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-u2 { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .badge-u3 { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================== -->
+  <!-- FOLHA 1: IDENTIFICAÇÃO, CONTEXTO, STAKEHOLDERS E PROCESSO AS-IS            -->
+  <!-- ========================================================================== -->
+  <div class="sheet">
+    <div class="sheet-content">
+      <div class="doc-header">
+        <div class="inst-title">
+          <h1>Universidade Federal Rural do Semi-Árido — UFERSA</h1>
+          <h2>Departamento de Engenharia e Ciência da Computação | Engenharia de Software 2026.2</h2>
+          <div class="doc-type">Planejamento do Projeto de Software — Metodologia, Cronograma, Documentação e Stack Tecnológica</div>
+        </div>
+        <div class="doc-meta">
+          <strong>Sistema Proposto:</strong> CosturaOS<br>
+          <strong>Data de Emissão:</strong> 01/10/2026<br>
+          <strong>Versão:</strong> 1.0 (Documentação Técnica Oficial)
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="team-card-title">Equipe de Desenvolvimento e Autoria do Documento (5 Integrantes)</div>
+        <div class="team-members">
+          <div class="member-item">• <strong>Guilherme Silva Aguiar (Gil)</strong> — Tech Lead, Arquiteto de Software, Scrum Master & Full Stack</div>
+          <div class="member-item">• <strong>João Victor Ferreira da Silva</strong> — Frontend Developer & UI/UX</div>
+          <div class="member-item">• <strong>Lucas Assis da Costa Pereira</strong> — Full Stack Developer & Regras de Negócio</div>
+          <div class="member-item">• <strong>Anderson da Cruz Almeida</strong> — Full Stack Developer & Gestão de Bancada</div>
+          <div class="member-item">• <strong>Roniere Freire de Oliveira Junior</strong> — Full Stack Developer & Representante do Cliente</div>
+        </div>
+      </div>
+
+      <div class="sec-h1">1. Análise do Problema, Envolvidos e Diagnóstico do Processo Atual</div>
+
+      <div class="sec-h2">1.1 Contexto e Objeto de Estudo</div>
+      <p>
+        Nossa equipe selecionou como objeto de engenharia uma oficina real de assistência técnica especializada em <strong>manutenção corretiva e preventiva de máquinas de costura (domésticas, mecânicas, industriais, overlocks) e máquinas de bordar computadorizadas</strong>. O modelo de negócio é baseado em prestação de serviços sob encomenda e balcão. O ambiente lida com equipamentos de alta precisão eletromecânica, mas opera com carência total de suporte computacional para o controle dos fluxos de trabalho.
+      </p>
+
+      <div class="sec-h2">1.2 Mapeamento de Stakeholders (Envolvidos)</div>
+      <ul>
+        <li><strong>Proprietário & Técnico Sênior (Cliente):</strong> Especialista mecânico responsável pela recepção, diagnósticos complexos, reparos em bancada, aquisição de peças e definição de orçamentos.</li>
+        <li><strong>Roniere Freire de Oliveira Junior (Stakeholder Interno / Filho do Proprietário):</strong> Integrante da nossa equipe de desenvolvimento e filho do dono do negócio. Atua como elo contínuo entre o domínio prático da oficina e a engenharia de requisitos.</li>
+        <li><strong>Clientes Finais (Consumidores):</strong> Costureiras autônomas, alfaiates, ateliês de moda e confecções industriais, cujo sustento depende do maquinário calibrado e demandam prazos confiáveis de entrega.</li>
+        <li><strong>Equipe de Engenharia de Software (5 Integrantes):</strong> Responsável pela concepção, modelagem formal, arquitetura, implementação e testes da solução digital.</li>
+      </ul>
+
+      <div class="sec-h2">1.3 Diagnóstico do Processo Atual (Cenário "As-Is")</div>
+      <p>
+        A investigação conduzida pela equipe revelou gargalos operacionais severos no fluxo manual vigente:
+      </p>
+      <ul>
+        <li><strong>Registro Físico e Extravio de Acessórios:</strong> A entrada do equipamento é registrada em blocos de recibo de papel ou cadernos manuscritos. Não há padronização na listagem de acessórios deixados pelo cliente (pedais elétricos, cabos de força, caixas de bobina, bastidores de bordar, sapatas/calcadores especiais), o que gera recorrentes atritos e desconfiança na devolução do maquinário.</li>
+        <li><strong>Gargalo de Espaço e Falta de Previsibilidade:</strong> O técnico aceita encomendas por demanda contínua enquanto houver espaço físico na oficina. A ausência de um indicador visual de capacidade de bancada provoca superlotação e dificulta localizar fisicamente onde cada máquina está posicionada.</li>
+        <li><strong>Comunicação Desconexa e Orçamentos Verbais:</strong> O técnico desmonta o maquinário para diagnosticar e comunica o valor por telefone ou WhatsApp manual. Clientes demoram a responder, deixando máquinas abertas ocupando a bancada de testes.</li>
+        <li><strong>Sobrecarga por Interrupções de Atendimento:</strong> Como os clientes não têm visibilidade do andamento, ligam ou vão presencialmente à oficina várias vezes para saber <em>"se a máquina já está pronta"</em>, paralisando o trabalho técnico na bancada.</li>
+      </ul>
+
+      <div class="interview-box">
+        <strong>Registro da Entrevista de Elicitação de Requisitos (Realizada em 29/09/2026):</strong><br>
+        A entrevista técnica de elicitação foi conduzida formalmente pela equipe em <strong>29/09/2026</strong> com <strong>Roniere Freire de Oliveira Jr.</strong>. O levantamento revelou as duas classes operacionais que norteiam nossa arquitetura:
+        <br>• <strong>Serviços Rápidos (~40 minutos):</strong> Ajustes rotineiros de ponto, regulagem de tensão de linha, lubrificação profunda e troca de correias externas em máquinas retas e overlocks.
+        <br>• <strong>Serviços Críticos e Complexos (~4 horas ou mais):</strong> Máquinas de bordar computadorizadas, falhas em placas controladoras eletrônicas, troca de engrenagens centrais e sincronismo milimétrico de lançadeira e dente de transporte.
+        <br>• <strong>Requisito Crítico Identificado:</strong> Necessidade absoluta de um <em>checklist formal e visual de acessórios deixados</em> no ato da abertura da Ordem de Serviço, eliminando passivos de contestação do cliente.
+      </div>
+    </div>
+    <div class="page-footer">
+      <span>Universidade Federal Rural do Semi-Árido — UFERSA | Engenharia de Software 2026.2</span>
+      <span>Documento de Planejamento Técnico — Página 1 de 5</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- FOLHA 2: FLUXO OPERACIONAL TO-BE E CATÁLOGO DE REQUISITOS (RF / RNF)       -->
+  <!-- ========================================================================== -->
+  <div class="sheet">
+    <div class="sheet-content">
+      <div class="running-header">
+        <h2>1.4 Proposta de Solução ("To-Be"), Fluxo e Requisitos</h2>
+        <span class="page-tag">CosturaOS • Página 2 de 5</span>
+      </div>
+
+      <p>
+        O sistema <strong>CosturaOS</strong> transformará a oficina em uma operação digital ágil através da emissão de OS com checklist de acessórios, fila visual de bancada categorizada (40 min vs 4h), orçamento rápido via WhatsApp, portal público de acompanhamento e histórico de manutenção por máquina.
+      </p>
+
+      <div class="diagram-container">
+        <svg width="670" height="135" viewBox="0 0 670 135" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/>
+            </linearGradient>
+            <linearGradient id="gGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+            <linearGradient id="gAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+
+          <!-- PASSO 1 -->
+          <rect x="5" y="15" width="115" height="62" rx="5" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5"/>
+          <rect x="5" y="15" width="115" height="16" rx="5" fill="url(#gBlue)"/>
+          <text x="62" y="27" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">1. Recepção Balcão</text>
+          <text x="62" y="44" fill="#0f172a" font-size="7" text-anchor="middle">Abertura de OS</text>
+          <text x="62" y="55" fill="#475569" font-size="6.5" text-anchor="middle">Checklist de Acessórios</text>
+          <text x="62" y="66" fill="#475569" font-size="6.2" text-anchor="middle">Foto do Estado Físico</text>
+
+          <polygon points="135,46 127,42 127,50" fill="#2563eb"/>
+          <path d="M 120 46 L 133 46" stroke="#2563eb" stroke-width="1.8"/>
+
+          <!-- PASSO 2 -->
+          <rect x="138" y="15" width="115" height="62" rx="5" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+          <rect x="138" y="15" width="16" height="16" rx="5" fill="url(#gAmber)"/>
+          <rect x="138" y="15" width="115" height="16" rx="5" fill="url(#gAmber)"/>
+          <text x="195" y="27" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">2. Triagem e Fila</text>
+          <text x="195" y="44" fill="#b45309" font-size="6.8" font-weight="bold" text-anchor="middle">Rápido (~40min)</text>
+          <text x="195" y="55" fill="#475569" font-size="6.5" text-anchor="middle">vs. Complexo (~4h)</text>
+          <text x="195" y="66" fill="#64748b" font-size="6.2" text-anchor="middle">Alerta de Ocupação</text>
+
+          <polygon points="268,46 260,42 260,50" fill="#2563eb"/>
+          <path d="M 253 46 L 266 46" stroke="#2563eb" stroke-width="1.8"/>
+
+          <!-- PASSO 3 -->
+          <rect x="271" y="15" width="115" height="62" rx="5" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5"/>
+          <rect x="271" y="15" width="115" height="16" rx="5" fill="url(#gBlue)"/>
+          <text x="328" y="27" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">3. Orçamento Ágil</text>
+          <text x="328" y="44" fill="#0f172a" font-size="7" text-anchor="middle">Laudo Técnico Inicial</text>
+          <text x="328" y="55" fill="#475569" font-size="6.5" text-anchor="middle">Mão de Obra + Peças</text>
+          <text x="328" y="66" fill="#059669" font-size="6.8" font-weight="bold" text-anchor="middle">Envio WhatsApp</text>
+
+          <polygon points="401,46 393,42 393,50" fill="#2563eb"/>
+          <path d="M 386 46 L 399 46" stroke="#2563eb" stroke-width="1.8"/>
+
+          <!-- PASSO 4 -->
+          <rect x="404" y="15" width="115" height="62" rx="5" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5"/>
+          <rect x="404" y="15" width="115" height="16" rx="5" fill="url(#gBlue)"/>
+          <text x="461" y="27" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">4. Bancada / Reparo</text>
+          <text x="461" y="44" fill="#0f172a" font-size="7" text-anchor="middle">Execução Mecânica</text>
+          <text x="461" y="55" fill="#475569" font-size="6.5" text-anchor="middle">Troca de Peças</text>
+          <text x="461" y="66" fill="#d97706" font-size="6.2" text-anchor="middle">Aguardando Peça (se nec.)</text>
+
+          <polygon points="534,46 526,42 526,50" fill="#059669"/>
+          <path d="M 519 46 L 532 46" stroke="#059669" stroke-width="1.8"/>
+
+          <!-- PASSO 5 -->
+          <rect x="537" y="15" width="125" height="62" rx="5" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+          <rect x="537" y="15" width="125" height="16" rx="5" fill="url(#gGreen)"/>
+          <text x="599" y="27" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">5. Conclusão & Saída</text>
+          <text x="599" y="44" fill="#065f46" font-size="7" font-weight="bold" text-anchor="middle">Testes & Calibração</text>
+          <text x="599" y="55" fill="#0f172a" font-size="6.5" text-anchor="middle">Checkout / PIX Sandbox</text>
+          <text x="599" y="66" fill="#059669" font-size="6.5" font-weight="bold" text-anchor="middle">Garantia Técnica 90d</text>
+
+          <!-- PORTAL PÚBLICO -->
+          <rect x="160" y="90" width="350" height="30" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="3,3"/>
+          <text x="335" y="103" fill="#1e3a8a" font-size="7.2" font-weight="bold" text-anchor="middle">Portal Público do Cliente (Consulta Web Mobile em Tempo Real)</text>
+          <text x="335" y="113" fill="#64748b" font-size="6.5" text-anchor="middle">Cliente consulta status pelo smartphone via link/QR Code da OS (Reduz 80% das interrupções no balcão)</text>
+          <path d="M 62 77 L 62 105 L 155 105" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2,2"/>
+          <path d="M 461 77 L 461 90" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2,2"/>
+        </svg>
+        <div class="diagram-title">Figura 1 — Fluxograma Operacional do Sistema CosturaOS (Cenário "To-Be")</div>
+      </div>
+
+      <div class="sec-h1">1.5 Catálogo de Requisitos Iniciais de Software</div>
+
+      <p style="font-weight: 700; color: #1e3a8a; margin: 3px 0 1px 0; font-size: 8pt;">Requisitos Funcionais (RF):</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 10%;">Código</th>
+            <th style="width: 28%;">Título do Requisito</th>
+            <th style="width: 50%;">Descrição do Comportamento Esperado</th>
+            <th style="width: 12%;">Prioridade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RF01</strong></td>
+            <td>Cadastro Rápido de Clientes</td>
+            <td>Permitir o registro e busca preditiva por WhatsApp, nome e CPF do proprietário da máquina.</td>
+            <td>Essencial</td>
+          </tr>
+          <tr>
+            <td><strong>RF02</strong></td>
+            <td>Catálogo de Máquinas e Checklist</td>
+            <td>Registrar marca, modelo, número de série e checklist obrigatório de itens deixados (pedal, calcador, bastidor).</td>
+            <td>Essencial</td>
+          </tr>
+          <tr>
+            <td><strong>RF03</strong></td>
+            <td>Triagem com Classificação de Tempo</td>
+            <td>Rotular a OS com bandeira de complexidade: <em>Serviço Rápido (~40 min)</em> ou <em>Serviço Complexo (~4 horas)</em>.</td>
+            <td>Essencial</td>
+          </tr>
+          <tr>
+            <td><strong>RF04</strong></td>
+            <td>Painel Visual de Ocupação de Bancada</td>
+            <td>Exibir o status das máquinas e alertar quando o espaço físico da oficina atingir o limite estipulado.</td>
+            <td>Importante</td>
+          </tr>
+          <tr>
+            <td><strong>RF05</strong></td>
+            <td>Emissão de Laudo Técnico e Orçamento</td>
+            <td>Discriminar valor da mão de obra técnica e peças substituídas, calculando o total líquido.</td>
+            <td>Essencial</td>
+          </tr>
+          <tr>
+            <td><strong>RF06</strong></td>
+            <td>Exportação de Orçamento via WhatsApp</td>
+            <td>Gerar mensagem estruturada com valores e link para aprovação instantânea pelo cliente.</td>
+            <td>Importante</td>
+          </tr>
+          <tr>
+            <td><strong>RF07</strong></td>
+            <td>Portal Público de Consulta de Status</td>
+            <td>Disponibilizar página web pública para o cliente consultar o estado da sua OS via smartphone.</td>
+            <td>Essencial</td>
+          </tr>
+          <tr>
+            <td><strong>RF08</strong></td>
+            <td>Checkout Sandbox e Termo de Garantia</td>
+            <td>Simular liquidação via PIX/Cartão e emitir recibo digital com termo de garantia de 90 dias.</td>
+            <td>Importante</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="font-weight: 700; color: #1e3a8a; margin: 3px 0 1px 0; font-size: 8pt;">Requisitos Não-Funcionais (RNF):</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 12%;">Código</th>
+            <th style="width: 28%;">Categoria</th>
+            <th style="width: 60%;">Critério Técnico de Qualidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RNF01</strong></td>
+            <td>Desempenho e Leveza Desktop</td>
+            <td>A aplicação instalada na máquina da oficina deve consumir menos de 50MB de memória RAM (via Tauri v2).</td>
+          </tr>
+          <tr>
+            <td><strong>RNF02</strong></td>
+            <td>Tempo de Resposta em Nuvem</td>
+            <td>As operações de consulta de status de OS no portal público devem responder em menos de 800ms.</td>
+          </tr>
+          <tr>
+            <td><strong>RNF03</strong></td>
+            <td>Responsividade Visual</td>
+            <td>A interface web deve ser totalmente adaptável para navegação em smartphones e monitores de balcão.</td>
+          </tr>
+          <tr>
+            <td><strong>RNF04</strong></td>
+            <td>Segurança e Privacidade</td>
+            <td>A consulta pública de OS deve exigir combinação de Número de OS + Telefone para evitar exposição de dados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <span>Universidade Federal Rural do Semi-Árido — UFERSA | Engenharia de Software 2026.2</span>
+      <span>Documento de Planejamento Técnico — Página 2 de 5</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- FOLHA 3: METODOLOGIA SCRUMBAN, PAPÉIS DA EQUIPE E MÁQUINA DE ESTADOS       -->
+  <!-- ========================================================================== -->
+  <div class="sheet">
+    <div class="sheet-content">
+      <div class="running-header">
+        <h2>2. Metodologia de Processo, Ritos e Matriz de Papéis</h2>
+        <span class="page-tag">CosturaOS • Página 3 de 5</span>
+      </div>
+
+      <div class="sec-h1">2. Modelo de Processo de Software e Organização da Equipe</div>
+
+      <div class="sec-h2">2.1 Escolha Metodológica: Scrum Adaptado (Scrumban)</div>
+      <p>
+        A equipe adotou o <strong>modelo ágil Scrum Adaptado (Scrumban)</strong>. Combinamos a disciplina temporal, papéis e entregas por incremento do Scrum clássico com a flexibilidade do fluxo contínuo e gestão visual de limites de trabalho (WIP) do Kanban.
+      </p>
+
+      <div class="callout-box">
+        <strong>Fundamentação Teórica (Ian Sommerville — <em>Engenharia de Software</em>, 10ª Edição, Cap. 3):</strong><br>
+        O desenvolvimento ágil foca na entrega rápida de software funcional, feedback frequente com o usuário e capacidade de adaptação a mudanças, superando a rigidez e a sobrecarga documental dos modelos tradicionais em cascata.
+      </div>
+
+      <p>
+        <strong>Adaptação Prática à Realidade Acadêmica da Graduação:</strong><br>
+        Equipes universitárias possuem horários concorrentes de aulas e disponibilidade parcial. O modelo do Scrum com dailies presenciais diárias rígidas costuma falhar por absenteísmo. Nossa equipe adaptou a dinâmica operacional:
+      </p>
+      <ul>
+        <li><strong>Sprints Curtas (1 a 2 semanas):</strong> Ciclos rápidos para viabilizar entregas parciais frequentes e evitar o acúmulo na véspera de avaliações.</li>
+        <li><strong>Dailies Assíncronas no WhatsApp/Discord:</strong> Cada integrante posta diariamente até às 18h: <em>1) O que fiz ontem? 2) O que farei hoje? 3) Existe algum impedimento técnico?</em></li>
+        <li><strong>Reunião Semanal Síncrona Fixa:</strong> Toda <strong>terça-feira às 20h00</strong> (Google Meet / Discord, 45 a 60 min) para Sprint Planning, demonstração de código e direcionamento técnico com o Tech Lead.</li>
+        <li><strong>Quadro Kanban Visual (Trello / GitHub Projects):</strong> Colunas formais de fluxo: <code>Product Backlog</code> ➔ <code>Sprint Backlog</code> ➔ <code>Em Progresso</code> ➔ <code>Code Review (Tech Lead)</code> ➔ <code>Concluído</code>.</li>
+      </ul>
+
+      <div class="sec-h2">2.2 Matriz de Papéis e Responsabilidades Técnicas (5 Integrantes)</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 27%;">Integrante</th>
+            <th style="width: 23%;">Papel Formal</th>
+            <th style="width: 38%;">Atribuições Técnicas Principais no Projeto</th>
+            <th style="width: 12%;">Dedicação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Guilherme Silva Aguiar (Gil)</strong></td>
+            <td>Tech Lead, Arquiteto & Scrum Master</td>
+            <td>Arquitetura de software, scaffolding, DevOps/CI-CD, Backend Core, Code Review mandatório de PRs e envoltório desktop Tauri v2.</td>
+            <td>12h / sem</td>
+          </tr>
+          <tr>
+            <td><strong>João Victor F. da Silva</strong></td>
+            <td>Frontend Developer & UI/UX</td>
+            <td>Desenvolvimento de interfaces React, componentes visuais shadcn/ui, estilização Tailwind CSS, telas de recepção e UX de OS.</td>
+            <td>8h / sem</td>
+          </tr>
+          <tr>
+            <td><strong>Lucas Assis da Costa Pereira</strong></td>
+            <td>Full Stack Developer</td>
+            <td>Regras de negócio, endpoints de API, validações de esquemas de dados e módulo de catálogo de máquinas e marcas.</td>
+            <td>8h / sem</td>
+          </tr>
+          <tr>
+            <td><strong>Anderson da Cruz Almeida</strong></td>
+            <td>Full Stack Developer</td>
+            <td>Fluxo e máquina de estados da OS, controle visual de ocupação de bancada e histórico técnico por número de série.</td>
+            <td>8h / sem</td>
+          </tr>
+          <tr>
+            <td><strong>Roniere Freire de Oliveira Jr.</strong></td>
+            <td>Full Stack & Repr. Cliente</td>
+            <td>Módulo de clientes, laudo técnico, orçamentos, integração de WhatsApp e interface direta com o proprietário da oficina.</td>
+            <td>8h / sem</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-h2">2.3 Ciclo de Vida da Ordem de Serviço (Máquina de Estados)</div>
+      <p>
+        Para assegurar integridade no fluxo de bancada, a Ordem de Serviço opera sob uma máquina de estados estrita:
+      </p>
+
+      <div class="diagram-container">
+        <svg width="670" height="95" viewBox="0 0 670 95" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="25" width="85" height="36" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
+          <text x="47" y="41" fill="#1e3a8a" font-size="7" font-weight="bold" text-anchor="middle">RECEBIDA</text>
+          <text x="47" y="52" fill="#64748b" font-size="6.2" text-anchor="middle">Balcão / Entrada</text>
+
+          <polygon points="112,43 106,39 106,47" fill="#2563eb"/>
+          <path d="M 90 43 L 110 43" stroke="#2563eb" stroke-width="1.5"/>
+
+          <rect x="115" y="25" width="95" height="36" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
+          <text x="162" y="41" fill="#1e3a8a" font-size="7" font-weight="bold" text-anchor="middle">DIAGNÓSTICO</text>
+          <text x="162" y="52" fill="#64748b" font-size="6.2" text-anchor="middle">Avaliação Mecânica</text>
+
+          <polygon points="232,43 226,39 226,47" fill="#2563eb"/>
+          <path d="M 210 43 L 230 43" stroke="#2563eb" stroke-width="1.5"/>
+
+          <rect x="235" y="25" width="105" height="36" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+          <text x="287" y="41" fill="#b45309" font-size="6.8" font-weight="bold" text-anchor="middle">AGUARD. APROVAÇÃO</text>
+          <text x="287" y="52" fill="#78350f" font-size="6.2" text-anchor="middle">Orçamento WhatsApp</text>
+
+          <polygon points="362,43 356,39 356,47" fill="#2563eb"/>
+          <path d="M 340 43 L 360 43" stroke="#2563eb" stroke-width="1.5"/>
+
+          <rect x="365" y="25" width="95" height="36" rx="4" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.3"/>
+          <text x="412" y="41" fill="#3730a3" font-size="7" font-weight="bold" text-anchor="middle">EM BANCADA</text>
+          <text x="412" y="52" fill="#4338ca" font-size="6.2" text-anchor="middle">Execução do Reparo</text>
+
+          <!-- SUB-ESTADO AGUARDANDO PEÇA -->
+          <rect x="365" y="70" width="95" height="20" rx="3" fill="#fff1f2" stroke="#e11d48" stroke-width="1" stroke-dasharray="2,2"/>
+          <text x="412" y="83" fill="#be123c" font-size="6.5" font-weight="bold" text-anchor="middle">Aguardando Peça</text>
+          <path d="M 412 61 L 412 70" stroke="#e11d48" stroke-width="1"/>
+
+          <polygon points="482,43 476,39 476,47" fill="#059669"/>
+          <path d="M 460 43 L 480 43" stroke="#059669" stroke-width="1.5"/>
+
+          <rect x="485" y="25" width="85" height="36" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+          <text x="527" y="41" fill="#065f46" font-size="7" font-weight="bold" text-anchor="middle">PRONTA</text>
+          <text x="527" y="52" fill="#047857" font-size="6.2" text-anchor="middle">Avisar Retirada</text>
+
+          <polygon points="592,43 586,39 586,47" fill="#059669"/>
+          <path d="M 570 43 L 590 43" stroke="#059669" stroke-width="1.5"/>
+
+          <rect x="595" y="25" width="70" height="36" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+          <text x="630" y="41" fill="#15803d" font-size="7" font-weight="bold" text-anchor="middle">ENTREGUE</text>
+          <text x="630" y="52" fill="#166534" font-size="6.2" text-anchor="middle">Pago & Garantia</text>
+        </svg>
+        <div class="diagram-title">Figura 2 — Diagrama de Transição de Estados da Ordem de Serviço (CosturaOS)</div>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span>Universidade Federal Rural do Semi-Árido — UFERSA | Engenharia de Software 2026.2</span>
+      <span>Documento de Planejamento Técnico — Página 3 de 5</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- FOLHA 4: CRONOGRAMA, MARCOS UNIDADE II E III E CALENDÁRIO UFERSA           -->
+  <!-- ========================================================================== -->
+  <div class="sheet">
+    <div class="sheet-content">
+      <div class="running-header">
+        <h2>3. Cronograma de Execução e Calendário Acadêmico UFERSA</h2>
+        <span class="page-tag">CosturaOS • Página 4 de 5</span>
+      </div>
+
+      <div class="sec-h1">3. Cronograma de Execução e Alinhamento com o Período Letivo UFERSA</div>
+
+      <div class="calendar-banner">
+        <strong>Validação com o Calendário Acadêmico Oficial de Graduação UFERSA 2026.2 (CONSEPE):</strong><br>
+        • <strong>Aulas Regulares do Semestre:</strong> 03/08/2026 a 07/12/2026 &nbsp;|&nbsp; 
+        • <strong>Exames Finais (Recuperação):</strong> 08/12/2026 a 15/12/2026 &nbsp;|&nbsp; 
+        • <strong>Consolidação Final no SIGAA:</strong> 18/12/2026<br>
+        <strong>Margem de Segurança Rigorosa (17 a 25 dias de antecedência):</strong><br>
+        Nossa equipe estabeleceu como data limite absoluta de congelamento de código e entrega final do projeto o dia <strong>20 de Novembro de 2026 (Sexta-feira)</strong>. Isso nos concede <strong>17 dias de folga antes do fim das aulas (07/12)</strong> e <strong>25 dias de folga antes dos Exames Finais (08/12)</strong>, prevenindo sobrecargas de fim de período e garantindo tempo hábil para avaliações do docente.
+      </div>
+
+      <div class="sec-h2">3.1 Entregas Parciais Vinculadas às Unidades da Disciplina</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Unidade Acadêmica</th>
+            <th style="width: 26%;">Período de Trabalho</th>
+            <th style="width: 50%;">Entregáveis Parciais e Metas Concretas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="badge badge-u2">Unidade II</span><br>
+              <strong>Avaliação Parcial</strong>
+            </td>
+            <td>
+              <strong>29/09/2026 a 03/11/2026</strong><br>
+              <small>(Conclusão formal em 03/11)</small>
+            </td>
+            <td>
+              • Documentação de Requisitos e Casos de Uso detalhados.<br>
+              • Modelagem UML completa no Lucidchart (Classes, Sequência, Atividades e Banco ER).<br>
+              • Scaffolding do repositório com CI/CD na Vercel e banco Supabase provisionado.<br>
+              • <strong>MVP 1 Funcional:</strong> Autenticação, cadastro de clientes e catálogo de máquinas com checklist de acessórios.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="badge badge-u3">Unidade III</span><br>
+              <strong>Avaliação Final</strong>
+            </td>
+            <td>
+              <strong>04/11/2026 a 20/11/2026</strong><br>
+              <small>(Congelamento em 20/11)</small>
+            </td>
+            <td>
+              • <strong>MVP 2 Funcional:</strong> Fluxo completo de OS, triagem rápida (40min vs 4h), laudo e orçamentos.<br>
+              • <strong>MVP 3 Funcional:</strong> Pagamentos sandbox (PIX Mercado Pago) e portal web público de status da OS.<br>
+              • Testes integrados, validação técnica com o cliente e relatório final da disciplina.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-h2">3.2 Cronograma Detalhado por Etapas, Prazos e Responsáveis</div>
+      <table class="th-dark">
+        <thead>
+          <tr>
+            <th style="width: 14%;">Período</th>
+            <th style="width: 24%;">Etapa de Engenharia</th>
+            <th style="width: 47%;">Atividades e Entregáveis Detalhados</th>
+            <th style="width: 15%;">Responsáveis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>29/09 a 09/10</strong><br><small>Semanas 1 e 2</small></td>
+            <td><strong>Elicitação e Análise de Requisitos</strong></td>
+            <td>• Entrevista estruturada com o cliente (realizada em 29/09/2026).<br>• Elaboração do Documento de Visão e Especificação de Requisitos (RF/RNF).<br>• Especificação dos Casos de Uso e regras de negócio da oficina.</td>
+            <td>Toda a Equipe (Roniere e Gil)</td>
+          </tr>
+          <tr>
+            <td><strong>10/10 a 20/10</strong><br><small>Semanas 3 e 4</small></td>
+            <td><strong>Modelagem UML & Setup</strong></td>
+            <td>• Modelagem UML no Lucidchart: Classes, Casos de Uso e Sequência.<br>• Modelagem do banco relacional (ER) e dicionário de dados.<br>• Scaffolding do repositório (React + Vite + Tailwind + Supabase).</td>
+            <td>Gil (Tech Lead) + Toda a Equipe</td>
+          </tr>
+          <tr>
+            <td><strong>21/10 a 30/10</strong><br><small>Semana 5</small></td>
+            <td><strong>Sprint 1: Núcleo de Cadastros (MVP 1)</strong></td>
+            <td>• Fluxo de autenticação de operadores da oficina.<br>• CRUD e busca preditiva de clientes por WhatsApp/nome.<br>• Catálogo de máquinas com checklist de acessórios deixados.<br>• Deploy contínuo automático de preview na Vercel.</td>
+            <td>João Victor (UI), Lucas (API) e Gil (Infra)</td>
+          </tr>
+          <tr style="background: #e0e7ff; font-weight: bold;">
+            <td><strong>03/11/2026</strong><br><small>Marco Unidade II</small></td>
+            <td><strong>Fechamento da Unidade II</strong></td>
+            <td>• Submissão formal do pacote documental (Requisitos + UML).<br>• Demonstração funcional do MVP 1 em ambiente de homologação.</td>
+            <td>Toda a Equipe</td>
+          </tr>
+          <tr>
+            <td><strong>31/10 a 10/11</strong><br><small>Semanas 6 e 7</small></td>
+            <td><strong>Sprint 2: Ordem de Serviço & Bancada (MVP 2)</strong></td>
+            <td>• Abertura de OS e motor de triagem rápida (40 min vs 4h).<br>• Gestão da máquina de estados (Recebida, Em bancada, Pronta).<br>• Painel de controle de ocupação da bancada física da oficina.<br>• Módulo de laudo técnico, peças trocadas e orçamento.</td>
+            <td>Anderson (Bancada), Roniere (Laudo) e João (UI)</td>
+          </tr>
+          <tr>
+            <td><strong>11/11 a 17/11</strong><br><small>Semana 8</small></td>
+            <td><strong>Sprint 3: Pagamentos Sandbox & Portal Público</strong></td>
+            <td>• Integração de pagamentos sandbox (PIX/Cartão Mercado Pago).<br>• Envio padronizado de orçamentos e recibos via WhatsApp.<br>• Portal público web para o cliente acompanhar status da OS.<br>• Envelopamento desktop com Tauri v2 para a oficina.</td>
+            <td>Gil (Tech Lead) + Lucas e João Victor</td>
+          </tr>
+          <tr style="background: #dcfce7; font-weight: bold; color: #166534;">
+            <td><strong>18/11 a 20/11</strong><br><small>Marco Final</small></td>
+            <td><strong>Homologação, Testes & Congelamento</strong></td>
+            <td>• Testes de aceitação com o cliente e testes de integração.<br>• Consolidação do relatório técnico acadêmico final.<br>• <strong>20/11/2026: Submissão do Projeto e Congelamento de Código.</strong></td>
+            <td>Toda a Equipe</td>
+          </tr>
+          <tr style="background: #fefce8; color: #854d0e;">
+            <td><strong>21/11 a 07/12</strong></td>
+            <td><strong>Margem Livre de Segurança</strong></td>
+            <td>• 17 dias livres antes do encerramento das aulas da UFERSA.<br>• Apresentação em banca/sala e feedback sem pressão de final de período.<br>• Equipe 100% desimpedida para exames de outras disciplinas.</td>
+            <td>Entrega Concluída</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <span>Universidade Federal Rural do Semi-Árido — UFERSA | Engenharia de Software 2026.2</span>
+      <span>Documento de Planejamento Técnico — Página 4 de 5</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- FOLHA 5: ARQUITETURA, STACK TECNOLÓGICA E MATRIZ DE RISCOS               -->
+  <!-- ========================================================================== -->
+  <div class="sheet">
+    <div class="sheet-content">
+      <div class="running-header">
+        <h2>4. Arquitetura de Software, Stack e Gestão de Riscos</h2>
+        <span class="page-tag">CosturaOS • Página 5 de 5</span>
+      </div>
+
+      <div class="sec-h1">4. Arquitetura de Software e Stack Tecnológica</div>
+
+      <div class="sec-h2">4.1 Visão Arquitetural em Camadas</div>
+      <p>
+        Nossa equipe concebeu uma <strong>arquitetura híbrida moderna</strong>, unindo a acessibilidade de uma interface web componentizada à robustez de um executável nativo leve de bancada para a oficina:
+      </p>
+
+      <div class="diagram-container">
+        <svg width="670" height="110" viewBox="0 0 670 110" xmlns="http://www.w3.org/2000/svg">
+          <!-- BLOCO 1: UI -->
+          <rect x="10" y="10" width="185" height="90" rx="5" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.3"/>
+          <rect x="10" y="10" width="185" height="16" rx="5" fill="#1e3a8a"/>
+          <text x="102" y="22" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">1. Apresentação (UI)</text>
+
+          <rect x="20" y="32" width="165" height="26" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="102" y="44" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">Desktop Bancada (Tauri v2 / Rust)</text>
+          <text x="102" y="53" fill="#64748b" font-size="6.2" text-anchor="middle">Ultraleve (&lt; 40MB) + Impressão Térmica</text>
+
+          <rect x="20" y="64" width="165" height="26" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="102" y="76" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">Portal Web Mobile (React/Vite)</text>
+          <text x="102" y="85" fill="#64748b" font-size="6.2" text-anchor="middle">Consulta de OS Pública pelo Celular</text>
+
+          <!-- SETA UI -> BORDA -->
+          <polygon points="232,55 226,51 226,59" fill="#2563eb"/>
+          <path d="M 195 55 L 230 55" stroke="#2563eb" stroke-width="1.8"/>
+
+          <!-- BLOCO 2: BORDA/API -->
+          <rect x="235" y="10" width="195" height="90" rx="5" fill="#f8fafc" stroke="#2563eb" stroke-width="1.3"/>
+          <rect x="235" y="10" width="195" height="16" rx="5" fill="#2563eb"/>
+          <text x="332" y="22" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">2. Borda & Aplicação (Edge/Node)</text>
+
+          <rect x="245" y="32" width="175" height="26" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="332" y="44" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">Hospedagem & CI/CD (Vercel)</text>
+          <text x="332" y="53" fill="#64748b" font-size="6.2" text-anchor="middle">Deploy Contínuo Automático por PR</text>
+
+          <rect x="245" y="64" width="175" height="26" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="332" y="76" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">API Serverless & Tipagem</text>
+          <text x="332" y="85" fill="#64748b" font-size="6.2" text-anchor="middle">TypeScript + Regras de Negócio de OS</text>
+
+          <!-- SETA BORDA -> DADOS -->
+          <polygon points="467,55 461,51 461,59" fill="#059669"/>
+          <path d="M 430 55 L 465 55" stroke="#059669" stroke-width="1.8"/>
+
+          <!-- BLOCO 3: DADOS -->
+          <rect x="470" y="10" width="190" height="90" rx="5" fill="#f0fdf4" stroke="#059669" stroke-width="1.3"/>
+          <rect x="470" y="10" width="190" height="16" rx="5" fill="#059669"/>
+          <text x="565" y="22" fill="#ffffff" font-size="7.2" font-weight="bold" text-anchor="middle">3. Dados & Serviços</text>
+
+          <rect x="480" y="32" width="170" height="26" rx="3" fill="#ffffff" stroke="#a7f3d0"/>
+          <text x="565" y="44" fill="#065f46" font-size="7" font-weight="bold" text-anchor="middle">Supabase (PostgreSQL Nuvem)</text>
+          <text x="565" y="53" fill="#047857" font-size="6.2" text-anchor="middle">Banco Relacional, Auth e Realtime</text>
+
+          <rect x="480" y="64" width="170" height="26" rx="3" fill="#ffffff" stroke="#a7f3d0"/>
+          <text x="565" y="76" fill="#065f46" font-size="7" font-weight="bold" text-anchor="middle">Gateways Sandbox & WhatsApp</text>
+          <text x="565" y="85" fill="#047857" font-size="6.2" text-anchor="middle">Mercado Pago (PIX) + API Mensagem</text>
+        </svg>
+        <div class="diagram-title">Figura 3 — Arquitetura de Software em Camadas do Sistema CosturaOS</div>
+      </div>
+
+      <div class="sec-h2">4.2 Justificativa Técnica da Stack Tecnológica</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 22%;">Camada</th>
+            <th style="width: 28%;">Tecnologia Adotada</th>
+            <th style="width: 50%;">Justificativa Técnica e Motivação da Escolha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Frontend Core</strong></td>
+            <td><strong>React + Vite + TypeScript + Tailwind</strong></td>
+            <td>Produtividade acelerada, componentização modular acessível para toda a equipe, build instantâneo e consistência visual via shadcn/ui.</td>
+          </tr>
+          <tr>
+            <td><strong>Backend & Dados</strong></td>
+            <td><strong>TypeScript Serverless + Supabase</strong></td>
+            <td>PostgreSQL gratuito gerenciado, com integridade referencial estrita (FKs), autenticação e suporte Realtime para atualização de bancada.</td>
+          </tr>
+          <tr>
+            <td><strong>Desktop Oficina</strong></td>
+            <td><strong>Tauri v2 (Rust)</strong></td>
+            <td>Envelopa o frontend web para operar como executável nativo ultraleve (< 40MB de RAM) no balcão da oficina, com suporte a impressão térmica.</td>
+          </tr>
+          <tr>
+            <td><strong>Deploy & Nuvem</strong></td>
+            <td><strong>Vercel (CI/CD Automático)</strong></td>
+            <td>Deploy contínuo por Pull Request com zero custo de infraestrutura e hospedagem pública rápida para a consulta da OS pelo cliente.</td>
+          </tr>
+          <tr>
+            <td><strong>Versionamento</strong></td>
+            <td><strong>Git + GitHub (GitFlow Simplificado)</strong></td>
+            <td>Rastreabilidade estrita: branches <code>main</code> (protegida), <code>develop</code> e <code>feature/*</code>, Conventional Commits e Code Review do Tech Lead.</td>
+          </tr>
+          <tr>
+            <td><strong>Ferramental Apoio</strong></td>
+            <td><strong>Lucidchart, Mermaid, Trello e Sandbox MP</strong></td>
+            <td>Lucidchart para UML formal da disciplina; Mermaid para documentação viva; Trello para Scrumban; Sandbox Mercado Pago para PIX/Cartão.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-h2">4.3 Análise de Riscos, Limitações e Estratégias de Mitigação</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 22%;">Risco Identificado</th>
+            <th style="width: 14%;">Prob. / Impacto</th>
+            <th style="width: 32%;">Consequência Potencial</th>
+            <th style="width: 32%;">Estratégia de Mitigação Planejada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Disparidade Técnica</strong></td>
+            <td>Alta / Alto</td>
+            <td>Apenas o Tech Lead possui vasta vivência prática dev.</td>
+            <td>Scaffolding inicial com tipagem rígida, cards Kanban atômicos, pair programming e PRs educativos.</td>
+          </tr>
+          <tr>
+            <td><strong>Complexidade Rust</strong></td>
+            <td>Média / Médio</td>
+            <td>Dificuldade dos 4 membros iniciantes com Rust/Tauri.</td>
+            <td>Equipe coda exclusivamente React/TypeScript web padrão. O build do executável Tauri fica restrito ao Tech Lead.</td>
+          </tr>
+          <tr>
+            <td><strong>Internet na Oficina</strong></td>
+            <td>Média / Médio</td>
+            <td>Queda de rede travar a operação de atendimento.</td>
+            <td>Cache local na aplicação desktop com sincronização em nuvem quando a conexão retornar.</td>
+          </tr>
+          <tr>
+            <td><strong>Escopo Excessivo</strong></td>
+            <td>Média / Alto</td>
+            <td>Desviar o foco para módulos secundários e atrasar.</td>
+            <td>Foco restrito no fluxo de OS e bancada até o congelamento em 20/11/2026. Módulos extras viram melhorias futuras.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout-box" style="margin-top: 4px;">
+        <strong>Compromisso Formal da Equipe:</strong><br>
+        Este plano de projeto foi elaborado conjuntamente pelos cinco integrantes e representa a especificação oficial de engenharia para as entregas da <strong>Unidade II</strong> e <strong>Unidade III</strong> da disciplina de Engenharia de Software da UFERSA (2026.2).
+      </div>
+    </div>
+    <div class="page-footer">
+      <span>Universidade Federal Rural do Semi-Árido — UFERSA | Engenharia de Software 2026.2</span>
+      <span>Documento de Planejamento Técnico — Página 5 de 5</span>
+    </div>
+  </div>
+
+</body>
+</html>

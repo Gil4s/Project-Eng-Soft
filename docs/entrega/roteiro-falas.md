@@ -66,7 +66,7 @@ No fim há uma lista de **perguntas que podem surgir**, com uma resposta curta p
 
 > O primeiro documento é a visão e escopo. Seguimos a declaração do problema do Documento de Visão do RUP, um padrão da indústria. Cada coluna é um problema real da oficina e se lê de cima para baixo: o problema, o impacto no dia a dia e a solução no CosturaOS. Esses problemas afetam o técnico da oficina e os clientes.
 >
-> Primeira coluna: os acessórios se perdem. Pedal, cabo, calcador e bastidor somem na devolução. A solução é o checklist obrigatório na entrada e na devolução.
+> Primeira coluna: os acessórios. Pedal, cabo e bastidor entram na oficina sem nenhum registro. O técnico tira o pedal para testar, e os pedais e cabos de clientes diferentes se parecem. Na devolução vira disputa: o cliente diz que deixou, a oficina diz que não veio. A solução é o checklist obrigatório na entrada e na devolução. E se o pedal ou o cabo for o próprio defeito, ele entra no laudo e, se for trocado, vira peça no orçamento.
 >
 > Segunda: a bancada lota, porque a oficina aceita máquinas além do espaço físico. A solução é o painel de bancada com alerta de limite.
 >
@@ -84,6 +84,7 @@ No fim há uma lista de **perguntas que podem surgir**, com uma resposta curta p
 
 - A estrutura segue um padrão da indústria: o Documento de Visão do RUP.
 - Cada coluna vai do problema à solução, passando pelo impacto.
+- Nos acessórios, o problema é a falta de registro, que vira disputa na devolução, e não um sumiço.
 - Os problemas afetam o técnico da oficina e os clientes.
 - O que fica fora do escopo, e por quê.
 
@@ -201,6 +202,7 @@ No fim há uma lista de **perguntas que podem surgir**, com uma resposta curta p
 | Pergunta | Resposta curta |
 |----------|----------------|
 | O que é o Documento de Visão do RUP? | É o modelo de visão do Rational Unified Process (RUP), da IBM, muito usado na indústria. Ele organiza a visão em declarações curtas: a do problema (problema, quem afeta, impacto e solução) e a de posição do produto (para quem é, o que é e do que se diferencia). |
+| E se o pedal ou o cabo for o defeito da máquina? | Aí ele não é só acessório. O problema vai para o defeito relatado e para o laudo técnico, e a troca entra no orçamento como item de peça. O checklist registra que ele veio; o laudo registra o que está com defeito. |
 | Como vocês levantaram os requisitos? | Com uma entrevista estruturada, em 29/09/2026, com o Roniere, representante do cliente, e com a análise do controle atual em papel. |
 | Qual a diferença entre requisito funcional e não funcional? | O funcional diz **o que** o sistema faz (abrir OS). O não funcional diz **como** ele deve funcionar (rápido, seguro, responsivo). |
 | Qual a diferença entre «include» e «extend»? | O include sempre acontece junto com o caso base. O extend é opcional e só acontece numa condição. |

@@ -4,7 +4,7 @@ subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modela
 author:
   - "Guilherme Silva Aguiar · João Victor Ferreira da Silva · Lucas Assis da Costa Pereira"
   - "Anderson da Cruz Almeida · Roniere Freire de Oliveira Junior"
-date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 3.1 · 03/11/2026"
+date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 3.2 · 09/11/2026"
 lang: pt-BR
 toc-title: "Sumário"
 ---
@@ -19,6 +19,7 @@ toc-title: "Sumário"
 | 2.0    | 02/11/2026 | Unidade II: requisitos, casos de uso, diagrama de classes e DER.                                            |
 | 3.0    | 03/11/2026 | Reenvio: correções de modelagem, especificação completa dos casos de uso e diagramas refeitos no Lucidchart. |
 | 3.1    | 03/11/2026 | Plataforma explícita no escopo: aplicativo desktop no balcão da oficina e portal web no celular do cliente.  |
+| 3.2    | 09/11/2026 | Detalhamento dos casos de uso no template do SIGAA.                                                          |
 
 ## Equipe {-}
 
@@ -42,7 +43,7 @@ Este documento descreve o **CosturaOS**, um sistema de ordens de serviço para u
 |------------------------------------|-----------------|
 | Visão e escopo                     | Seção 2         |
 | Levantamento de requisitos         | Seção 3         |
-| Casos de uso (diagrama UML e especificações) | Seção 4 |
+| Casos de uso (diagrama UML e detalhamento) | Seção 4 |
 | Diagrama de classes (UML)          | Seção 5         |
 | Diagrama Entidade-Relacionamento   | Seção 6         |
 | Dicionário de dados completo       | Apêndice A      |
@@ -123,7 +124,7 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 | Login dos operadores da oficina                               |                                                           |
 | Cadastro de clientes e máquinas                               | Controle de estoque e venda de produtos                   |
 | Checklist de acessórios na entrada e na devolução             | Pagamentos reais (só ambiente de testes — Sandbox)        |
-| Abertura de OS com triagem de tempo                           | Aplicativo nas lojas Google Play / App Store              |
+| Abertura de OS com triagem de tempo                           | Aplicativo mobile nas lojas (versão futura)               |
 | Painel de bancada (Kanban) com alerta de capacidade           | API paga do WhatsApp Business                             |
 | Laudo técnico e orçamento (mão de obra + peças)               |                                                           |
 | Envio de orçamento e aviso pelo WhatsApp (link `wa.me`)       |                                                           |
@@ -134,7 +135,7 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 ## Premissas e restrições
 
 - Entrega final do projeto em **20/11/2026**, 17 dias antes do fim das aulas (07/12/2026).
-- A oficina usa o sistema no **computador do balcão**, como aplicativo desktop (Tauri v2). O cliente usa o **portal pelo navegador do celular**, sem instalar aplicativo. As duas pontas usam o mesmo código web (React).
+- A oficina usa o sistema no **computador do balcão**, como aplicativo desktop (Tauri v2, em Rust). O cliente usa o **portal pelo navegador do celular**, sem instalar aplicativo. As duas pontas usam o mesmo código web (React) e o mesmo banco centralizado no Supabase, que alimenta o portal.
 - Pagamentos com PIX e cartão rodam apenas no **Sandbox do Mercado Pago**; dinheiro é registrado direto no balcão.
 - O WhatsApp é usado por **link `wa.me`** com a mensagem pronta: o operador revisa e envia. Não há custo de API.
 - Banco de dados PostgreSQL no **Supabase**, no plano gratuito.
@@ -266,132 +267,643 @@ A tabela liga cada requisito funcional ao caso de uso que o atende e às regras 
 | CSU10  | Emitir Termo de Garantia 90 dias    | Atendente / Técnico  | RF13         |
 | CSU11  | Registrar Entrega e Conferir Devolução | Atendente / Técnico | RF04, RF13 |
 
-## Especificação dos casos de uso
+## Detalhamento dos casos de uso
 
-Todos os casos de uso do técnico têm como pré-condição o operador estar autenticado (RF01).
+Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizado no SIGAA. As marcas A1, E1 e ED1 nos passos apontam para o fluxo alternativo, o fluxo de exceção e a estrutura de dados do mesmo caso de uso.
 
 ### CSU01 — Cadastrar / Buscar Cliente
 
-- **Objetivo:** encontrar o cliente ou cadastrá-lo rapidamente.
-- **Fluxo principal:**
-    1. O técnico digita telefone/WhatsApp, nome ou CPF/CNPJ.
-    2. O sistema mostra os clientes encontrados.
-    3. O técnico seleciona o cliente.
-- **Fluxo alternativo — cliente novo:** o técnico informa nome, telefone e WhatsApp (obrigatórios), CPF/CNPJ e endereço (opcionais), e o sistema salva o cadastro.
-- **Pós-condição:** cliente disponível para a abertura da OS.
+**ID:** CSU01 · **NOME:** Cadastrar / Buscar Cliente\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** No aplicativo desktop do balcão, o atendente localiza o cliente pelo telefone/WhatsApp, nome ou CPF/CNPJ. Se o cliente não existir, ele é cadastrado na hora, sem interromper o atendimento.
+
+**TRIGGER:** O atendente inicia o atendimento de um cliente no balcão.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: O cliente está selecionado e disponível para a abertura da OS.
+
+**FLUXO PRINCIPAL:**
+
+1. O atendente digita telefone/WhatsApp, nome ou CPF/CNPJ.
+2. O sistema mostra os clientes encontrados (A1) (ED1).
+3. O atendente seleciona o cliente.
+
+**FLUXO ALTERNATIVO:**
+
+*A1) Cliente não encontrado*
+
+1. O atendente informa os dados do cliente novo (ED1).
+2. O sistema salva o cadastro (E1).
+3. Retorne ao passo 3.
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) Campo obrigatório não preenchido*
+
+1. O sistema indica os campos que faltam.
+2. Retorne ao passo 1 de A1.
+
+**REGRAS DE NEGÓCIO:**
+
+—
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Dados do cliente*
+
+- Nome (obrigatório)
+- Telefone (obrigatório)
+- WhatsApp (obrigatório; os 4 últimos dígitos dão acesso ao portal)
+- CPF/CNPJ (opcional)
+- Endereço (opcional)
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** A cada atendimento no balcão, antes de abrir uma OS.\
+**OUTRAS INFORMAÇÕES:** Incluído por CSU04. Requisito: RF02.
 
 ### CSU02 — Cadastrar Máquina
 
-- **Objetivo:** vincular a máquina ao cliente.
-- **Fluxo principal:**
-    1. O sistema lista as máquinas do cliente.
-    2. O técnico seleciona uma máquina ou cadastra uma nova (tipo, marca, modelo, número de série e estado de conservação).
-- **Fluxo alternativo — máquina que já veio antes:** ao localizar o número de série, o sistema mostra o histórico de OS e peças trocadas (RF14).
-- **Pós-condição:** máquina vinculada ao cliente.
+**ID:** CSU02 · **NOME:** Cadastrar Máquina\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** O atendente seleciona uma máquina já cadastrada do cliente ou cadastra uma nova. Se a máquina já passou pela oficina, o sistema mostra o histórico pelo número de série.
+
+**TRIGGER:** O cliente foi identificado e o atendente passa para o registro da máquina.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: O cliente foi identificado (CSU01).
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: A máquina está vinculada ao cliente e disponível para a OS.
+
+**FLUXO PRINCIPAL:**
+
+1. O sistema lista as máquinas do cliente (A1).
+2. O atendente seleciona a máquina (A2).
+
+**FLUXO ALTERNATIVO:**
+
+*A1) Máquina nova*
+
+1. O atendente informa os dados da máquina (ED1).
+2. O sistema salva a máquina e a vincula ao cliente.
+3. Retorne ao passo 2.
+
+*A2) Máquina que já veio antes*
+
+1. O sistema localiza o número de série e mostra o histórico de OS e peças trocadas (RF14).
+
+**FLUXO DE EXCEÇÃO:**
+
+—
+
+**REGRAS DE NEGÓCIO:**
+
+—
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Dados da máquina*
+
+- Tipo (doméstica, industrial, overlock/interlock, galoneira, bordadeira computadorizada, outra)
+- Marca
+- Modelo
+- Número de série (opcional; base do histórico)
+- Estado de conservação (avarias já existentes na entrada)
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** A cada OS aberta.\
+**OUTRAS INFORMAÇÕES:** Incluído por CSU04. Requisitos: RF03, RF14.
 
 ### CSU03 — Registrar Checklist de Acessórios
 
-- **Objetivo:** registrar o que o cliente deixou junto com a máquina.
-- **Fluxo principal:**
-    1. O sistema mostra a lista: pedal, cabo de força, caixa de bobina, bobinas, calcadores, bastidores e outros itens.
-    2. O técnico marca os itens, conferindo com o cliente.
-    3. O sistema grava a conferência com data e hora.
-- **Regra:** sem checklist confirmado a OS não avança para Em Diagnóstico (RN01).
-- **Pós-condição:** checklist de entrada registrado.
+**ID:** CSU03 · **NOME:** Registrar Checklist de Acessórios\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** O atendente registra, junto com o cliente, os acessórios deixados com a máquina. O registro serve de prova na devolução (CSU11).
+
+**TRIGGER:** O atendente chega à etapa de acessórios na abertura da OS.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: A OS está sendo aberta (CSU04), com cliente e máquina definidos.
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: O checklist de entrada está registrado com data e hora.
+- POS-2: A OS pode avançar para Em Diagnóstico (RN01).
+
+**FLUXO PRINCIPAL:**
+
+1. O sistema mostra a lista de acessórios (ED1).
+2. O atendente marca os itens, conferindo com o cliente.
+3. O atendente confirma o checklist (E1).
+4. O sistema grava a conferência com data e hora.
+
+**FLUXO ALTERNATIVO:**
+
+—
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) Checklist não confirmado*
+
+1. O sistema mantém a OS em Recebida e impede o avanço para Em Diagnóstico (RN01).
+
+**REGRAS DE NEGÓCIO:**
+
+- RN01) A OS só passa para Em Diagnóstico com o checklist confirmado. Na entrega, os itens são conferidos de novo com o cliente.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Acessórios*
+
+- Pedal elétrico (sim/não)
+- Cabo de força (sim/não)
+- Caixa de bobina (sim/não)
+- Quantidade de bobinas
+- Calcador padrão instalado (sim/não)
+- Calcadores adicionais
+- Bastidores de bordar e medidas
+- Outros itens
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** A cada OS aberta.\
+**OUTRAS INFORMAÇÕES:** Incluído por CSU04 e conferido de novo em CSU11. Requisito: RF04.
 
 ### CSU04 — Abrir OS e Triar Tempo
 
-- **Objetivo:** registrar a entrada da máquina na oficina.
-- **Fluxo principal:**
-    1. O técnico identifica o cliente (inclui CSU01).
-    2. O técnico seleciona ou cadastra a máquina (inclui CSU02).
-    3. O técnico descreve o defeito relatado.
-    4. O técnico registra os acessórios (inclui CSU03).
-    5. O técnico classifica o serviço como Rápido (~40 min) ou Complexo (~4 h) (RN02).
-    6. O sistema gera o número da OS e grava tudo com status Recebida.
-    7. O sistema oferece o envio do comprovante de entrada pelo WhatsApp.
-- **Pós-condição:** OS na fila da bancada, com histórico iniciado.
+**ID:** CSU04 · **NOME:** Abrir OS e Triar Tempo\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** O atendente registra a entrada da máquina: cliente, máquina, defeito relatado, acessórios e a triagem do serviço em Rápido (~40 min) ou Complexo (~4 h). O sistema gera o número único da OS, que o cliente usa depois no portal.
+
+**TRIGGER:** O cliente entrega uma máquina para conserto no balcão.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: A OS está criada com número único e status Recebida.
+- POS-2: O histórico da OS começa com o registro Recebida.
+- POS-3: A OS entra na fila da bancada.
+
+**FLUXO PRINCIPAL:**
+
+1. Executar CSU01.
+2. Executar CSU02.
+3. O atendente descreve o defeito relatado pelo cliente.
+4. Executar CSU03.
+5. O atendente classifica o serviço como Rápido (~40 min) ou Complexo (~4 h) (RN02) (E1).
+6. O sistema gera o número da OS e grava tudo com status Recebida (ED1).
+7. O sistema oferece o envio do comprovante de entrada pelo WhatsApp.
+
+**FLUXO ALTERNATIVO:**
+
+—
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) Triagem não informada*
+
+1. O sistema não grava a OS e pede a classificação.
+2. Retorne ao passo 5.
+
+**REGRAS DE NEGÓCIO:**
+
+- RN01) A OS só passa para Em Diagnóstico com o checklist confirmado.
+- RN02) Toda OS é classificada na abertura: Rápido (~40 min, entrega em até 24 h) ou Complexo (~4 h, prazo conforme as peças).
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Dados da OS*
+
+- Número da OS (ex.: OS-2026-0042)
+- Cliente e máquina
+- Defeito relatado
+- Classificação de tempo
+- Data de entrada
+- Previsão de entrega
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** Sempre que uma máquina chega à oficina.\
+**OUTRAS INFORMAÇÕES:** Inclui CSU01, CSU02 e CSU03. Requisitos: RF05, RF06.
 
 ### CSU05 — Gerenciar Fila de Bancada
 
-- **Objetivo:** acompanhar e mover as OS pelo fluxo de trabalho.
-- **Fluxo principal:**
-    1. O técnico abre o painel Kanban.
-    2. O sistema mostra as OS por status e a ocupação da bancada.
-    3. O técnico move a OS para o próximo status permitido.
-    4. O sistema registra a mudança no histórico, com data e responsável.
-- **Fluxos alternativos:**
-    - **Bancada lotada:** ao atingir o limite, o sistema exibe alerta (RN05).
-    - **Falta de peça:** a OS vai para Aguardando Peça e volta ao reparo quando a peça chega (RN04).
-- **Pós-condição:** status atualizado e registrado no histórico.
+**ID:** CSU05 · **NOME:** Gerenciar Fila de Bancada\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** O atendente acompanha as OS no painel Kanban do aplicativo e move cada uma pelo fluxo de trabalho. Cada mudança fica no histórico e aparece para o cliente no portal.
+
+**TRIGGER:** O atendente abre o painel da bancada.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: Existe ao menos uma OS aberta.
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: O status da OS está atualizado.
+- POS-2: A mudança está registrada no histórico, com data e responsável.
+
+**FLUXO PRINCIPAL:**
+
+1. O atendente abre o painel Kanban.
+2. O sistema mostra as OS por status e a ocupação da bancada (A1).
+3. O atendente move a OS para o próximo status permitido (A2) (E1).
+4. O sistema registra a mudança no histórico (ED1).
+
+**FLUXO ALTERNATIVO:**
+
+*A1) Bancada lotada*
+
+1. Ao atingir o limite configurado, o sistema exibe um alerta para priorizar as OS quase prontas (RN05).
+
+*A2) Falta de peça*
+
+1. O atendente move a OS para Aguardando Peça, e o relógio de prazo para (RN04).
+2. Quando a peça chega, a OS volta para Em Bancada.
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) Mudança de status não permitida*
+
+1. O sistema recusa a mudança e mantém o status atual (ex.: ir para Em Bancada sem orçamento aprovado, RN03).
+
+**REGRAS DE NEGÓCIO:**
+
+- RN03) A OS só vai para Em Bancada depois que o cliente aprova o orçamento.
+- RN04) Se faltar peça, a OS fica em Aguardando Peça e o relógio de prazo para.
+- RN05) Ao atingir o limite da bancada (ex.: 8 máquinas), o painel mostra um alerta.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Registro de histórico*
+
+- Status anterior
+- Status novo
+- Data da mudança
+- Responsável
+- Observação
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** Várias vezes ao dia, a cada mudança de etapa de uma OS.\
+**OUTRAS INFORMAÇÕES:** Ciclo: Recebida → Em Diagnóstico → Aguardando Aprovação → Em Bancada → Pronta → Entregue, com os desvios Aguardando Peça e Recusada. Requisitos: RF07, RF08.
 
 ### CSU06 — Emitir Laudo e Orçamento
 
-- **Objetivo:** registrar o diagnóstico e o valor do conserto.
-- **Fluxo principal:**
-    1. O técnico escreve o laudo.
-    2. O técnico adiciona os itens: serviços e peças, com quantidade e valor unitário.
-    3. O sistema calcula subtotais, desconto e total.
-    4. A OS passa para Aguardando Aprovação.
-- **Ponto de extensão:** envio do orçamento pelo WhatsApp (CSU07).
-- **Fluxos alternativos:**
-    - **Aprovado:** o técnico registra o aceite (WhatsApp ou balcão) e a OS vai para Em Bancada (RN03).
-    - **Recusado:** a OS vai para Recusada e aguarda a retirada.
-- **Pós-condição:** orçamento registrado e decisão do cliente anotada.
+**ID:** CSU06 · **NOME:** Emitir Laudo e Orçamento\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
 
-### CSU07 — Enviar Orçamento pelo WhatsApp (estende CSU06)
+**DESCRIÇÃO:** O técnico registra o diagnóstico (laudo) e monta o orçamento com serviços e peças. O sistema calcula subtotais, desconto e total, e a OS aguarda a decisão do cliente.
 
-- **Objetivo:** mandar o orçamento ao cliente com 1 clique.
-- **Fluxo principal:**
-    1. O técnico aciona "Enviar pelo WhatsApp".
-    2. O sistema monta a mensagem com número da OS, máquina, itens, total e link do portal.
-    3. O sistema abre o link `wa.me` com a mensagem preenchida.
-    4. O técnico confere e envia.
-- **Pós-condição:** envio anotado no histórico da OS.
+**TRIGGER:** O técnico conclui o diagnóstico da máquina.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: A OS está Em Diagnóstico, com checklist confirmado (RN01).
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: Laudo e orçamento estão registrados.
+- POS-2: A decisão do cliente está anotada: aprovado ou recusado.
+
+**FLUXO PRINCIPAL:**
+
+1. O técnico escreve o laudo.
+2. O técnico adiciona os itens: serviços e peças, com quantidade e valor unitário (ED1).
+3. O sistema calcula subtotais, desconto e total.
+4. A OS passa para Aguardando Aprovação.
+5. O atendente registra a decisão do cliente (A1) (A2).
+
+**FLUXO ALTERNATIVO:**
+
+*A1) Orçamento aprovado*
+
+1. O atendente registra o aceite, recebido pelo WhatsApp ou no balcão.
+2. A OS vai para Em Bancada (RN03).
+
+*A2) Orçamento recusado*
+
+1. A OS vai para Recusada e aguarda a retirada (CSU11).
+
+**FLUXO DE EXCEÇÃO:**
+
+—
+
+**REGRAS DE NEGÓCIO:**
+
+- RN03) A OS só vai para Em Bancada depois que o cliente aprova o orçamento.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Item do orçamento*
+
+- Tipo (serviço ou peça)
+- Descrição
+- Quantidade
+- Valor unitário
+- Subtotal
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** Uma vez por OS, depois do diagnóstico.\
+**OUTRAS INFORMAÇÕES:** Ponto de extensão: envio do orçamento pelo WhatsApp (CSU07). Requisito: RF09.
+
+### CSU07 — Enviar Orçamento pelo WhatsApp
+
+**ID:** CSU07 · **NOME:** Enviar Orçamento pelo WhatsApp\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** Cliente Final (recebe a mensagem)
+
+**DESCRIÇÃO:** O sistema monta a mensagem do orçamento e abre o WhatsApp com o texto pronto; o atendente confere e envia ao cliente.
+
+**TRIGGER:** O atendente aciona "Enviar pelo WhatsApp" na tela da OS.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: O orçamento está registrado (CSU06).
+- PRE-3: O cliente tem WhatsApp cadastrado.
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: O envio está anotado no histórico da OS.
+
+**FLUXO PRINCIPAL:**
+
+1. O atendente aciona "Enviar pelo WhatsApp".
+2. O sistema monta a mensagem (ED1).
+3. O sistema abre o link wa.me com a mensagem preenchida.
+4. O atendente confere e envia.
+
+**FLUXO ALTERNATIVO:**
+
+—
+
+**FLUXO DE EXCEÇÃO:**
+
+—
+
+**REGRAS DE NEGÓCIO:**
+
+—
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Mensagem*
+
+- Número da OS
+- Máquina
+- Itens do orçamento
+- Total
+- Link do portal do cliente
+
+**PRIORIDADE:** Média\
+**FREQUÊNCIA DE USO:** Uma vez por orçamento; o mesmo envio avisa quando a máquina fica pronta (RF10).\
+**OUTRAS INFORMAÇÕES:** Estende CSU06. Usa link wa.me, sem API paga do WhatsApp. Requisito: RF10.
 
 ### CSU08 — Consultar Status da OS (Portal Público)
 
-- **Ator:** Cliente Final.
-- **Objetivo:** saber o andamento sem ligar para a oficina.
-- **Fluxo principal:**
-    1. O cliente abre o portal no celular.
-    2. Informa o número da OS e os 4 últimos dígitos do celular (RN07).
-    3. O sistema mostra a máquina, o status, o laudo e a previsão; se estiver Pronta, avisa que pode retirar.
-- **Fluxo de exceção:** dados errados ou excesso de tentativas → mensagem genérica, sem dizer se a OS existe (RNF04).
-- **Pós-condição:** nenhuma alteração nos dados (somente leitura).
+**ID:** CSU08 · **NOME:** Consultar Status da OS (Portal Público)\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Cliente Final · **ATOR SECUNDÁRIO:** ---
 
-### CSU09 — Registrar Pagamento (estende CSU11 quando a OS foi reparada)
+**DESCRIÇÃO:** O cliente que deixou a máquina consulta, numa página web simples, em que etapa está o conserto e a previsão de entrega, sem ligar para a oficina. A página lê o mesmo banco centralizado (Supabase) que o aplicativo do balcão atualiza.
 
-- **Ator secundário:** Gateway Sandbox (só PIX e cartão).
-- **Objetivo:** quitar a OS.
-- **Fluxo principal:**
-    1. O técnico escolhe a forma de pagamento: dinheiro, PIX ou cartão.
-    2. **Dinheiro:** o técnico registra o valor recebido.
-    3. **PIX ou cartão:** o sistema gera a cobrança no Sandbox e aguarda a confirmação.
-    4. Com o pagamento aprovado, a OS fica quitada.
-- **Fluxo de exceção:** pagamento recusado → o técnico escolhe outra forma.
-- **Pós-condição:** pagamento registrado (RN08).
+**TRIGGER:** O cliente abre o portal no navegador do celular.
 
-### CSU10 — Emitir Termo de Garantia 90 dias (estende CSU11 quando a OS foi reparada e paga)
+**PRÉ-CONDIÇÕES:**
 
-- **Objetivo:** formalizar a garantia legal do serviço.
-- **Fluxo principal:**
-    1. O sistema gera o termo com os dados da OS, os itens cobertos, a data de retirada e a validade de 90 dias.
-    2. O técnico imprime o termo ou envia pelo WhatsApp.
-- **Regra:** só há garantia para serviço concluído e pago (RN06).
-- **Pós-condição:** termo de garantia emitido.
+- PRE-1: O cliente tem o número da OS, recebido no comprovante de entrada.
+- PRE-2: O celular do cliente está cadastrado.
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: Nenhum dado é alterado (somente leitura).
+
+**FLUXO PRINCIPAL:**
+
+1. O cliente abre o portal.
+2. O cliente informa o número da OS e os 4 últimos dígitos do celular (RN07) (E1).
+3. O sistema mostra a máquina, o status, o laudo e a previsão de entrega (ED1) (A1).
+
+**FLUXO ALTERNATIVO:**
+
+*A1) OS Pronta*
+
+1. O sistema avisa que a máquina pode ser retirada.
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) Dados errados ou excesso de tentativas*
+
+1. O sistema mostra uma mensagem genérica, sem dizer se a OS existe.
+2. O portal limita a 5 tentativas a cada 15 minutos por IP (RNF04).
+
+**REGRAS DE NEGÓCIO:**
+
+- RN07) A consulta exige o número da OS e os 4 últimos dígitos do celular cadastrado.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Dados exibidos*
+
+- Máquina (tipo, marca e modelo)
+- Status atual
+- Laudo
+- Previsão de entrega
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** A qualquer momento, por clientes com OS em aberto.\
+**OUTRAS INFORMAÇÕES:** Página web responsiva, sem instalar aplicativo. Requisitos: RF11, RNF02 e RNF04.
+
+### CSU09 — Registrar Pagamento (Dinheiro / PIX / Cartão)
+
+**ID:** CSU09 · **NOME:** Registrar Pagamento (Dinheiro / PIX / Cartão)\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** Gateway Sandbox (Mercado Pago), só PIX e cartão
+
+**DESCRIÇÃO:** O atendente registra a quitação da OS em dinheiro, PIX ou cartão. PIX e cartão são simulados no Sandbox do Mercado Pago.
+
+**TRIGGER:** Na entrega da máquina reparada, o atendente aciona "Registrar pagamento".
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: A OS foi reparada (status Pronta).
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: O pagamento está registrado (RN08).
+- POS-2: Com o pagamento aprovado, a OS está quitada.
+
+**FLUXO PRINCIPAL:**
+
+1. O atendente escolhe a forma de pagamento: dinheiro (A1), PIX ou cartão (A2).
+2. Com o pagamento aprovado, o sistema marca a OS como quitada (ED1).
+
+**FLUXO ALTERNATIVO:**
+
+*A1) Dinheiro*
+
+1. O atendente registra o valor recebido.
+
+*A2) PIX ou cartão*
+
+1. O sistema gera a cobrança no Sandbox.
+2. O sistema aguarda a confirmação do gateway (E1).
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) Pagamento recusado*
+
+1. O sistema registra a tentativa como recusada.
+2. O atendente escolhe outra forma; retorne ao passo 1.
+
+**REGRAS DE NEGÓCIO:**
+
+- RN08) O pagamento pode ser em dinheiro no balcão ou por PIX/cartão no Sandbox do Mercado Pago.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Pagamento*
+
+- Método (PIX, cartão de crédito, cartão de débito, dinheiro)
+- Status (pendente, aprovado, recusado, reembolsado)
+- Valor
+- ID da transação no Sandbox
+- Data do pagamento
+
+**PRIORIDADE:** Baixa\
+**FREQUÊNCIA DE USO:** Uma vez por OS reparada, na entrega (mais de uma se houver recusa).\
+**OUTRAS INFORMAÇÕES:** Estende CSU11 quando a OS foi reparada. Requisito: RF12.
+
+### CSU10 — Emitir Termo de Garantia 90 dias
+
+**ID:** CSU10 · **NOME:** Emitir Termo de Garantia 90 dias\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** O sistema gera o termo de garantia legal de 90 dias do serviço, com os itens cobertos e a validade.
+
+**TRIGGER:** O pagamento da OS reparada é aprovado na entrega.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: A OS foi reparada e está quitada (RN06).
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: O termo de garantia está emitido e entregue ao cliente.
+
+**FLUXO PRINCIPAL:**
+
+1. O sistema gera o termo com os dados da OS, os itens cobertos, a data de retirada e a validade de 90 dias (ED1) (E1).
+2. O atendente imprime o termo ou envia pelo WhatsApp.
+
+**FLUXO ALTERNATIVO:**
+
+—
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) OS recusada ou não quitada*
+
+1. O sistema não gera o termo (RN06).
+
+**REGRAS DE NEGÓCIO:**
+
+- RN06) Todo serviço concluído e pago tem garantia de 90 dias a partir da retirada, cobrindo a mão de obra e as peças trocadas. OS recusada não gera garantia.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Termo de garantia*
+
+- Número da OS
+- Cliente e máquina
+- Serviços e peças cobertos
+- Data de retirada
+- Validade de 90 dias (CDC, art. 26, II)
+
+**PRIORIDADE:** Média\
+**FREQUÊNCIA DE USO:** Uma vez por OS reparada e paga.\
+**OUTRAS INFORMAÇÕES:** Estende CSU11 quando a OS foi reparada e quitada. Requisito: RF13.
 
 ### CSU11 — Registrar Entrega e Conferir Devolução
 
-- **Objetivo:** devolver a máquina com tudo o que o cliente deixou.
-- **Fluxo principal (OS reparada):**
-    1. O cliente chega para retirar a máquina.
-    2. O sistema mostra os acessórios registrados na entrada e o técnico confere cada um com o cliente (RN01).
-    3. O técnico registra o pagamento (CSU09).
-    4. O sistema emite o termo de garantia (CSU10).
-    5. A OS passa para Entregue.
-- **Fluxo alternativo — OS recusada:** depois da conferência, a OS passa para Entregue, sem cobrança de reparo e sem garantia.
-- **Pós-condição:** devolução conferida e ciclo da OS encerrado.
+**ID:** CSU11 · **NOME:** Registrar Entrega e Conferir Devolução\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** O atendente devolve a máquina conferindo, junto com o cliente, os acessórios registrados na entrada. Se a OS foi reparada, registra o pagamento e emite a garantia.
+
+**TRIGGER:** O cliente chega ao balcão para retirar a máquina.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: A OS está Pronta ou Recusada.
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: A devolução dos acessórios está conferida.
+- POS-2: A OS está Entregue e o ciclo encerrado.
+
+**FLUXO PRINCIPAL:**
+
+1. O sistema mostra os acessórios registrados na entrada (ED1).
+2. O atendente confere cada item com o cliente (RN01).
+3. O atendente registra o pagamento (CSU09) (A1).
+4. O sistema emite o termo de garantia (CSU10).
+5. A OS passa para Entregue.
+
+**FLUXO ALTERNATIVO:**
+
+*A1) OS recusada*
+
+1. Depois da conferência dos acessórios, a OS passa para Entregue, sem cobrança de reparo e sem garantia.
+
+**FLUXO DE EXCEÇÃO:**
+
+—
+
+**REGRAS DE NEGÓCIO:**
+
+- RN01) Na entrega, os itens do checklist são conferidos de novo com o cliente.
+- RN06) OS recusada não gera garantia.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Conferência de devolução*
+
+- Os mesmos itens do checklist de entrada (CSU03)
+- Data e hora da conferência na devolução
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** Uma vez por OS, na retirada.\
+**OUTRAS INFORMAÇÕES:** Pagamento (CSU09) e garantia (CSU10) estendem este caso de uso. Requisitos: RF04, RF13.
 
 # Diagrama de classes
 

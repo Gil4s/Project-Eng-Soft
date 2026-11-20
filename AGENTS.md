@@ -50,7 +50,7 @@
 - **Documentação:** mudança de comportamento atualiza `docs/` no mesmo PR; a documentação de entrega ganha versão nova a cada merge na `main` (ver `CONTRIBUTING.md`).
 - **Commits:** Conventional Commits em inglês (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
 - **Code Review:** Nenhum merge em `develop` ou `main` ocorre sem a revisão e aprovação explícita do Tech Lead (Gil).
-- **Quadro de Tarefas:** Trello (workspace CosturaOS), colunas Kanban: Backlog, A fazer, Em andamento, Em revisão, Concluído.
+- **Quadro de Tarefas:** Trello, quadro "CosturaOS — Kanban" (https://trello.com/b/xqpBm4Ex/costuraos-kanban), com as colunas Backlog, A fazer, Em andamento, Em revisão e Concluído. O prefixo do card indica a área e a pessoa (ex.: `[BE · Lucas]`).
 
 ---
 

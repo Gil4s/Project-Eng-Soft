@@ -4,7 +4,7 @@ Regras de trabalho da equipe do CosturaOS. Valem para todos, inclusive para quem
 
 ## 1. Fluxo de trabalho: Kanban
 
-A equipe usa **Kanban**, com o quadro no Trello (workspace **CosturaOS**). Não há sprints fixas: o trabalho anda puxado pelo quadro.
+A equipe usa **Kanban**, com o quadro [CosturaOS — Kanban](https://trello.com/b/xqpBm4Ex/costuraos-kanban) no Trello. Não há sprints fixas: o trabalho anda puxado pelo quadro.
 
 | Coluna | Significa |
 |---|---|

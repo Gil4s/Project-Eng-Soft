@@ -4,7 +4,7 @@ Regras de trabalho da equipe do CosturaOS. Valem para todos, inclusive para quem
 
 ## 1. Fluxo de trabalho: Kanban
 
-A equipe usa **Kanban**, com o quadro no Trello (workspace **CosturaOS**). Não há sprints fixas: o trabalho anda puxado pelo quadro.
+A equipe usa **Kanban**, com o quadro [CosturaOS — Kanban](https://trello.com/b/xqpBm4Ex/costuraos-kanban) no Trello. Não há sprints fixas: o trabalho anda puxado pelo quadro.
 
 | Coluna | Significa |
 |---|---|
@@ -89,7 +89,9 @@ Se uma ferramenta acrescentar a marca, desligue a opção de co-autoria ou atrib
 - **Para o merge, precisa de:**
   - CI verde nos três jobs (`commits`, `web` e `rust`);
   - **1 aprovação**. O Guilherme é chamado em todo PR, e o dono da área também (arquivo `.github/CODEOWNERS`).
-- O merge é feito com **"Squash and merge"**, para a `develop` ficar com um commit por card.
+- **Merge sempre com "Create a merge commit"**, tanto da branch pessoal para a `develop` quanto da `develop` para a `main`.
+  Não use "Squash" nem "Rebase": as branches pessoais continuam existindo depois do merge, e esses dois métodos
+  reescrevem os commits, que voltariam a aparecer no próximo PR da mesma pessoa.
 
 ## 5. Documentação
 
@@ -134,7 +136,18 @@ npm version minor -w @costuraos/desktop --no-git-tag-version
 3. Abra o PR `develop → main` e faça o merge.
 4. O workflow **Release** gera o instalador do Windows e publica a versão no GitHub. Os apps já instalados avisam que há atualização e se atualizam sozinhos.
 
-## 7. Segredos
+## 7. Front end: pesquise antes de criar
+
+Antes de construir um componente visual do zero (botão, card, fundo animado, efeito, gráfico), **procure um pronto** e adapte ao CosturaOS. O guia [`docs/08-frontend/guia-de-componentes.md`](docs/08-frontend/guia-de-componentes.md) traz:
+
+- a lista de bibliotecas aprovadas, como instalar cada uma e a licença;
+- os limites de uso: telas de operação leves, efeitos só no login e no portal, 3D só como enfeite isolado;
+- o checklist de licença, compatibilidade, acessibilidade e peso;
+- a tabela de componentes externos adotados, que deve ser atualizada a cada adaptação.
+
+Componente que entra no design system passa pela revisão do João.
+
+## 8. Segredos
 
 - **Nunca** commite `.env`, senha, token ou chave. Use `.env.example` como modelo.
 - As chaves do Supabase e a chave de assinatura das atualizações ficam nos **Secrets** do GitHub, administrados pelo Guilherme.

@@ -2,6 +2,7 @@
 // 1. Conventional Commits: tipo(escopo opcional): descrição
 // 2. Nenhuma marca de ferramenta de IA (co-autoria ou "gerado com").
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const TYPES = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"];
 const HEADER = new RegExp("^(" + TYPES.join("|") + ")(\\([a-z0-9-]+\\))?!?: .+");
@@ -30,7 +31,9 @@ export function validate(message) {
 }
 
 // Uso pelo hook: node scripts/check-commit-msg.mjs <arquivo-da-mensagem>
-if (process.argv[2]) {
+// Só roda quando executado direto; o CI importa este arquivo apenas para usar validate().
+const executadoDireto = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (executadoDireto && process.argv[2]) {
   const errors = validate(readFileSync(process.argv[2], "utf8"));
   if (errors.length > 0) {
     console.error("\nCommit recusado:\n- " + errors.join("\n- ") + "\n\nVeja o CONTRIBUTING.md.\n");

@@ -50,7 +50,7 @@
 - **Documentação:** mudança de comportamento atualiza `docs/` no mesmo PR; a documentação de entrega ganha versão nova a cada merge na `main` (ver `CONTRIBUTING.md`).
 - **Commits:** Conventional Commits em inglês (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
 - **Code Review:** Nenhum merge em `develop` ou `main` ocorre sem a revisão e aprovação explícita do Tech Lead (Gil).
-- **Quadro de Tarefas:** Trello, quadro único [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos) (não crie outro quadro nem workspace: o plano gratuito tem limite de 10 quadros). À esquerda, as listas Pessoas e cores, Como trabalhamos e Links do projeto; à direita, Backlog, A fazer, Em andamento, Em revisão e Concluído. Cada card é pintado com a cor do dono, e o nome segue `Nome · tarefa`.
+- **Quadro de Tarefas:** Trello, quadro único [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos) (não crie outro quadro nem workspace: o plano gratuito tem limite de 10 quadros). À esquerda, a lista Guia e cores (legenda, regras, links e setup); depois, os miniquadros internos Back end · Backlog / A fazer e Front end · Backlog / A fazer; à direita, Em andamento, Em revisão e Concluído. Cada card é pintado inteiro com a cor do dono, e o nome segue `Nome · tarefa`.
 - **Reuniões e execução:** atas semanais, linha do tempo e treinamento de Git Flow em `docs/09-execucao/`. A data de cada ata é a data real da reunião.
 
 ---

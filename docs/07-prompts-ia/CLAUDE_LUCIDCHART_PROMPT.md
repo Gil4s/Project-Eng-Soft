@@ -26,7 +26,7 @@ Nome do Documento no Lucidchart: **CosturaOS — Modelagem UML e Banco de Dados 
 
 ### Estrutura das 5 Páginas a Criar no Lucidchart:
 
-#### 📄 PÁGINA 1: Diagrama de Casos de Uso (UCD)
+#### PÁGINA 1: Diagrama de Casos de Uso (UCD)
 - **Título da Página:** `1. Casos de Uso`
 - **Atores:**
   - `Atendente / Técnico (Oficina)` [Humano]
@@ -108,7 +108,7 @@ UC11 <.. UC10 : <<extend>>\n[OS reparada e quitada]
 
 ---
 
-#### 📄 PÁGINA 2: Diagrama de Classes de Domínio (DCD)
+#### PÁGINA 2: Diagrama de Classes de Domínio (DCD)
 - **Título da Página:** `2. Diagrama de Classes`
 - **Classes a Inserir com Atributos, Métodos e Multiplicidades:**
   - `Cliente` (1) possui `Equipamento` (0..*)
@@ -243,7 +243,7 @@ OrdemServico "1" -- "0..*" Pagamento : liquida >
 
 ---
 
-#### 📄 PÁGINA 3: Diagrama de Transição de Estados (State Machine)
+#### PÁGINA 3: Diagrama de Transição de Estados (State Machine)
 - **Título da Página:** `3. Máquina de Estados da OS`
 - **Fluxo:**
   - `[*] ➔ Recebida` [Gatilho: Checklist conferido no balcão]
@@ -294,7 +294,7 @@ Entregue --> [*]
 
 ---
 
-#### 📄 PÁGINA 4: Diagrama de Sequência (Abertura de OS e WhatsApp)
+#### PÁGINA 4: Diagrama de Sequência (Abertura de OS e WhatsApp)
 - **Título da Página:** `4. Diagrama de Sequência`
 - **Linhas de Vida (Participants):**
   - `Atendente / Técnico` (Actor)
@@ -351,7 +351,7 @@ deactivate UI
 
 ---
 
-#### 📄 PÁGINA 5: Diagrama Entidade-Relacionamento (DER Lógico)
+#### PÁGINA 5: Diagrama Entidade-Relacionamento (DER Lógico)
 - **Título da Página:** `5. DER Lógico`
 - **Entidades com PKs, FKs e Tipos:**
   - `CLIENTE`

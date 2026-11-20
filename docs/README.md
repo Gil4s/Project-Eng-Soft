@@ -9,7 +9,7 @@ Este diretório contém toda a documentação viva, formal e técnica do projeto
 
 ---
 
-## 🗺️ Mapa de Diretórios e Documentos
+## Mapa de Diretórios e Documentos
 
 ```text
 docs/
@@ -39,7 +39,7 @@ docs/
 ├── 06-metodologia-cronograma/
 │   ├── cronograma-ufersa.md                   # Calendário acadêmico, sprints e datas de entrega
 │   └── equipe-e-papeis.md                     # Atribuições dos 5 membros e regras de review
-├── entrega/                                   # Documentação oficial de reenvio (versão 3.0)
+├── entrega/                                   # Documentação oficial de entrega (versão 3.2)
 │   ├── documentacao-costuraos.md              # Fonte do documento (editar aqui)
 │   ├── CosturaOS_Documentacao_Engenharia_Software.docx / .pdf  # Gerados por scripts/build_documentacao.py
 │   └── img/                                   # Diagramas exportados do Lucidchart (versão enxuta)
@@ -47,6 +47,10 @@ docs/
 │   └── CLAUDE_LUCIDCHART_PROMPT.md            # Prompt otimizado para gerar os 5 diagramas no Lucidchart
 ├── 08-frontend/
 │   └── guia-de-componentes.md                 # Onde buscar componentes prontos, como adaptar e limites de uso
+├── 09-execucao/
+│   ├── README.md                              # Registro de execução: linha do tempo, reuniões, treinamento e tecnologias
+│   ├── treinamento-git-flow.md                # Treinamento da equipe: branches, ciclo do card, testes e correção urgente
+│   └── atas/                                  # Uma ata por reunião (AAAA-MM-DD-assunto.md) e o modelo
 └── dist-pdf/                                  # Caderno oficial de PDFs gerados para a disciplina
     ├── 00_Documento_Completo_Consolidado.pdf
     ├── 01_Visao_e_Escopo.pdf
@@ -60,7 +64,7 @@ docs/
 
 ---
 
-## 📌 Resumo dos Diferenciais de Negócio (Oficina Real)
+## Resumo dos Diferenciais de Negócio (Oficina Real)
 
 1. **Checklist Obrigatório de Acessórios:** Nenhuma máquina entra sem conferência dos itens periféricos (pedal elétrico, cabos, caixa de bobina, sapatas/calcadores e bastidores de bordar).
 2. **Triagem de Tempo:** Separação entre serviço rápido (~40 min) e complexo (~4h), otimizando o rodízio do espaço físico de bancada.

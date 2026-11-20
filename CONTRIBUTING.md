@@ -4,7 +4,11 @@ Regras de trabalho da equipe do CosturaOS. Valem para todos, inclusive para quem
 
 ## 1. Fluxo de trabalho: Kanban
 
-A equipe usa **Kanban**, com o quadro [CosturaOS — Kanban](https://trello.com/b/xqpBm4Ex/costuraos-kanban) no Trello. Não há sprints fixas: o trabalho anda puxado pelo quadro.
+A equipe usa **Kanban** num **quadro único** do Trello: [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos). Não há sprints fixas: o trabalho anda puxado pelo quadro.
+
+**Não crie outro quadro nem outro workspace.** Tudo do projeto fica nesse quadro, e o workspace gratuito do Trello tem limite de 10 quadros.
+
+À esquerda ficam as listas de consulta: **Pessoas e cores**, **Como trabalhamos** e **Links do projeto**. À direita fica o fluxo:
 
 | Coluna | Significa |
 |---|---|
@@ -18,14 +22,26 @@ Regras do quadro:
 
 - **Um card, um PR.** Coloque o link do PR no card e o link do card no PR.
 - Pegou um card? Coloque seu nome e mova para "Em andamento".
-- Travou? Comente no card o que falta e avise no grupo. Não segure card parado.
-- Os cards têm etiquetas por área (Back end, Front end, DevOps, Docs) e por pessoa.
+- Travou? Comente no card o que falta, coloque a etiqueta vermelha (bloqueado ou urgente) e avise no grupo. Não segure card parado.
+- **Cada card é pintado inteiro com a cor do dono**, com a legenda na lista Pessoas e cores:
+
+  | Pessoa | Cor |
+  |---|---|
+  | Guilherme | azul |
+  | Lucas | roxo |
+  | Roniere | laranja |
+  | Anderson | verde |
+  | João | amarelo |
+
+- O nome do card segue `Nome · tarefa`. Back end: azul e roxo. Front end: laranja, verde e amarelo.
+- As decisões de cada reunião ficam nas atas do [registro de execução](docs/09-execucao/README.md).
 
 ## 2. Branches
 
 ```
-main            ← versões lançadas (gera instalador e atualização automática)
- └─ develop     ← integração: tudo entra aqui primeiro
+main                 ← versões lançadas (gera instalador e atualização automática)
+ ├─ fix/<descrição>  ← correção urgente do que quebrou na main
+ └─ develop          ← integração e testes: tudo entra aqui primeiro
      ├─ dev/guilherme
      ├─ dev/lucas
      ├─ dev/roniere
@@ -50,6 +66,10 @@ gh pr create --base develop
 ```
 
 - Depois do merge, continue na mesma branch: rode `git pull origin develop` e siga para o próximo card.
+- **Atualize sempre com merge** (`git pull origin develop`), nunca com rebase: a sua branch está publicada no GitHub, e o rebase exigiria `--force`. O `SETUP.md` já configura o `git pull` para isso.
+- **Correção urgente na `main`:** crie `fix/<descrição>` a partir da `main`, suba a versão de correção (`patch`) e abra o PR para a `main`. Depois do merge, abra um PR da `main` para a `develop`, para a correção não se perder.
+
+O passo a passo completo, com o ciclo de um card e os problemas comuns, está no [treinamento de Git Flow](docs/09-execucao/treinamento-git-flow.md).
 
 ## 3. Commits
 
@@ -133,8 +153,9 @@ npm version minor -w @costuraos/desktop --no-git-tag-version
 ```
 
 2. Atualize o `CHANGELOG.md` e a documentação consolidada (seção 5).
-3. Abra o PR `develop → main` e faça o merge.
-4. O workflow **Release** gera o instalador do Windows e publica a versão no GitHub. Os apps já instalados avisam que há atualização e se atualizam sozinhos.
+3. A equipe testa o app a partir da `develop` (`npm run dev:desktop`). Só vai para a `main` o que passou nos testes.
+4. Abra o PR `develop → main` e faça o merge.
+5. O workflow **Release** gera o instalador do Windows e publica a versão no GitHub. Os apps já instalados avisam que há atualização e se atualizam sozinhos.
 
 ## 7. Front end: pesquise antes de criar
 

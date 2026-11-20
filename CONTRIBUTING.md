@@ -8,12 +8,14 @@ A equipe usa **Kanban** num **quadro único** do Trello: [CosturaOS](https://tre
 
 **Não crie outro quadro nem outro workspace.** Tudo do projeto fica nesse quadro, e o workspace gratuito do Trello tem limite de 10 quadros.
 
-À esquerda ficam as listas de consulta: **Pessoas e cores**, **Como trabalhamos** e **Links do projeto**. À direita fica o fluxo:
+À esquerda fica a lista de consulta **Guia e cores** (legenda da equipe, regras consolidadas, links do projeto e o card de setup). Em seguida ficam os miniquadros internos por área e o fluxo compartilhado:
 
 | Coluna | Significa |
 |---|---|
-| **Backlog** | Tarefa conhecida, ainda não priorizada. |
-| **A fazer** | Priorizada. Pode ser puxada por quem é da área. |
+| **Back end · Backlog** | Tarefa de back end conhecida, ainda não priorizada. |
+| **Back end · A fazer** | Tarefa de back end priorizada (Guilherme e Lucas). |
+| **Front end · Backlog** | Tarefa de front end conhecida, ainda não priorizada. |
+| **Front end · A fazer** | Tarefa de front end priorizada (Roniere, Anderson e João). |
 | **Em andamento** | Alguém está trabalhando. **No máximo 2 cards por pessoa.** |
 | **Em revisão** | Tem PR aberto para a `develop`. |
 | **Concluído** | PR aprovado e mesclado na `develop`. |
@@ -23,7 +25,7 @@ Regras do quadro:
 - **Um card, um PR.** Coloque o link do PR no card e o link do card no PR.
 - Pegou um card? Coloque seu nome e mova para "Em andamento".
 - Travou? Comente no card o que falta, coloque a etiqueta vermelha (bloqueado ou urgente) e avise no grupo. Não segure card parado.
-- **Cada card é pintado inteiro com a cor do dono**, com a legenda na lista Pessoas e cores:
+- **Cada card é pintado inteiro com a cor do dono**, com a legenda na lista Guia e cores:
 
   | Pessoa | Cor |
   |---|---|

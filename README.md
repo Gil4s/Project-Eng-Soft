@@ -21,11 +21,27 @@ O sistema resolve gargalos críticos de controle de balcão:
 
 | Integrante | Papel | Responsabilidades |
 |---|---|---|
-| **Guilherme Silva Aguiar (Gil)** | Tech Lead / Arquiteto / Scrum Master | Arquitetura, DevOps/CI-CD, Code Review, Backend Core, Modelagem UML |
-| **João Victor Ferreira da Silva** | Frontend Developer | Interfaces visuais em React, Tailwind, Telas de OS e UX |
-| **Lucas Assis da Costa Pereira** | Full Stack Developer | Regras de negócio, Endpoints de API e Gestão de Equipamentos |
-| **Anderson da Cruz Almeida** | Full Stack Developer | Fila de bancada, Validações e Histórico de Manutenção |
-| **Roniere Freire de Oliveira Junior** | Full Stack Developer | Cadastro de clientes, Laudo técnico, Orçamentos e Relatórios |
+| **Guilherme Silva Aguiar (Gil)** | Back end · Tech Lead | Supabase, migrações, RLS, Tauri/Rust, CI/CD, releases, revisão de todos os PRs (acesso a todas as áreas) |
+| **Lucas Assis da Costa Pereira** | Back end | Regras de negócio (application), acesso ao banco, pagamentos, garantia, testes de regra |
+| **Roniere Freire de Oliveira Junior** | Front end · Repr. da oficina | Login, clientes, máquinas, abertura de OS com checklist e triagem |
+| **Anderson da Cruz Almeida** | Front end | Painel Kanban da bancada, laudo e orçamento, envio pelo WhatsApp |
+| **João Victor Ferreira da Silva** | Front end · UI/UX | Design system, portal do cliente, entrega, pagamento e garantia |
+
+---
+
+## 🚀 Como começar
+
+1. Prepare a máquina seguindo o [`SETUP.md`](SETUP.md).
+2. `npm install` e `npm run doctor`.
+3. `npm run dev:desktop` (app do balcão) ou `npm run dev:portal` (portal do cliente).
+
+```
+apps/desktop      app do balcão (Tauri v2 + React + TypeScript)
+apps/portal       portal do cliente (React + TypeScript)
+packages/shared   tipos do domínio e cliente do Supabase
+supabase          migrações do banco central
+docs              documentação de engenharia (fonte da entrega)
+```
 
 ---
 
@@ -58,11 +74,9 @@ O sistema resolve gargalos críticos de controle de balcão:
 
 ## 🔄 Metodologia de Processo de Software
 
-- **Modelo:** **Scrum Adaptado (Scrumban)**
-  - Sprints curtas (1 a 2 semanas) para entregas incrementais frequentes.
-  - Dailies assíncronas no grupo da equipe.
-  - Reunião semanal de alinhamento e Sprint Planning.
-- **Versionamento:** **GitFlow Simplificado** (`main` protegida, `develop`, `feature/*`), com Conventional Commits e Pull Requests revisados pelo Tech Lead.
+- **Modelo:** **Kanban**, com o quadro no Trello (Backlog → A fazer → Em andamento → Em revisão → Concluído) e limite de 2 cards em andamento por pessoa.
+- **Versionamento:** `main` (versões lançadas) ← `develop` (integração) ← uma branch por integrante (`dev/<nome>`), tudo por Pull Request, com Conventional Commits e revisão do Tech Lead.
+- **Regras completas:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · **Divisão do trabalho:** [`TEAM.md`](TEAM.md) · **Preparar a máquina:** [`SETUP.md`](SETUP.md)
 
 ---
 

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Paleta da UFERSA usada na documentação. O design system (shadcn/ui) parte daqui. */
+@theme {
+  --color-navy: #243e6a;
+  --color-green: #99cc33;
+  --color-green-text: #4d7a14;
+  --color-paper: #fbfcf8;
+  --color-ink: #1f2937;
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+}

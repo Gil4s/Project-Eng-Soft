@@ -1,0 +1,3 @@
+#!/bin/sh
+# Instalado por `npm install` (script prepare). Valida a mensagem antes de criar o commit.
+node scripts/check-commit-msg.mjs "$1"

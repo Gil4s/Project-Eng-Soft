@@ -3,7 +3,7 @@
 > **Projeto:** CosturaOS — Sistema de Gestão Especializada para Oficina de Máquinas de Costura e Bordar  
 > **Disciplina:** Engenharia de Software (UFERSA 2026.2)  
 > **Tech Lead & Arquiteto:** Guilherme Silva Aguiar (Gil)  
-> **Metodologia:** Scrum Adaptado (Scrumban) com Sprints de 1 a 2 semanas  
+> **Metodologia:** Kanban (quadro no Trello)  
 > **Idioma:** Conversas, interface e documentação em PT-BR. Código, identificadores e commits em inglês.
 
 ---
@@ -21,11 +21,11 @@ O **CosturaOS** é um sistema projetado para solucionar os gargalos operacionais
 
 ## 2. Equipe e Divisão de Papéis
 
-1. **Guilherme Silva Aguiar (Gil):** Tech Lead, Arquiteto de Software, Scrum Master, DevOps, Backend Core e Modelagem UML.
-2. **João Victor Ferreira da Silva:** Frontend Developer & UI/UX (React, Tailwind CSS, shadcn/ui).
-3. **Lucas Assis da Costa Pereira:** Full Stack Developer (Regras de negócio, endpoints de API, validações).
-4. **Anderson da Cruz Almeida:** Full Stack Developer (Máquina de estados da OS, controle de bancada, histórico por série).
-5. **Roniere Freire de Oliveira Junior:** Full Stack Developer & Repr. Cliente (Clientes, WhatsApp, laudos, orçamentos).
+1. **Guilherme Silva Aguiar (Gil):** Back end, Tech Lead, Arquiteto de Software, DevOps; acesso a todas as áreas.
+2. **João Victor Ferreira da Silva:** Front end & UI/UX (design system, portal do cliente, entrega).
+3. **Lucas Assis da Costa Pereira:** Back end (regras de negócio, acesso ao banco, pagamentos).
+4. **Anderson da Cruz Almeida:** Front end (bancada Kanban, laudo, orçamento, WhatsApp).
+5. **Roniere Freire de Oliveira Junior:** Front end & Repr. da oficina (login, clientes, máquinas, abertura de OS).
 
 ---
 
@@ -62,5 +62,5 @@ Toda a documentação do projeto está estruturada na pasta `docs/`:
 ## 5. Como Guiar e Operar no Projeto
 
 1. **Sempre respeite as regras de negócio:** Nunca crie telas de OS sem o checklist de acessórios ou sem a triagem de tempo (40min vs 4h).
-2. **Git Workflow:** Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`). Trabalhe na branch `develop` ou `feature/*`. A branch `main` é protegida.
+2. **Git Workflow:** Conventional Commits em inglês, sem nenhuma marca de IA (`Co-Authored-By` de ferramenta é recusado pelo hook e pelo CI). Cada integrante trabalha na sua `dev/<nome>` e abre PR para a `develop`; `main` e `develop` são protegidas. Regras completas em `CONTRIBUTING.md`, divisão em `TEAM.md`, ambiente em `SETUP.md`.
 3. **Modelagem no Lucidchart:** Consulte o prompt em `docs/07-prompts-ia/CLAUDE_LUCIDCHART_PROMPT.md` para gerar os 5 diagramas UML na ferramenta oficial da disciplina.

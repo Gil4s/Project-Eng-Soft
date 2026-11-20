@@ -76,7 +76,7 @@ docs              documentação de engenharia (fonte da entrega)
 
 ## Metodologia de Processo de Software
 
-- **Modelo:** **Kanban** no Trello, com três quadros num único workspace: [CosturaOS · Comece aqui](https://trello.com/b/9l88TeCj/costuraos-comece-aqui) (legenda e regras), [CosturaOS · Back end](https://trello.com/b/20kHCqwC/costuraos-back-end) e [CosturaOS · Front end](https://trello.com/b/p3eiT83i/costuraos-front-end). Colunas Backlog → A fazer → Em andamento → Em revisão → Concluído, com limite de 2 cards em andamento por pessoa e uma cor por pessoa.
+- **Modelo:** **Kanban** num quadro único do Trello, [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos), com legenda, regras e links à esquerda e as colunas Backlog → A fazer → Em andamento → Em revisão → Concluído. Limite de 2 cards em andamento por pessoa, e cada card pintado com a cor do dono.
 - **Versionamento:** `main` (versões lançadas) ← `develop` (integração) ← uma branch por integrante (`dev/<nome>`), tudo por Pull Request, com Conventional Commits e revisão do Tech Lead. Correções urgentes saem da `main` em `fix/<descrição>`.
 - **Execução:** reuniões semanais com ata, linha do tempo e treinamento de Git Flow em [`docs/09-execucao/`](docs/09-execucao/README.md).
 - **Regras completas:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · **Divisão do trabalho:** [`TEAM.md`](TEAM.md) · **Preparar a máquina:** [`SETUP.md`](SETUP.md)

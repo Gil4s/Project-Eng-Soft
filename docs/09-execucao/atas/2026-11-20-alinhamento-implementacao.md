@@ -78,7 +78,7 @@ Com cada frente em pastas próprias do código, o trabalho em paralelo, inclusiv
 
 | Responsável | Ação | Situação ao fim de 20/11 |
 |---|---|---|
-| Guilherme | Criar as atividades no Trello e as diretrizes de trabalho no repositório | Feito. Quadros Comece aqui, Back end e Front end; `SETUP.md`, `CONTRIBUTING.md` e `TEAM.md` ([PR #1](https://github.com/Gil4s/Project-Eng-Soft/pull/1)) |
+| Guilherme | Criar as atividades no Trello e as diretrizes de trabalho no repositório | Feito. Quadro único CosturaOS no Trello; `SETUP.md`, `CONTRIBUTING.md` e `TEAM.md` ([PR #1](https://github.com/Gil4s/Project-Eng-Soft/pull/1)) |
 | Guilherme | Preparar o repositório e convidar a equipe | Feito. Monorepo, branches pessoais, proteção da `main` e da `develop`, convites aos quatro integrantes |
 | Lucas, João Victor, Anderson e Roniere | Instalar o ambiente pelo `SETUP.md`, o editor e a integração com o Trello | Em andamento |
 | Todos | Reunião de acompanhamento em 21/11, às 17h | Agendada |

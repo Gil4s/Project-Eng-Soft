@@ -4,17 +4,11 @@ Regras de trabalho da equipe do CosturaOS. Valem para todos, inclusive para quem
 
 ## 1. Fluxo de trabalho: Kanban
 
-A equipe usa **Kanban** no Trello. Não há sprints fixas: o trabalho anda puxado pelo quadro.
+A equipe usa **Kanban** num **quadro único** do Trello: [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos). Não há sprints fixas: o trabalho anda puxado pelo quadro.
 
-**Todos os quadros ficam num único workspace do Trello.** Não crie outro workspace nem quadro paralelo.
+**Não crie outro quadro nem outro workspace.** Tudo do projeto fica nesse quadro, e o workspace gratuito do Trello tem limite de 10 quadros.
 
-| Quadro | Para quê |
-|---|---|
-| [CosturaOS · Comece aqui](https://trello.com/b/9l88TeCj/costuraos-comece-aqui) | Legenda das cores, como os quadros funcionam, primeiros passos e links do projeto |
-| [CosturaOS · Back end](https://trello.com/b/20kHCqwC/costuraos-back-end) | Cards do Guilherme e do Lucas |
-| [CosturaOS · Front end](https://trello.com/b/p3eiT83i/costuraos-front-end) | Cards do Roniere, do Anderson e do João |
-
-Os quadros de back end e de front end têm as mesmas colunas:
+À esquerda ficam as listas de consulta: **Pessoas e cores**, **Como trabalhamos** e **Links do projeto**. À direita fica o fluxo:
 
 | Coluna | Significa |
 |---|---|
@@ -29,7 +23,7 @@ Regras do quadro:
 - **Um card, um PR.** Coloque o link do PR no card e o link do card no PR.
 - Pegou um card? Coloque seu nome e mova para "Em andamento".
 - Travou? Comente no card o que falta, coloque a etiqueta vermelha (bloqueado ou urgente) e avise no grupo. Não segure card parado.
-- **Cada pessoa tem uma cor**, com a legenda no quadro Comece aqui:
+- **Cada card é pintado inteiro com a cor do dono**, com a legenda na lista Pessoas e cores:
 
   | Pessoa | Cor |
   |---|---|
@@ -39,7 +33,7 @@ Regras do quadro:
   | Anderson | verde |
   | João | amarelo |
 
-- A área do card é o próprio quadro, e o nome segue `Nome · tarefa`.
+- O nome do card segue `Nome · tarefa`. Back end: azul e roxo. Front end: laranja, verde e amarelo.
 - As decisões de cada reunião ficam nas atas do [registro de execução](docs/09-execucao/README.md).
 
 ## 2. Branches

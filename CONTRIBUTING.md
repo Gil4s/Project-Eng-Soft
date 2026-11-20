@@ -136,7 +136,18 @@ npm version minor -w @costuraos/desktop --no-git-tag-version
 3. Abra o PR `develop → main` e faça o merge.
 4. O workflow **Release** gera o instalador do Windows e publica a versão no GitHub. Os apps já instalados avisam que há atualização e se atualizam sozinhos.
 
-## 7. Segredos
+## 7. Front end: pesquise antes de criar
+
+Antes de construir um componente visual do zero (botão, card, fundo animado, efeito, gráfico), **procure um pronto** e adapte ao CosturaOS. O guia [`docs/08-frontend/guia-de-componentes.md`](docs/08-frontend/guia-de-componentes.md) traz:
+
+- a lista de bibliotecas aprovadas, como instalar cada uma e a licença;
+- os limites de uso: telas de operação leves, efeitos só no login e no portal, 3D só como enfeite isolado;
+- o checklist de licença, compatibilidade, acessibilidade e peso;
+- a tabela de componentes externos adotados, que deve ser atualizada a cada adaptação.
+
+Componente que entra no design system passa pela revisão do João.
+
+## 8. Segredos
 
 - **Nunca** commite `.env`, senha, token ou chave. Use `.env.example` como modelo.
 - As chaves do Supabase e a chave de assinatura das atualizações ficam nos **Secrets** do GitHub, administrados pelo Guilherme.

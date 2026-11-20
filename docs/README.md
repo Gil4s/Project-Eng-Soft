@@ -45,6 +45,8 @@ docs/
 │   └── img/                                   # Diagramas exportados do Lucidchart (versão enxuta)
 ├── 07-prompts-ia/
 │   └── CLAUDE_LUCIDCHART_PROMPT.md            # Prompt otimizado para gerar os 5 diagramas no Lucidchart
+├── 08-frontend/
+│   └── guia-de-componentes.md                 # Onde buscar componentes prontos, como adaptar e limites de uso
 └── dist-pdf/                                  # Caderno oficial de PDFs gerados para a disciplina
     ├── 00_Documento_Completo_Consolidado.pdf
     ├── 01_Visao_e_Escopo.pdf

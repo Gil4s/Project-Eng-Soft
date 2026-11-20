@@ -51,5 +51,5 @@ Cada pessoa tem **uma branch própria**, criada a partir da `develop`, e cuida d
 
 - Mexer fora da sua área é permitido quando necessário: avise no card do Trello e marque o dono da área no PR.
 - Mudança no banco passa sempre pelo back end (Guilherme ou Lucas).
-- Componente visual reaproveitável vai para `components/` e passa pelo João.
+- Componente visual reaproveitável vai para `components/` e passa pelo João. Antes de criar do zero, pesquise no [guia de componentes](docs/08-frontend/guia-de-componentes.md).
 - Dúvida de regra da oficina: pergunte ao Roniere.

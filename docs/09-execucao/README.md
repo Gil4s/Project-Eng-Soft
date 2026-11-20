@@ -30,7 +30,7 @@ Cada etapa aponta para algo que pode ser conferido: commit, PR, card ou document
 | 14/11/2026 | Reunião semanal | Ata a registrar. | — |
 | 20/11/2026, 16h55 | Alinhamento da implementação | Kanban no Trello, Git Flow, divisão entre back end e front end, ambiente de desenvolvimento. | [ata de 20/11](atas/2026-11-20-alinhamento-implementacao.md) |
 | 20/11/2026, 18h08 a 18h34 | Base da implementação | Monorepo (app desktop em Tauri, portal do cliente, pacote compartilhado, migração do banco). CI com testes e atualização automática do app. Regras de commit, guias da equipe e guia de componentes do front end. | commits `b03a9aa` a `e52a3ba`; [PR #1](https://github.com/Gil4s/Project-Eng-Soft/pull/1), merge `3e3fafa` |
-| 20/11/2026 | Equipe no GitHub e no Trello | Branches pessoais e proteção da `main` e da `develop`. Convites de colaborador aos quatro integrantes. Quadro único da equipe no Trello. | GitHub (branches, proteção, convites); Trello |
+| 20/11/2026 | Equipe no GitHub e no Trello | Branches pessoais atualizadas e proteção da `main` e da `develop`. Convites de colaborador aos quatro integrantes. Quadro único da equipe no Trello, com miniquadros internos de Back end e Front end. | [PR #2](https://github.com/Gil4s/Project-Eng-Soft/pull/2), merge `990d3c7`; Trello |
 | 21/11/2026, 17h | Reunião semanal | Ata a registrar. | — |
 
 ## 2. Reuniões
@@ -105,7 +105,7 @@ O treinamento de um integrante está concluído quando ele:
 
 | Ferramenta | Para quê | Onde está | Decisão |
 |---|---|---|---|
-| Trello, com Kanban | Tarefas da equipe num quadro único, [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos): legenda, regras e links à esquerda e o fluxo à direita, com cada card pintado com a cor do dono | Trello | Reunião de 20/11 |
+| Trello, com Kanban | Tarefas da equipe num quadro único, [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos): Guia e cores à esquerda, miniquadros internos de Back end e Front end (Backlog e A fazer) e o fluxo compartilhado à direita, com cada card pintado inteiro com a cor do dono | Trello | Reunião de 20/11 |
 | Lucidchart | Diagramas UML e DER da disciplina | `docs/entrega/img/` | Unidade II |
 | Google Meet e anotações do Gemini | Reuniões e base das atas | [`atas/`](atas/) | Reunião de 20/11 |
 

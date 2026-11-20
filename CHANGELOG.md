@@ -14,7 +14,7 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ### Alterado
 
-- Kanban num quadro único do Trello (CosturaOS), com legenda, regras e links no próprio quadro e cada card pintado com a cor do dono.
+- Kanban num quadro único do Trello (CosturaOS), com Guia e cores à esquerda, miniquadros internos de Back end e Front end e cada card pintado inteiro com a cor do dono.
 - Fluxo de branches com `fix/<descrição>` para correção urgente na `main`, testes na `develop` antes do release e atualização da branch pessoal sempre com merge.
 
 ## Documentação de entrega

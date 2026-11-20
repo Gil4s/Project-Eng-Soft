@@ -4,7 +4,7 @@
 
 ---
 
-## 🎯 Objetivo do Projeto
+## Objetivo do Projeto
 
 Desenvolver uma solução de software robusta, moderna e de alto impacto operacional para oficinas especializadas em **manutenção e conserto de máquinas de costura mecânicas/industriais e máquinas de bordar computadorizadas**.
 
@@ -17,7 +17,7 @@ O sistema resolve gargalos críticos de controle de balcão:
 
 ---
 
-## 👥 Equipe e Atribuições
+## Equipe e Atribuições
 
 | Integrante | Papel | Responsabilidades |
 |---|---|---|
@@ -29,7 +29,7 @@ O sistema resolve gargalos críticos de controle de balcão:
 
 ---
 
-## 🚀 Como começar
+## Como começar
 
 1. Prepare a máquina seguindo o [`SETUP.md`](SETUP.md).
 2. `npm install` e `npm run doctor`.
@@ -45,7 +45,7 @@ docs              documentação de engenharia (fonte da entrega)
 
 ---
 
-## 🛠️ Stack Tecnológica
+## Stack Tecnológica
 
 - **Frontend:** React, Vite, TypeScript, Tailwind CSS, shadcn/ui.
 - **Backend & Banco de Dados:** TypeScript, API Serverless, **Supabase** (PostgreSQL gratuito em nuvem com Realtime).
@@ -56,31 +56,34 @@ docs              documentação de engenharia (fonte da entrega)
 
 ---
 
-## 📁 Estrutura de Documentação e Guias
+## Estrutura de Documentação e Guias
 
-- 🤖 **Contexto para IAs (Claude / Cursor / Codex):** [`CLAUDE.md`](CLAUDE.md) e [`AGENTS.md`](AGENTS.md).
-- 📚 **Pasta de Documentação Completa:** [`docs/`](docs/).
+- **Contexto para IAs (Claude / Cursor / Codex):** [`CLAUDE.md`](CLAUDE.md) e [`AGENTS.md`](AGENTS.md).
+- **Pasta de Documentação Completa:** [`docs/`](docs/).
   - [Visão e Escopo](docs/01-visao-escopo/visao-e-escopo.md)
   - [Requisitos Funcionais e Regras de Negócio](docs/02-requisitos/)
   - [Modelagem UML e Blueprints](docs/03-modelagem-uml/)
   - [Banco de Dados e Script SQL Supabase](docs/04-banco-dados/)
   - [Arquitetura e Decisões Técnicas (ADRs)](docs/05-arquitetura/)
   - [Cronograma UFERSA 2026.2 e Equipe](docs/06-metodologia-cronograma/)
+  - [Guia de Componentes do Front End](docs/08-frontend/guia-de-componentes.md)
+  - [Registro de Execução: linha do tempo, atas e treinamento](docs/09-execucao/README.md)
   - [Prompt Mestre Claude + Lucidchart](docs/07-prompts-ia/CLAUDE_LUCIDCHART_PROMPT.md)
   - [Caderno de PDFs Prontos para Entrega](docs/dist-pdf/)
-- 🎨 **Blueprints para o Lucidchart:** [`LUCIDCHART_UML_BLUEPRINT.md`](LUCIDCHART_UML_BLUEPRINT.md).
+- **Blueprints para o Lucidchart:** [`LUCIDCHART_UML_BLUEPRINT.md`](LUCIDCHART_UML_BLUEPRINT.md).
 
 ---
 
-## 🔄 Metodologia de Processo de Software
+## Metodologia de Processo de Software
 
-- **Modelo:** **Kanban**, com o quadro no Trello (Backlog → A fazer → Em andamento → Em revisão → Concluído) e limite de 2 cards em andamento por pessoa.
-- **Versionamento:** `main` (versões lançadas) ← `develop` (integração) ← uma branch por integrante (`dev/<nome>`), tudo por Pull Request, com Conventional Commits e revisão do Tech Lead.
+- **Modelo:** **Kanban** no Trello, com três quadros num único workspace: [CosturaOS · Comece aqui](https://trello.com/b/9l88TeCj/costuraos-comece-aqui) (legenda e regras), [CosturaOS · Back end](https://trello.com/b/20kHCqwC/costuraos-back-end) e [CosturaOS · Front end](https://trello.com/b/p3eiT83i/costuraos-front-end). Colunas Backlog → A fazer → Em andamento → Em revisão → Concluído, com limite de 2 cards em andamento por pessoa e uma cor por pessoa.
+- **Versionamento:** `main` (versões lançadas) ← `develop` (integração) ← uma branch por integrante (`dev/<nome>`), tudo por Pull Request, com Conventional Commits e revisão do Tech Lead. Correções urgentes saem da `main` em `fix/<descrição>`.
+- **Execução:** reuniões semanais com ata, linha do tempo e treinamento de Git Flow em [`docs/09-execucao/`](docs/09-execucao/README.md).
 - **Regras completas:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · **Divisão do trabalho:** [`TEAM.md`](TEAM.md) · **Preparar a máquina:** [`SETUP.md`](SETUP.md)
 
 ---
 
-## 📚 Referências Teóricas
+## Referências Teóricas
 
 - **Ian Sommerville** — *Engenharia de Software* (9ª/10ª Edição).
 - **Roger S. Pressman** — *Engenharia de Software: Uma Abordagem Profissional*.

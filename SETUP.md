@@ -26,7 +26,10 @@ Use o mesmo e-mail da sua conta do GitHub:
 ```bash
 git config --global user.name "Seu Nome Completo"
 git config --global user.email "seu-email-do-github@exemplo.com"
+git config --global pull.rebase false
 ```
+
+A última linha faz o `git pull origin develop` atualizar a sua branch com merge, e não com rebase (veja o `CONTRIBUTING.md`, seção 2).
 
 ## 3. Baixar o projeto
 

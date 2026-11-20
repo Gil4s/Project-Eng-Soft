@@ -56,6 +56,8 @@ Toda a documentação do projeto está estruturada na pasta `docs/`:
 - [`docs/05-arquitetura/`](docs/05-arquitetura/): Arquitetura do sistema e Decisões Arquiteturais (ADRs).
 - [`docs/06-metodologia-cronograma/`](docs/06-metodologia-cronograma/): Cronograma acadêmico UFERSA 2026.2 e matriz de papéis.
 - [`docs/07-prompts-ia/`](docs/07-prompts-ia/): Prompts especializados para IAs (incluindo integração Claude + Lucidchart).
+- [`docs/08-frontend/`](docs/08-frontend/): Guia de componentes do front end (onde pesquisar, como adaptar, limites de uso).
+- [`docs/09-execucao/`](docs/09-execucao/): Registro de execução: linha do tempo, atas das reuniões semanais, treinamento de Git Flow e tecnologias adotadas.
 
 ---
 

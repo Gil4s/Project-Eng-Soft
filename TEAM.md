@@ -6,7 +6,7 @@ Cada pessoa tem **uma branch própria**, criada a partir da `develop`, e cuida d
 |---|---|---|---|
 | Guilherme Silva Aguiar | Back end · tech lead | `dev/guilherme` | @Gil4s |
 | Lucas Assis da Costa Pereira | Back end | `dev/lucas` | @lucascp05 |
-| Roniere Freire de Oliveira Junior | Front end · representante da oficina | `dev/roniere` | (a criar) |
+| Roniere Freire de Oliveira Junior | Front end · representante da oficina | `dev/roniere` | @RoniereJr |
 | Anderson da Cruz Almeida | Front end | `dev/anderson` | @AndesondaCruz |
 | João Victor Ferreira da Silva | Front end · UI/UX | `dev/joao-victor` | @fvferreira |
 

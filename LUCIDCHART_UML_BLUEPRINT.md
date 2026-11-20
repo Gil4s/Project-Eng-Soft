@@ -5,7 +5,7 @@
 
 ---
 
-## 💡 Como importar código diretamente no Lucidchart (Geração Automática)
+## Como importar código diretamente no Lucidchart (Geração Automática)
 
 O Lucidchart possui um recurso nativo de importação rápida:
 1. No menu superior do Lucidchart, vá em: **Inserir** ➔ **Marcação** (ou no painel esquerdo: **Mais formas** ➔ marque **UML** / **PlantUML** / **Mermaid**).
@@ -404,7 +404,7 @@ os ||..o{ pg : "gera"
 
 ---
 
-## 🎯 Roteiro Prático para Montar no Lucidchart:
+## Roteiro Prático para Montar no Lucidchart:
 
 1. **Abra o Lucidchart** e crie um novo documento em branco.
 2. Ative as bibliotecas de formas na barra lateral esquerda clicando em **"+ Formas"**:

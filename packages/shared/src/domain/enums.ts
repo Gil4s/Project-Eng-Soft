@@ -1,0 +1,48 @@
+// Valores idênticos aos CHECKs de supabase/migrations. Mudou no banco, muda aqui.
+
+export const STATUS_OS = [
+  "recebida",
+  "diagnostico",
+  "aguardando_aprovacao",
+  "em_bancada",
+  "aguardando_peca",
+  "pronta",
+  "entregue",
+  "recusada",
+] as const;
+export type StatusOS = (typeof STATUS_OS)[number];
+
+export const STATUS_OS_LABEL: Record<StatusOS, string> = {
+  recebida: "Recebida",
+  diagnostico: "Em Diagnóstico",
+  aguardando_aprovacao: "Aguardando Aprovação",
+  em_bancada: "Em Bancada",
+  aguardando_peca: "Aguardando Peça",
+  pronta: "Pronta",
+  entregue: "Entregue",
+  recusada: "Recusada",
+};
+
+// RN02: sem valor padrão, a triagem é escolhida na abertura.
+export const TIPO_TEMPO = ["rapido_40min", "complexo_4h"] as const;
+export type TipoTempo = (typeof TIPO_TEMPO)[number];
+
+export const TIPO_MAQUINA = [
+  "domestica_mecanica",
+  "domestica_eletronica",
+  "industrial_reta",
+  "overlock_interlock",
+  "galoneira",
+  "bordadeira_computadorizada",
+  "outra",
+] as const;
+export type TipoMaquina = (typeof TIPO_MAQUINA)[number];
+
+export const TIPO_ITEM = ["servico", "peca"] as const;
+export type TipoItem = (typeof TIPO_ITEM)[number];
+
+export const METODO_PAGAMENTO = ["pix", "cartao_credito", "cartao_debito", "dinheiro"] as const;
+export type MetodoPagamento = (typeof METODO_PAGAMENTO)[number];
+
+export const STATUS_PAGAMENTO = ["pendente", "aprovado", "recusado", "reembolsado"] as const;
+export type StatusPagamento = (typeof STATUS_PAGAMENTO)[number];

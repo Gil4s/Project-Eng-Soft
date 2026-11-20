@@ -1,0 +1,38 @@
+{
+  "name": "costuraos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "doctor": "node scripts/check-env.mjs",
+    "dev:desktop": "npm run tauri -w @costuraos/desktop -- dev",
+    "dev:desktop:web": "npm run dev -w @costuraos/desktop",
+    "dev:portal": "npm run dev -w @costuraos/portal",
+    "build": "npm run build -w @costuraos/desktop -w @costuraos/portal",
+    "build:desktop": "npm run tauri -w @costuraos/desktop -- build",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "oxlint apps packages",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run format:check"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^29.1.1",
+    "oxlint": "^1.94.0",
+    "prettier": "^3.10.1",
+    "vitest": "^5.1.1"
+  }
+}

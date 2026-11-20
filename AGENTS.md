@@ -9,7 +9,7 @@
 - **Nicho:** `ui-produto` | `backend-dados` | `desktop-local`
 - **Vault:** `01-projects/projeto-eng-soft`
 - **Disciplina:** Engenharia de Software (Graduação em Ciência da Computação / TI)
-- **Metodologia:** Scrum Adaptado (Scrumban) com Sprints de 1 a 2 semanas e Dailies assíncronas
+- **Metodologia:** Kanban (quadro no Trello, limite de 2 cards em andamento por pessoa)
 - **Tech Lead & Arquiteto:** Guilherme Silva Aguiar (Gil)
 
 ---
@@ -18,11 +18,11 @@
 
 | Integrante | Papel | Foco Principal |
 |---|---|---|
-| **Guilherme Silva Aguiar (Gil)** | Tech Lead / Arquiteto / Scrum Master | Arquitetura, Scaffolding, DevOps/CI-CD, Code Review, Backend Core |
-| **João Victor Ferreira da Silva** | Frontend Developer | Interfaces (React/Tailwind), Componentes, Telas de OS e UX |
-| **Lucas Assis da Costa Pereira** | Full Stack Developer | Regras de negócio, Endpoints de API, Gestão de Equipamentos |
-| **Anderson da Cruz Almeida** | Full Stack Developer | Status de bancada, Histórico de manutenção, Validações |
-| **Roniere Freire de Oliveira Junior** | Full Stack Developer | Clientes, Laudos técnicos, Orçamentos e Relatórios |
+| **Guilherme Silva Aguiar (Gil)** | Back end · Tech Lead | Supabase, migrações, RLS, Tauri/Rust, CI/CD, releases, revisão de todos os PRs (acesso a todas as áreas) |
+| **Lucas Assis da Costa Pereira** | Back end | Regras de negócio (application), acesso ao banco, pagamentos, garantia, testes de regra |
+| **Roniere Freire de Oliveira Junior** | Front end · Repr. da oficina | Login, clientes, máquinas, abertura de OS com checklist e triagem |
+| **Anderson da Cruz Almeida** | Front end | Painel Kanban da bancada, laudo e orçamento, envio pelo WhatsApp |
+| **João Victor Ferreira da Silva** | Front end · UI/UX | Design system, portal do cliente, entrega, pagamento e garantia |
 
 ---
 
@@ -45,10 +45,12 @@
 
 ## Convenções de Git e Fluxo de Trabalho
 
-- **Branches:** `main` (produção e entrega acadêmica, protegida), `develop` (desenvolvimento da sprint), `feature/<nome>` (tarefas individuais).
+- **Branches:** `main` (versões lançadas, protegida), `develop` (integração, protegida), `dev/<nome>` (uma por integrante, ver `TEAM.md`). Tudo entra por PR.
+- **Sem marca de IA:** nenhum commit, PR ou arquivo entregue pode ter `Co-Authored-By` de ferramenta de IA ou "Generated with". O hook `.githooks/commit-msg` e o CI recusam.
+- **Documentação:** mudança de comportamento atualiza `docs/` no mesmo PR; a documentação de entrega ganha versão nova a cada merge na `main` (ver `CONTRIBUTING.md`).
 - **Commits:** Conventional Commits em inglês (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
 - **Code Review:** Nenhum merge em `develop` ou `main` ocorre sem a revisão e aprovação explícita do Tech Lead (Gil).
-- **Quadro de Tarefas:** Trello ou GitHub Projects com colunas Kanban claras.
+- **Quadro de Tarefas:** Trello (workspace CosturaOS), colunas Kanban: Backlog, A fazer, Em andamento, Em revisão, Concluído.
 
 ---
 

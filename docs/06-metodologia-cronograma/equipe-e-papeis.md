@@ -9,16 +9,17 @@
 
 | Integrante | Papel Formal | Responsabilidade Principal no Projeto |
 |---|---|---|
-| **Guilherme Silva Aguiar (Gil)** | Tech Lead / Arquiteto / Scrum Master | Arquitetura geral, Scaffolding, DevOps/CI-CD, Code Review, Backend Core e Modelagem UML no Lucidchart. |
-| **João Victor Ferreira da Silva** | Frontend Developer & UI/UX | Telas em React/Tailwind, biblioteca de componentes shadcn/ui, UX das Ordens de Serviço e Portal Web. |
-| **Lucas Assis da Costa Pereira** | Full Stack Developer | Regras de negócio, endpoints de API, validação com Zod e cadastro/catálogo de máquinas. |
-| **Anderson da Cruz Almeida** | Full Stack Developer | Máquina de estados da OS, controle visual de ocupação de bancada e histórico por número de série. |
-| **Roniere Freire de Oliveira Junior** | Full Stack Developer & Repr. Cliente | Módulo de clientes, laudo técnico, orçamentos, integração de WhatsApp e ponte com o domínio da oficina. |
+| **Guilherme Silva Aguiar (Gil)** | Back end · Tech Lead | Supabase, migrações, RLS, Tauri/Rust, CI/CD, releases, revisão de todos os PRs (acesso a todas as áreas) |
+| **Lucas Assis da Costa Pereira** | Back end | Regras de negócio (application), acesso ao banco, pagamentos, garantia, testes de regra |
+| **Roniere Freire de Oliveira Junior** | Front end · Repr. da oficina | Login, clientes, máquinas, abertura de OS com checklist e triagem |
+| **Anderson da Cruz Almeida** | Front end | Painel Kanban da bancada, laudo e orçamento, envio pelo WhatsApp |
+| **João Victor Ferreira da Silva** | Front end · UI/UX | Design system, portal do cliente, entrega, pagamento e garantia |
 
 ---
 
 ## 2. Política de Code Review e Governança
 
-- **Branching Model:** `main` (produção acadêmica, protegida) ➔ `develop` (desenvolvimento da sprint) ➔ `feature/<nome>` (tarefas individuais).
+- **Fluxo de trabalho:** Kanban no Trello (Backlog → A fazer → Em andamento → Em revisão → Concluído).
+- **Branching Model:** `main` (versões lançadas, protegida) ➔ `develop` (integração, protegida) ➔ `dev/<nome>` (uma branch por integrante).
 - **Aprovação de Pull Requests:** Nenhum PR é mesclado em `develop` ou `main` sem a revisão e aprovação explícita do Tech Lead (Gil).
 - **Commits:** Conventional Commits estritamente em inglês (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).

@@ -1,0 +1,140 @@
+# Como contribuir
+
+Regras de trabalho da equipe do CosturaOS. Valem para todos, inclusive para quem usa ferramentas de IA para escrever código.
+
+## 1. Fluxo de trabalho: Kanban
+
+A equipe usa **Kanban**, com o quadro no Trello (workspace **CosturaOS**). Não há sprints fixas: o trabalho anda puxado pelo quadro.
+
+| Coluna | Significa |
+|---|---|
+| **Backlog** | Tarefa conhecida, ainda não priorizada. |
+| **A fazer** | Priorizada. Pode ser puxada por quem é da área. |
+| **Em andamento** | Alguém está trabalhando. **No máximo 2 cards por pessoa.** |
+| **Em revisão** | Tem PR aberto para a `develop`. |
+| **Concluído** | PR aprovado e mesclado na `develop`. |
+
+Regras do quadro:
+
+- **Um card, um PR.** Coloque o link do PR no card e o link do card no PR.
+- Pegou um card? Coloque seu nome e mova para "Em andamento".
+- Travou? Comente no card o que falta e avise no grupo. Não segure card parado.
+- Os cards têm etiquetas por área (Back end, Front end, DevOps, Docs) e por pessoa.
+
+## 2. Branches
+
+```
+main            ← versões lançadas (gera instalador e atualização automática)
+ └─ develop     ← integração: tudo entra aqui primeiro
+     ├─ dev/guilherme
+     ├─ dev/lucas
+     ├─ dev/roniere
+     ├─ dev/anderson
+     └─ dev/joao-victor
+```
+
+- **Ninguém faz push direto na `main` nem na `develop`.** Tudo entra por Pull Request. O GitHub bloqueia o push direto.
+- Cada pessoa trabalha **na sua branch** (veja o `TEAM.md`).
+- **Comece o dia atualizando a sua branch** com a `develop`, para não acumular conflito:
+
+```bash
+git switch dev/seu-nome
+git pull origin develop
+```
+
+- Terminou um card? Envie a branch e abra o PR **da sua branch para a `develop`**:
+
+```bash
+git push origin dev/seu-nome
+gh pr create --base develop
+```
+
+- Depois do merge, continue na mesma branch: rode `git pull origin develop` e siga para o próximo card.
+
+## 3. Commits
+
+Padrão **Conventional Commits**, com a mensagem **em inglês**:
+
+```
+tipo(escopo): descrição curta no imperativo
+```
+
+| Tipo | Quando usar |
+|---|---|
+| `feat` | Funcionalidade nova |
+| `fix` | Correção de bug |
+| `docs` | Só documentação |
+| `refactor` | Mudança de código sem mudar comportamento |
+| `test` | Testes |
+| `style` | Formatação |
+| `build` / `ci` | Dependências, build, workflows |
+| `chore` | Manutenção |
+
+Exemplos: `feat(clientes): add phone search`, `fix(bancada): block move to em_bancada without approval`.
+
+**Proibido marca de ferramenta.** Nenhum commit pode ter `Co-Authored-By` de IA (Claude, Copilot, Cursor, ChatGPT, Gemini…) nem linhas como "Generated with…". Co-autoria entre **pessoas da equipe** é permitida.
+
+Essas regras são **automáticas**:
+
+- o hook de commit (instalado no `npm install`) recusa a mensagem fora do padrão;
+- o CI confere todos os commits do PR.
+
+Se uma ferramenta acrescentar a marca, desligue a opção de co-autoria ou atribuição nas configurações dela.
+
+## 4. Pull Requests
+
+- **Pequenos:** um card por PR. PR gigante não é revisado.
+- **Título** no padrão dos commits.
+- **Preencha o template** (vem automático) e marque o checklist.
+- **Para o merge, precisa de:**
+  - CI verde nos três jobs (`commits`, `web` e `rust`);
+  - **1 aprovação**. O Guilherme é chamado em todo PR, e o dono da área também (arquivo `.github/CODEOWNERS`).
+- O merge é feito com **"Squash and merge"**, para a `develop` ficar com um commit por card.
+
+## 5. Documentação
+
+A documentação em `docs/` faz parte do produto. **Código e documentação andam juntos.**
+
+### Em todo PR
+
+Se a mudança altera algo descrito em `docs/`, **atualize o documento no mesmo PR**. O PR não é aprovado sem isso.
+
+| Mudou… | Atualize |
+|---|---|
+| Regra de negócio | `docs/02-requisitos/` (RN) e o caso de uso afetado |
+| Funcionalidade ou fluxo de tela | `docs/02-requisitos/` (RF) e `docs/03-modelagem-uml/01-casos-de-uso.md` |
+| Banco (tabela, coluna, regra) | Migração nova em `supabase/migrations/`, `docs/04-banco-dados/` e os tipos em `packages/shared` |
+| Classe de domínio | `docs/03-modelagem-uml/` (diagrama de classes) |
+| Decisão técnica | `docs/05-arquitetura/decisoes-arquiteturais.md` (nova ADR) |
+
+**Edite o texto que já existe**, no formato que já existe. Não crie arquivo novo nem formato novo para registrar uma mudança.
+
+### A cada merge na `main` (versão consolidada)
+
+A documentação de entrega (`docs/entrega/`) **não** muda a cada PR. Ela ganha **uma versão nova a cada merge na `main`**, sempre no mesmo formato:
+
+1. Atualize o texto-fonte `docs/entrega/documentacao-costuraos.md` com o que mudou desde a última versão.
+2. Aumente a versão na capa e acrescente uma linha no "Histórico de revisões" (ex.: 3.2 → 4.0).
+3. Gere os PDFs com `python scripts/build_documentacao.py`. O script mantém o formato, a capa e a identidade visual.
+4. Registre a versão no `CHANGELOG.md`.
+
+Quem faz: o Guilherme, no PR de release. Os demais garantem que `docs/` esteja em dia nos PRs deles.
+
+## 6. Release (develop → main)
+
+Feito pelo Guilherme quando um conjunto de cards está pronto:
+
+1. Na `develop`, suba a versão do app:
+
+```bash
+npm version minor -w @costuraos/desktop --no-git-tag-version
+```
+
+2. Atualize o `CHANGELOG.md` e a documentação consolidada (seção 5).
+3. Abra o PR `develop → main` e faça o merge.
+4. O workflow **Release** gera o instalador do Windows e publica a versão no GitHub. Os apps já instalados avisam que há atualização e se atualizam sozinhos.
+
+## 7. Segredos
+
+- **Nunca** commite `.env`, senha, token ou chave. Use `.env.example` como modelo.
+- As chaves do Supabase e a chave de assinatura das atualizações ficam nos **Secrets** do GitHub, administrados pelo Guilherme.

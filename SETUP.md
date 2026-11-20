@@ -1,0 +1,95 @@
+# Preparar a máquina
+
+Siga na ordem. No fim, `npm run doctor` confere tudo e diz o que falta. O guia é para **Windows 10/11**, que é o que a equipe usa. Para macOS e Linux, veja o fim da página.
+
+## 1. Instalar as ferramentas
+
+| # | Ferramenta | Versão | Onde baixar | Para quê |
+|---|---|---|---|---|
+| 1 | Git | qualquer recente | https://git-scm.com/downloads | Versionar o código |
+| 2 | Node.js | **24 LTS** | https://nodejs.org | Rodar o front e as ferramentas (o npm vem junto) |
+| 3 | Visual Studio Build Tools | 2022 ou mais nova | https://visualstudio.microsoft.com/visual-cpp-build-tools/ | Compilador C++ que o Rust usa no Windows |
+| 4 | Rust (rustup) | stable | https://rustup.rs | Compilar o app desktop (Tauri) |
+| 5 | VS Code | qualquer recente | https://code.visualstudio.com | Editor da equipe |
+
+Detalhes que costumam dar problema:
+
+- **Build Tools (passo 3):** no instalador, marque **"Desenvolvimento para desktop com C++"**. Sem isso o Rust não compila. Instale **antes** do Rust.
+- **Rust (passo 4):** aceite a opção padrão (`stable-x86_64-pc-windows-msvc`). Depois, feche e abra o terminal.
+- **WebView2:** já vem no Windows 10/11. Se o app abrir em branco, instale o "Evergreen Bootstrapper" em https://developer.microsoft.com/microsoft-edge/webview2/.
+- **VS Code:** ao abrir o projeto, aceite instalar as **extensões recomendadas** (Rust, Tauri, Prettier, Oxc, Tailwind, EditorConfig).
+
+## 2. Configurar o Git
+
+Use o mesmo e-mail da sua conta do GitHub:
+
+```bash
+git config --global user.name "Seu Nome Completo"
+git config --global user.email "seu-email-do-github@exemplo.com"
+```
+
+## 3. Baixar o projeto
+
+1. Aceite o convite do repositório (chega por e-mail ou em https://github.com/notifications).
+2. Clone e entre na pasta:
+
+```bash
+git clone https://github.com/Gil4s/Project-Eng-Soft.git
+cd Project-Eng-Soft
+```
+
+3. Vá para a **sua** branch (veja o nome no `TEAM.md`):
+
+```bash
+git switch dev/seu-nome
+```
+
+## 4. Instalar as dependências
+
+Na raiz do projeto:
+
+```bash
+npm install
+```
+
+Isso instala as dependências dos três pacotes e ativa o **hook de commit**, que confere as mensagens de commit (veja o `CONTRIBUTING.md`).
+
+## 5. Configurar o banco (Supabase)
+
+Copie os exemplos e preencha com os dados que o Guilherme vai passar no grupo (**nunca** commite o `.env`):
+
+```bash
+cp apps/desktop/.env.example apps/desktop/.env
+cp apps/portal/.env.example apps/portal/.env
+```
+
+## 6. Conferir o ambiente
+
+```bash
+npm run doctor
+```
+
+Tudo precisa aparecer como `OK`. Se algo aparecer como `FALTA`, a própria saída diz como resolver.
+
+## 7. Rodar
+
+| Comando | O que abre |
+|---|---|
+| `npm run dev:desktop` | O app do balcão numa janela nativa (Tauri). **A primeira vez demora uns 5 minutos**, porque compila o Rust. |
+| `npm run dev:desktop:web` | O mesmo app no navegador (http://localhost:1420), sem o Rust. Bom para mexer só em tela. |
+| `npm run dev:portal` | O portal do cliente no navegador (http://localhost:5173). |
+| `npm run check` | Tipos, lint, testes e formatação: o mesmo que o CI roda no PR. |
+
+## Problemas comuns
+
+| Sintoma | Solução |
+|---|---|
+| `link.exe not found` ou erro de linker | Faltou o "Desenvolvimento para desktop com C++" no Build Tools (passo 3). |
+| `cargo` não é reconhecido | Feche e abra o terminal depois de instalar o Rust. |
+| `Port 1420 is already in use` | Outro `npm run dev` está aberto. Feche-o. |
+| Commit recusado | A mensagem não segue o padrão. A saída diz o que corrigir. |
+| `Supabase não configurado` | Falta o `.env` (passo 5). |
+
+## macOS e Linux
+
+Siga os pré-requisitos oficiais do Tauri para o seu sistema: https://tauri.app/start/prerequisites/. O resto do guia é igual.

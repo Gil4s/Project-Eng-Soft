@@ -45,12 +45,13 @@
 
 ## Convenções de Git e Fluxo de Trabalho
 
-- **Branches:** `main` (versões lançadas, protegida), `develop` (integração, protegida), `dev/<nome>` (uma por integrante, ver `TEAM.md`). Tudo entra por PR.
+- **Branches:** `main` (versões lançadas, protegida), `develop` (integração, protegida), `dev/<nome>` (uma por integrante, ver `TEAM.md`) e `fix/<descrição>` (sai da `main` para correção urgente). Tudo entra por PR; a branch pessoal se atualiza com merge (`git pull origin develop`), nunca com rebase.
 - **Sem marca de IA:** nenhum commit, PR ou arquivo entregue pode ter `Co-Authored-By` de ferramenta de IA ou "Generated with". O hook `.githooks/commit-msg` e o CI recusam.
 - **Documentação:** mudança de comportamento atualiza `docs/` no mesmo PR; a documentação de entrega ganha versão nova a cada merge na `main` (ver `CONTRIBUTING.md`).
 - **Commits:** Conventional Commits em inglês (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
 - **Code Review:** Nenhum merge em `develop` ou `main` ocorre sem a revisão e aprovação explícita do Tech Lead (Gil).
-- **Quadro de Tarefas:** Trello, quadro "CosturaOS — Kanban" (https://trello.com/b/xqpBm4Ex/costuraos-kanban), com as colunas Backlog, A fazer, Em andamento, Em revisão e Concluído. O prefixo do card indica a área e a pessoa (ex.: `[BE · Lucas]`).
+- **Quadro de Tarefas:** Trello, com três quadros num único workspace (não crie outro): [CosturaOS · Comece aqui](https://trello.com/b/9l88TeCj/costuraos-comece-aqui) (legenda e regras), [CosturaOS · Back end](https://trello.com/b/20kHCqwC/costuraos-back-end) e [CosturaOS · Front end](https://trello.com/b/p3eiT83i/costuraos-front-end). Colunas Backlog, A fazer, Em andamento, Em revisão e Concluído. Cada pessoa tem uma cor, e o nome do card segue `Nome · tarefa`.
+- **Reuniões e execução:** atas semanais, linha do tempo e treinamento de Git Flow em `docs/09-execucao/`. A data de cada ata é a data real da reunião.
 
 ---
 

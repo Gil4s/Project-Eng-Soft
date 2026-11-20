@@ -20,6 +20,6 @@
 ## 2. Política de Code Review e Governança
 
 - **Fluxo de trabalho:** Kanban no Trello (Backlog → A fazer → Em andamento → Em revisão → Concluído).
-- **Branching Model:** `main` (versões lançadas, protegida) ➔ `develop` (integração, protegida) ➔ `dev/<nome>` (uma branch por integrante).
+- **Branching Model:** `main` (versões lançadas, protegida) ➔ `develop` (integração, protegida) ➔ `dev/<nome>` (uma branch por integrante). Correções urgentes saem da `main` em `fix/<descrição>`. Passo a passo no [treinamento de Git Flow](../09-execucao/treinamento-git-flow.md).
 - **Aprovação de Pull Requests:** Nenhum PR é mesclado em `develop` ou `main` sem a revisão e aprovação explícita do Tech Lead (Gil).
 - **Commits:** Conventional Commits estritamente em inglês (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).

@@ -89,7 +89,8 @@ Se uma ferramenta acrescentar a marca, desligue a opção de co-autoria ou atrib
 - **Para o merge, precisa de:**
   - CI verde nos três jobs (`commits`, `web` e `rust`);
   - **1 aprovação**. O Guilherme é chamado em todo PR, e o dono da área também (arquivo `.github/CODEOWNERS`).
-- O merge é feito com **"Squash and merge"**, para a `develop` ficar com um commit por card.
+- **Branch pessoal → `develop`:** merge com **"Squash and merge"**, para a `develop` ficar com um commit por card.
+- **`develop` → `main` (release):** merge com **"Create a merge commit"**. Nunca use squash aqui, senão a `main` e a `develop` se desencontram.
 
 ## 5. Documentação
 

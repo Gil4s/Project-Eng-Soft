@@ -10,6 +10,12 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 - Atualização automática do app instalado (plugin updater do Tauri).
 - CI em todo PR (commits, tipos, lint, testes, formatação, build e Rust) e workflow de release com instalador do Windows.
 - Guias da equipe: `SETUP.md`, `CONTRIBUTING.md` (Kanban, branches, commits, documentação) e `TEAM.md`.
+- Registro de execução (`docs/09-execucao/`): linha do tempo, atas das reuniões, treinamento de Git Flow e tecnologias adotadas.
+
+### Alterado
+
+- Kanban em três quadros do Trello num único workspace (Comece aqui, Back end e Front end), com uma cor por pessoa.
+- Fluxo de branches com `fix/<descrição>` para correção urgente na `main`, testes na `develop` antes do release e atualização da branch pessoal sempre com merge.
 
 ## Documentação de entrega
 

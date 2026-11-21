@@ -42,3 +42,41 @@
 - **Contexto:** A disciplina exige simulação de pagamentos sem movimentação financeira real.
 - **Decisão:** Integrar o SDK do Mercado Pago exclusivamente utilizando chaves públicas e privadas de Sandbox.
 - **Consequências:** Permite testar emissão de QR Code PIX e retorno de aprovação sem custos financeiros.
+
+---
+
+### ADR-006: Catálogo de Serviços e Agenda por Capacidade da Bancada
+- **Status:** Proposto em 21/11/2026, em revisão no PR.
+- **Contexto:** A triagem gravava só a modalidade da OS (~40 min ou ~4 h), sem a duração real de cada serviço. Assim não dava para saber quantas horas de bancada cada dia já tinha, nem sugerir uma data de entrega. A pesquisa de mercado de 21/11/2026 mostrou dois públicos:
+  - o cliente de balcão, com máquina doméstica;
+  - as confecções e facções, cerca de 25,5 mil unidades produtivas no país segundo a ABIT, com máquinas industriais e manutenção programada.
+
+  Os sistemas genéricos de ordem de serviço do mercado (Beevix, AssistênciaPro, Fácil Sistemas, de R$ 219 a R$ 389 por mês) cadastram a máquina com tipo, marca, número de série e histórico. Nenhum deles traz o checklist de acessórios nem a triagem por tempo, que são o diferencial do CosturaOS.
+- **Decisão:**
+  - Criar a tabela `servicos`, que a própria oficina configura. Cada serviço tem modalidade, duração estimada e preço base.
+  - Toda OS passa a referenciar um serviço (`servico_id`) e guarda a duração prevista (`duracao_prevista_min`). Um gatilho no banco copia do serviço a modalidade e, se ela não vier informada, a duração.
+  - A tabela `configuracao_oficina` guarda a capacidade diária em minutos, o limite de máquinas, os dias de funcionamento e o fuso horário.
+  - As funções `ocupacao_bancada`, `sugerir_dia_bancada` e `lotacao_oficina` alimentam a agenda e os alertas.
+  - A máquina continua cadastrada de forma estruturada (tipo, marca, modelo e número de série), e não como texto livre, porque o histórico por número de série (RF14) e o portal dependem disso.
+- **Consequências:**
+  - A triagem continua obrigatória e com as mesmas duas modalidades. Muda só a origem: agora ela vem do serviço escolhido.
+  - O orçamento pode puxar o preço base do catálogo (`itens_servico_peca.servico_id`).
+  - Os alertas de capacidade avisam, mas não bloqueiam a abertura: quem decide é o balcão.
+  - O catálogo é a base para, no futuro, oferecer contratos de manutenção preventiva às facções, com visitas programadas.
+
+---
+
+### ADR-007: Uma Oficina por Banco no MVP, com Caminho para Várias Oficinas
+- **Status:** Proposto em 21/11/2026, em revisão no PR.
+- **Contexto:** Vender o CosturaOS para outras oficinas exige separar os dados de cada uma no mesmo banco (multi-tenant). Fazer isso agora obrigaria a acrescentar `oficina_id` em todas as tabelas, criar regras de RLS por membro da oficina e mudar a URL e a regra RN07 do portal, porque o número da OS só seria único dentro de cada oficina. O projeto tem um cliente só e prazo de semestre.
+- **Decisão:** Manter uma oficina por banco no MVP, mas sem amarrar o modelo a isso:
+  - o catálogo e a capacidade ficam em tabelas, e não no código;
+  - a configuração da oficina já é uma tabela própria, que vira uma linha por oficina;
+  - o fuso horário e os dias de funcionamento são configuráveis.
+- **Consequências:** Quando houver a segunda oficina, o caminho é:
+  1. criar a tabela `oficinas` e a tabela de membros (usuário e oficina);
+  2. acrescentar `oficina_id` com valor padrão vindo do usuário logado, sem mudar o código das telas;
+  3. trocar as políticas `operadores_acesso_total` por políticas que filtram pela oficina do usuário;
+  4. tornar o número da OS único por oficina e incluir o identificador da oficina na URL do portal.
+
+  Com um único cliente, a migração dos dados existentes é trivial.

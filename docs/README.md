@@ -21,7 +21,7 @@ docs/
 │   └── regras-de-negocio.md                   # RN01 a RN08 (Checklist, 40min vs 4h, garantia, etc.)
 ├── 03-modelagem-uml/
 │   ├── 01-casos-de-uso.puml                   # Código PlantUML do Diagrama de Casos de Uso
-│   ├── 01-casos-de-uso.md                     # Relações e especificação textual dos Casos de Uso (CSU01-CSU11)
+│   ├── 01-casos-de-uso.md                     # Relações e especificação textual dos Casos de Uso (CSU01-CSU12)
 │   ├── 02-diagrama-classes.puml               # Código PlantUML do Diagrama de Classes
 │   ├── 02-diagrama-classes.md                 # Detalhamento das entidades e operações
 │   ├── 03-maquina-estados.puml                # Código PlantUML da Máquina de Estados da OS

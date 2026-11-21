@@ -8,6 +8,8 @@ import { criarOrdensDemonstracao } from "./orcamento.demo";
 const gatewayPadrao: OrcamentoGateway = criarOrcamentoGatewayMemoria({
   ordens: criarOrdensDemonstracao(),
   latenciaMs: 250,
+  // Opcional no .env: VITE_PORTAL_URL=https://... (o portal ainda não foi publicado).
+  portalUrl: import.meta.env.VITE_PORTAL_URL || undefined,
 });
 
 // Os testes injetam outro gateway com <OrcamentoGatewayContext.Provider value={...}>.

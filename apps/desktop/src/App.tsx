@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { HashRouter, Navigate, NavLink, Route, Routes } from "react-router";
-import { cn } from "@/lib/utils";
+import { HashRouter, Navigate, Route, Routes } from "react-router";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Toaster } from "@/components/ui/sonner";
 import { checkForUpdates } from "@/infrastructure/updater";
 import { routes } from "@/routes";
 
@@ -16,30 +17,15 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <HashRouter>
-        <div className="flex min-h-screen">
-          <nav className="flex w-56 flex-col gap-1 bg-navy p-4 text-paper">
-            <p className="mb-4 text-lg font-bold">CosturaOS</p>
+        <AppLayout routes={routes}>
+          <Routes>
             {routes.map((route) => (
-              <NavLink
-                key={route.path}
-                to={route.path}
-                className={({ isActive }) =>
-                  cn("rounded px-3 py-2 hover:bg-white/10", isActive && "bg-white/15 font-semibold")
-                }
-              >
-                {route.label}
-              </NavLink>
+              <Route key={route.path} path={route.path} element={route.element} />
             ))}
-          </nav>
-          <main className="flex-1 p-8">
-            <Routes>
-              {routes.map((route) => (
-                <Route key={route.path} path={route.path} element={route.element} />
-              ))}
-              <Route path="*" element={<Navigate to="/bancada" replace />} />
-            </Routes>
-          </main>
-        </div>
+            <Route path="*" element={<Navigate to="/bancada" replace />} />
+          </Routes>
+        </AppLayout>
+        <Toaster position="top-right" />
       </HashRouter>
     </QueryClientProvider>
   );

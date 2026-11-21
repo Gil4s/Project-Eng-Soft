@@ -104,4 +104,13 @@ Toda adaptação entra aqui, para sabermos de onde veio cada peça.
 
 | Componente no projeto | Origem | Licença | Adaptado por | PR |
 |---|---|---|---|---|
-| _(nenhum ainda)_ | | | | |
+| `apps/desktop/src/components/ui/button.tsx` | [shadcn/ui — Button](https://ui.shadcn.com/docs/components/button) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/input.tsx` | [shadcn/ui — Input](https://ui.shadcn.com/docs/components/input) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/label.tsx` | [shadcn/ui — Label](https://ui.shadcn.com/docs/components/label) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/textarea.tsx` | [shadcn/ui — Textarea](https://ui.shadcn.com/docs/components/textarea) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/select.tsx` | [shadcn/ui — Select](https://ui.shadcn.com/docs/components/select) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/table.tsx` | [shadcn/ui — Table](https://ui.shadcn.com/docs/components/table) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/dialog.tsx` | [shadcn/ui — Dialog](https://ui.shadcn.com/docs/components/dialog) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/sonner.tsx` | [shadcn/ui — Sonner](https://ui.shadcn.com/docs/components/sonner) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/badge.tsx` | [shadcn/ui — Badge](https://ui.shadcn.com/docs/components/badge) | MIT | João Victor | Design system (#43) |
+| `apps/desktop/src/components/ui/card.tsx` | [shadcn/ui — Card](https://ui.shadcn.com/docs/components/card) | MIT | João Victor | Design system (#43) |

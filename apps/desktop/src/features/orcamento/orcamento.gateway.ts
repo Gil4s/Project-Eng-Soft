@@ -2,6 +2,7 @@ import type { HistoricoStatus } from "@costuraos/shared";
 import type {
   DecisaoCliente,
   ItemOrcamento,
+  MensagemWhatsApp,
   Orcamento,
   OrdemParaOrcamento,
   TotaisOrcamento,
@@ -36,4 +37,12 @@ export interface OrcamentoGateway {
 
   // Aprovado leva para Em Bancada (RN03); recusado leva para Recusada (CSU06, A1 e A2).
   registrarDecisao(input: RegistrarDecisaoInput): Promise<HistoricoStatus>;
+
+  // Regra do Lucas ("Mensagem do WhatsApp com link wa.me", RF10): texto do orçamento salvo e link
+  // https://wa.me/55<numero>?text=... Devolve null se o cliente não tem WhatsApp válido (CSU07, PRE-3).
+  gerarMensagemWhatsApp(ordemId: string): Promise<MensagemWhatsApp | null>;
+
+  // Anota no histórico que o orçamento foi enviado (CSU07, POS-1). O status não muda: o registro
+  // repete o status atual em status_anterior e status_novo, com a observação do envio.
+  registrarEnvioWhatsApp(ordemId: string): Promise<HistoricoStatus>;
 }

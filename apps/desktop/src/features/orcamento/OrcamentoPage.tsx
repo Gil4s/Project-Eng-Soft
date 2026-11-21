@@ -2,14 +2,18 @@ import { STATUS_OS_LABEL } from "@costuraos/shared";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
+import { abrirLinkExterno } from "../../lib/abrirLinkExterno";
+import { EnvioWhatsApp } from "./components/EnvioWhatsApp";
 import { ListaOrdensOrcamento } from "./components/ListaOrdensOrcamento";
 import { OrcamentoForm } from "./components/OrcamentoForm";
-import type { DecisaoCliente, OrdemParaOrcamento } from "./orcamento.model";
+import type { DecisaoCliente, MensagemWhatsApp, OrdemParaOrcamento } from "./orcamento.model";
 import type { OrcamentoFormValues } from "./orcamento.schema";
 import {
+  useMensagemWhatsApp,
   useOrcamentoDaOrdem,
   useOrdensParaOrcamento,
   useRegistrarDecisao,
+  useRegistrarEnvioWhatsApp,
   useSalvarOrcamento,
 } from "./useOrcamento";
 
@@ -80,6 +84,9 @@ function EditorOrcamento({ ordem, onConcluido }: EditorOrcamentoProps) {
   const orcamentoQuery = useOrcamentoDaOrdem(ordem.id);
   const salvar = useSalvarOrcamento();
   const decidir = useRegistrarDecisao();
+  const mensagemQuery = useMensagemWhatsApp(ordem.id, ordem.status === "aguardando_aprovacao");
+  const registrarEnvio = useRegistrarEnvioWhatsApp();
+  const [erroAoAbrir, setErroAoAbrir] = useState<string | null>(null);
 
   function handleSalvar(valores: OrcamentoFormValues) {
     const estavaEmDiagnostico = ordem.status === "diagnostico";
@@ -110,7 +117,18 @@ function EditorOrcamento({ ordem, onConcluido }: EditorOrcamentoProps) {
     );
   }
 
-  const erro = salvar.error ?? decidir.error;
+  function handleEnviarWhatsApp(mensagem: MensagemWhatsApp) {
+    setErroAoAbrir(null);
+    // Abre no próprio clique (sem esperar nada antes), senão o navegador bloqueia a aba.
+    abrirLinkExterno(mensagem.url).then(
+      () => registrarEnvio.mutate(ordem.id),
+      (erro: unknown) =>
+        setErroAoAbrir(erro instanceof Error ? erro.message : "O WhatsApp não abriu. Tente de novo."),
+    );
+  }
+
+  const erro =
+    salvar.error ?? decidir.error ?? registrarEnvio.error ?? (erroAoAbrir ? new Error(erroAoAbrir) : null);
 
   return (
     <article
@@ -158,6 +176,15 @@ function EditorOrcamento({ ordem, onConcluido }: EditorOrcamentoProps) {
           registrandoDecisao={decidir.isPending}
           onSalvar={handleSalvar}
           onDecidir={handleDecidir}
+          renderEnvio={(temAlteracaoNaoSalva) => (
+            <EnvioWhatsApp
+              mensagem={mensagemQuery.data}
+              erroAoCarregar={mensagemQuery.error?.message ?? null}
+              bloqueado={temAlteracaoNaoSalva}
+              enviado={registrarEnvio.isSuccess}
+              onEnviar={handleEnviarWhatsApp}
+            />
+          )}
         />
       )}
     </article>

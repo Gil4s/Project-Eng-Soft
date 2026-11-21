@@ -12,6 +12,12 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 - Guias da equipe: `SETUP.md`, `CONTRIBUTING.md` (Kanban, branches, commits, documentação) e `TEAM.md`.
 - Registro de execução (`docs/09-execucao/`): linha do tempo, atas das reuniões, treinamento de Git Flow e tecnologias adotadas.
 - Tempo real na tabela `ordens_servico` (migração `20261121193000_realtime_ordens_servico.sql`), para a agenda do técnico (RF08) se atualizar sozinha.
+- Catálogo de serviços configurável e agenda por capacidade da bancada (migração `20261121200000_catalogo_servicos_agenda.sql`, ADR-006). A OS passa a referenciar um serviço, do qual herda a modalidade e a duração prevista. O banco sugere o primeiro dia com espaço e avisa quando o dia ou a oficina lotam.
+- ADR-007: uma oficina por banco no MVP, com o caminho registrado para atender várias oficinas.
+
+### Alterado (regras)
+
+- RF06, RF08, RN02 e RN05 reescritos para o catálogo de serviços e para a capacidade medida em horas por dia e em máquinas na oficina.
 
 ### Alterado
 

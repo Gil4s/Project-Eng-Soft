@@ -32,8 +32,10 @@ entity "ordens_servico" as os {
   * numero_os : VARCHAR(30) <<UK>>
   * cliente_id : UUID <<FK>>
   * equipamento_id : UUID <<FK>>
+  * servico_id : UUID <<FK>>
   * status : VARCHAR(30)
   * classificacao_tempo : VARCHAR(30)
+  * duracao_prevista_min : INT
   * defeito_relatado : TEXT
   laudo_tecnico : TEXT
   * data_entrada : TIMESTAMPTZ
@@ -67,6 +69,7 @@ entity "itens_servico_peca" as it {
   --
   * ordem_servico_id : UUID <<FK>>
   * tipo : VARCHAR(20)
+  servico_id : UUID <<FK>>
   * descricao : VARCHAR(150)
   * quantidade : INT
   * valor_unitario : NUMERIC(10,2)
@@ -95,7 +98,30 @@ entity "pagamentos" as pg {
   * data_pagamento : TIMESTAMPTZ
 }
 
+entity "servicos" as sv {
+  * id : UUID <<PK>>
+  --
+  * nome : VARCHAR(100) <<UK>>
+  * classificacao_tempo : VARCHAR(30)
+  * duracao_minutos : INT
+  * preco_base : NUMERIC(10,2)
+  * ativo : BOOLEAN
+  * criado_em : TIMESTAMPTZ
+}
+
+entity "configuracao_oficina" as cfg {
+  * id : SMALLINT <<PK>>
+  --
+  * capacidade_diaria_min : INT
+  * limite_maquinas_simultaneas : INT
+  * dias_funcionamento : SMALLINT[]
+  * fuso_horario : VARCHAR(50)
+  * atualizado_em : TIMESTAMPTZ
+}
+
 c ||..o{ eq : "possui"
+sv ||..o{ os : "classifica"
+sv |o..o{ it : "sugere preço"
 c ||..o{ os : "solicita"
 eq ||..o{ os : "vincula"
 os ||..|| ch : "registra"

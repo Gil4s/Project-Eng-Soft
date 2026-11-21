@@ -80,3 +80,18 @@
   4. tornar o número da OS único por oficina e incluir o identificador da oficina na URL do portal.
 
   Com um único cliente, a migração dos dados existentes é trivial.
+
+---
+
+### ADR-008: Releases Públicas num Repositório Separado
+- **Status:** Aprovado em 21/11/2026.
+- **Contexto:** O app desktop se atualiza sozinho lendo o `latest.json` da release mais recente no GitHub. O repositório do código é privado, então o app instalado não consegue baixar esse arquivo nem o instalador.
+- **Decisão:** Publicar as releases no repositório público [Gil4s/costuraos-releases](https://github.com/Gil4s/costuraos-releases), que guarda só os instaladores e as notas de cada versão.
+  - O workflow `release.yml` continua rodando no repositório privado e envia a release para o público pela `tauri-action` (`owner`, `repo` e `releaseCommitish: main`).
+  - O envio usa o Secret `RELEASES_TOKEN`, um token com permissão de escrita só no repositório de releases.
+  - O endpoint do updater no `tauri.conf.json` aponta para `https://github.com/Gil4s/costuraos-releases/releases/latest/download/latest.json`.
+- **Consequências:**
+  - O código continua privado.
+  - As atualizações chegam a qualquer computador sem login no GitHub, e o app só instala o que vier assinado com a chave da oficina.
+  - O token expira e precisa ser renovado antes do vencimento, senão a próxima release falha.
+  - As alternativas descartadas foram tornar o código público, que expõe os documentos e a equipe, e o Supabase Storage, que exigiria um script próprio para subir os arquivos e reescrever os links.

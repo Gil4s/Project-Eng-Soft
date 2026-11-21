@@ -15,6 +15,10 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 - Catálogo de serviços configurável e agenda por capacidade da bancada (migração `20261121200000_catalogo_servicos_agenda.sql`, ADR-006). A OS passa a referenciar um serviço, do qual herda a modalidade e a duração prevista. O banco sugere o primeiro dia com espaço e avisa quando o dia ou a oficina lotam.
 - ADR-007: uma oficina por banco no MVP, com o caminho registrado para atender várias oficinas.
 
+### Alterado (releases)
+
+- As versões passam a ser publicadas no repositório público `Gil4s/costuraos-releases`, já que o código é privado (ADR-008). O endpoint do updater e o workflow `release.yml` apontam para ele, e a chave pública de assinatura entrou no `tauri.conf.json`.
+
 ### Alterado (regras)
 
 - RF06, RF08, RN02 e RN05 reescritos para o catálogo de serviços e para a capacidade medida em horas por dia e em máquinas na oficina.

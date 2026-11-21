@@ -9,6 +9,7 @@ Cada mudança no banco é um arquivo novo em `migrations/`, com o nome `AAAAMMDD
 | Arquivo | O que faz |
 |---|---|
 | `20261120000000_schema_inicial.sql` | As 7 tabelas, índices, RLS e a função `consultar_os_publica` (cópia de `docs/04-banco-dados/schema.sql`) |
+| `20261121193000_realtime_ordens_servico.sql` | Liga o tempo real (Realtime) na tabela `ordens_servico`, para a agenda do técnico (RF08) se atualizar sozinha |
 
 ## Como aplicar
 

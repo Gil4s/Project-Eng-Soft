@@ -186,3 +186,17 @@ $$;
 
 REVOKE ALL ON FUNCTION consultar_os_publica(TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION consultar_os_publica(TEXT, TEXT) TO anon, authenticated;
+
+-- 10. TEMPO REAL (RF08): a agenda do técnico, só de leitura, recebe as mudanças das OS na hora.
+-- O Realtime do Supabase respeita o RLS: só usuário autenticado recebe os eventos.
+-- Fora do Supabase (Postgres puro) a publicação não existe e o bloco não faz nada.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+       AND NOT EXISTS (
+           SELECT 1 FROM pg_publication_tables
+           WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'ordens_servico'
+       ) THEN
+        ALTER PUBLICATION supabase_realtime ADD TABLE ordens_servico;
+    END IF;
+END $$;

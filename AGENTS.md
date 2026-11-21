@@ -29,14 +29,15 @@
 ## Stack e Fronteiras Arquiteturais
 
 - **Frontend Core:** React + Vite + TypeScript + Tailwind CSS + shadcn/ui.
-- **Backend & Dados:** TypeScript / Serverless API + Supabase (PostgreSQL gratuito) com Realtime.
+- **Backend & Dados:** TypeScript / Serverless API + Supabase (PostgreSQL gratuito) com Realtime. Um único projeto, `costuraos`, com login de teste compartilhado e sem cadastro público. A triagem vem do catálogo `servicos` (ADR-006), e a agenda usa as funções `ocupacao_bancada`, `sugerir_dia_bancada` e `lotacao_oficina`. Os dados de demonstração ficam em `supabase/seed/`.
+- **Releases:** o app desktop se atualiza sozinho pelas versões publicadas no repositório público `Gil4s/costuraos-releases` (ADR-008).
 - **Desktop Nativo (Oficina):** Tauri v2 (Rust) envelopando o frontend Vite para operação de balcão e hardware local.
 - **Hospedagem Web:** Vercel (deploy contínuo automático de previews para PRs e produção).
 - **Gateways Sandbox:** Mercado Pago (PIX e Cartão) / Stripe.
 - **Modelagem & Diagramas:** Lucidchart para entregas acadêmicas (UML) e Mermaid no Markdown para documentação viva.
 
 ### Regras de Camadas (Clean Architecture Simplificada)
-1. **Domain:** Entidades (`Cliente`, `Equipamento`, `OrdemServico`, `ItemServicoPeca`) puras, sem dependência de framework, banco ou UI.
+1. **Domain:** Entidades (`Cliente`, `Equipamento`, `Servico`, `OrdemServico`, `ItemServicoPeca`) puras, sem dependência de framework, banco ou UI.
 2. **Application / Use Cases:** Casos de uso e orquestração de regras de negócio (abrir OS, atualizar status, calcular orçamento).
 3. **Infrastructure:** Adaptadores de banco (Supabase/PostgreSQL/SQLite), integrações de pagamento e drivers de impressão.
 4. **UI:** Componentes React e páginas visuais.

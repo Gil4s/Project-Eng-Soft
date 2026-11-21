@@ -60,6 +60,8 @@ Entidade central do sistema.
 | `valor_total` | `NUMERIC(10,2)` | NÃO | `0.00` | Serviços + peças − desconto. |
 | `atualizado_em` | `TIMESTAMPTZ` | NÃO | agora | Data da última alteração. |
 
+**Tempo real:** a tabela está na publicação `supabase_realtime`. A agenda do técnico (RF08), que é só de leitura, recebe cada mudança na hora. Os eventos respeitam o RLS, então só chegam a usuário autenticado.
+
 ---
 
 ## 4. Tabela: `checklists_acessorios`

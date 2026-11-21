@@ -11,6 +11,7 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 - CI em todo PR (commits, tipos, lint, testes, formatação, build e Rust) e workflow de release com instalador do Windows.
 - Guias da equipe: `SETUP.md`, `CONTRIBUTING.md` (Kanban, branches, commits, documentação) e `TEAM.md`.
 - Registro de execução (`docs/09-execucao/`): linha do tempo, atas das reuniões, treinamento de Git Flow e tecnologias adotadas.
+- Tempo real na tabela `ordens_servico` (migração `20261121193000_realtime_ordens_servico.sql`), para a agenda do técnico (RF08) se atualizar sozinha.
 
 ### Alterado
 

@@ -18,6 +18,7 @@
 - **`CSU04 (Abrir OS e Triar Tempo)` «include» `CSU01 (Cadastrar/Buscar Cliente)`:** A abertura de OS requer obrigatoriamente a identificação ou cadastro prévio do titular.
 - **`CSU04 (Abrir OS e Triar Tempo)` «include» `CSU02 (Cadastrar Máquina)`:** A OS sempre é vinculada a um chassi/número de série específico.
 - **`CSU04 (Abrir OS e Triar Tempo)` «include» `CSU03 (Registrar Checklist Acessórios)`:** Abertura bloqueada sem conferência de pedal, cabos, calcadores e bobinas (RN01).
+- **`CSU04 (Abrir OS e Triar Tempo)` usa `CSU12 (Configurar Serviços e Capacidade da Bancada)`:** A triagem escolhe um serviço do catálogo, e a sugestão de data respeita a capacidade configurada (RN02, RN05).
 - **`CSU07 (Disparar Orçamento via WhatsApp)` «extend» `CSU06 (Emitir Laudo e Orçamento)`:** O disparo de mensagem é uma extensão opcional da orçamentação, acionada a critério do operador.
 - **`CSU09 (Registrar Pagamento)` «extend» `CSU11 (Registrar Entrega e Conferir Devolução)`:** Condição `[OS reparada]`. Uma OS recusada é devolvida sem cobrança de reparo.
 - **`CSU10 (Emitir Termo de Garantia 90d)` «extend» `CSU11 (Registrar Entrega e Conferir Devolução)`:** Condição `[OS reparada e quitada]`. A garantia cobre apenas serviço concluído e liquidado (RN06).
@@ -34,9 +35,10 @@
   2. O operador seleciona a máquina já cadastrada do cliente ou registra uma nova com tipo, marca, modelo e número de série (CSU02).
   3. O operador descreve o defeito relatado pelo cliente.
   4. O operador marca no checklist os acessórios que ficam na oficina (CSU03).
-  5. O operador classifica a OS como *Serviço Rápido (~40 min)* ou *Serviço Complexo (~4 horas)* (RN02).
-  6. O sistema gera o número único da OS (ex.: `OS-2026-0042`) com status `Recebida`.
-  7. O sistema oferece o envio do comprovante de entrada ao WhatsApp do cliente por link `wa.me`.
+  5. O operador escolhe o serviço no catálogo da oficina. A OS herda dele a modalidade, *Serviço Rápido (~40 min)* ou *Serviço Complexo (~4 horas)*, e a duração prevista, que o operador pode ajustar (RN02).
+  6. O sistema sugere a previsão de entrega no primeiro dia com espaço na bancada para essa duração e avisa se o dia ou a oficina estão lotados (RF08, RN05). O operador confirma ou muda a data.
+  7. O sistema gera o número único da OS (ex.: `OS-2026-0042`) com status `Recebida`.
+  8. O sistema oferece o envio do comprovante de entrada ao WhatsApp do cliente por link `wa.me`.
 - **Pós-condições:** OS, checklist de entrada e primeiro registro de histórico gravados numa única transação; OS visível na fila de bancada.
 
 ### [CSU05] Gerenciar Fila de Bancada
@@ -44,7 +46,7 @@
 - **Pré-condições:** OS existente em status anterior a `Entregue`.
 - **Fluxo Principal:**
   1. O técnico abre o painel Kanban da oficina.
-  2. O sistema exibe as OS por status e alerta quando a ocupação atinge o limite físico (RN05).
+  2. O sistema exibe as OS por status e alerta quando a ocupação atinge o limite de horas do dia ou de máquinas na oficina (RN05).
   3. O técnico move a OS para o próximo status permitido pela máquina de estados.
   4. O sistema registra a transição em `HISTORICO_STATUS` com data, hora e responsável.
 - **Fluxo Alternativo (Aguardando Peça):** Se faltar componente no estoque, o técnico move a OS para `Aguardando Peça` (RN04).
@@ -81,3 +83,14 @@
   5. A OS passa para `Entregue`.
 - **Fluxo Alternativo (OS recusada):** Após a conferência do checklist, a OS passa para `Entregue` sem pagamento de reparo e sem termo de garantia.
 - **Pós-condições:** `conferido_devolucao_em` preenchido e ciclo de vida da OS encerrado.
+
+### [CSU12] Configurar Serviços e Capacidade da Bancada
+- **Ator Primário:** Atendente / Técnico.
+- **Pré-condições:** Operador autenticado no sistema (RF01).
+- **Fluxo Principal:**
+  1. O operador abre o catálogo de serviços da oficina.
+  2. O operador cadastra ou ajusta um serviço com nome, modalidade (*Serviço Rápido (~40 min)* ou *Serviço Complexo (~4 horas)*), duração estimada e preço base (RF06).
+  3. O operador ajusta a capacidade da bancada: minutos por dia, limite de máquinas na oficina e dias de funcionamento (RN05).
+  4. O sistema passa a usar os novos valores nas próximas aberturas de OS (CSU04) e na agenda da bancada (RF08).
+- **Fluxo Alternativo (serviço em uso):** Um serviço que já aparece em alguma OS não pode ser apagado. O operador o desativa, e ele deixa de aparecer na abertura de OS nova (RN02).
+- **Pós-condições:** Catálogo e capacidade atualizados. As OS já abertas mantêm a duração prevista que receberam.

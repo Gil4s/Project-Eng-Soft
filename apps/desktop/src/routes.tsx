@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { ClipboardPlus, FileText, Kanban, LogIn, PackageCheck, Users, Wrench } from "lucide-react";
+import {
+  ClipboardPlus,
+  FileText,
+  Kanban,
+  LogIn,
+  PackageCheck,
+  SlidersHorizontal,
+  Users,
+  Wrench,
+} from "lucide-react";
 import type { AppRouteItem } from "@/components/layout/AppLayout";
 import { BancadaPage } from "@/features/bancada/BancadaPage";
 import { ClientesPage } from "@/features/clientes/ClientesPage";
@@ -8,6 +17,7 @@ import { LoginPage } from "@/features/login/LoginPage";
 import { MaquinasPage } from "@/features/maquinas/MaquinasPage";
 import { OrcamentoPage } from "@/features/orcamento/OrcamentoPage";
 import { OrdensPage } from "@/features/ordens/OrdensPage";
+import { ServicosPage } from "@/features/servicos/ServicosPage";
 
 export interface AppRoute extends AppRouteItem {
   element: ReactNode;
@@ -54,6 +64,14 @@ export const routes: AppRoute[] = [
     section: "Oficina",
     icon: FileText,
     element: <OrcamentoPage />,
+  },
+  {
+    path: "/servicos",
+    label: "Serviços",
+    description: "Catálogo de serviços e capacidade diária da bancada",
+    section: "Oficina",
+    icon: SlidersHorizontal,
+    element: <ServicosPage />,
   },
   {
     path: "/entrega",

@@ -1,5 +1,7 @@
 # CD: cada merge na main gera o instalador do Windows e publica a release com o latest.json
 # que o app instalado usa para se atualizar sozinho. A versão vem de apps/desktop/package.json.
+# O código é privado, então a release vai para o repositório público Gil4s/costuraos-releases
+# (ADR-008). O Secret RELEASES_TOKEN é um token com permissão de escrita só nesse repositório.
 name: Release
 
 on:
@@ -27,7 +29,7 @@ jobs:
       - run: npm ci
       - uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -36,9 +38,12 @@ jobs:
           projectPath: apps/desktop
           tauriScript: npm run tauri
           args: --config src-tauri/tauri.release.conf.json
+          owner: Gil4s
+          repo: costuraos-releases
+          releaseCommitish: main
           tagName: v__VERSION__
           releaseName: CosturaOS v__VERSION__
-          releaseBody: Veja as mudanças desta versão no CHANGELOG.md.
+          releaseBody: Nova versão do CosturaOS. O app instalado baixa e instala esta atualização sozinho.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

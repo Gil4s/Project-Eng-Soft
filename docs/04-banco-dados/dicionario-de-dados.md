@@ -48,7 +48,9 @@ Entidade central do sistema.
 | `cliente_id` | `UUID` | NÃO | — | FK para `clientes.id` (cliente que solicitou o serviço). |
 | `equipamento_id` | `UUID` | NÃO | — | FK para `equipamentos.id`. |
 | `status` | `VARCHAR(30)` | NÃO | `'recebida'` | `recebida`, `diagnostico`, `aguardando_aprovacao`, `em_bancada`, `aguardando_peca`, `pronta`, `entregue` ou `recusada`. |
-| `classificacao_tempo` | `VARCHAR(30)` | NÃO | — | `rapido_40min` ou `complexo_4h`. Sem padrão: a triagem é obrigatória (RN02). |
+| `servico_id` | `UUID` | NÃO | — | FK para `servicos.id` (`ON DELETE RESTRICT`). Serviço escolhido na triagem (RN02). |
+| `classificacao_tempo` | `VARCHAR(30)` | NÃO | — | `rapido_40min` ou `complexo_4h`. Copiada do serviço pelo gatilho `trg_os_triagem_pelo_servico`. |
+| `duracao_prevista_min` | `INT` | NÃO | duração do serviço | Minutos de bancada previstos. Vem do serviço quando não é informada; o operador pode ajustar. Soma na agenda (RF08). |
 | `defeito_relatado` | `TEXT` | NÃO | — | Relato do cliente no balcão. |
 | `laudo_tecnico` | `TEXT` | SIM | — | Diagnóstico do técnico. |
 | `data_entrada` | `TIMESTAMPTZ` | NÃO | agora | Data de abertura. |
@@ -59,6 +61,10 @@ Entidade central do sistema.
 | `valor_desconto` | `NUMERIC(10,2)` | NÃO | `0.00` | Desconto concedido. |
 | `valor_total` | `NUMERIC(10,2)` | NÃO | `0.00` | Serviços + peças − desconto. |
 | `atualizado_em` | `TIMESTAMPTZ` | NÃO | agora | Data da última alteração. |
+
+**Agenda:** a OS entra na agenda no dia da `previsao_entrega` (no fuso da oficina) enquanto o status for `recebida`, `diagnostico`, `aguardando_aprovacao`, `em_bancada` ou `aguardando_peca`.
+
+**Tempo real:** a tabela está na publicação `supabase_realtime`. A agenda do técnico (RF08), que é só de leitura, recebe cada mudança na hora. Os eventos respeitam o RLS, então só chegam a usuário autenticado.
 
 ---
 
@@ -90,6 +96,7 @@ Itens do orçamento: mão de obra e peças.
 | `id` | `UUID` | NÃO | `uuid_generate_v4()` | Chave primária. |
 | `ordem_servico_id` | `UUID` | NÃO | — | FK para `ordens_servico.id` (`ON DELETE CASCADE`). |
 | `tipo` | `VARCHAR(20)` | NÃO | — | `servico` ou `peca`. |
+| `servico_id` | `UUID` | SIM | — | FK para `servicos.id` (`ON DELETE SET NULL`). Preenchido quando o item vem do catálogo (preço sugerido). |
 | `descricao` | `VARCHAR(150)` | NÃO | — | Ex.: "Regulagem de lançadeira", "Correia dentada". |
 | `quantidade` | `INT` | NÃO | `1` | Quantidade. |
 | `valor_unitario` | `NUMERIC(10,2)` | NÃO | — | Preço unitário. |
@@ -124,3 +131,48 @@ Recebimentos da OS (dinheiro no balcão ou PIX/cartão no Sandbox do Mercado Pag
 | `id_gateway_sandbox` | `VARCHAR(100)` | SIM | — | Identificador retornado pelo Mercado Pago (vazio em dinheiro). |
 | `valor` | `NUMERIC(10,2)` | NÃO | — | Valor recebido. |
 | `data_pagamento` | `TIMESTAMPTZ` | NÃO | agora | Data do registro do pagamento. |
+
+---
+
+## 8. Tabela: `servicos`
+Catálogo de serviços da oficina (RF06, RN02, ADR-006). A oficina cadastra, ajusta e desativa os serviços. Um serviço já usado em alguma OS não pode ser apagado, só desativado.
+
+| Coluna | Tipo | Nulo? | Padrão | Descrição |
+|---|---|---|---|---|
+| `id` | `UUID` | NÃO | `uuid_generate_v4()` | Chave primária. |
+| `nome` | `VARCHAR(100)` | NÃO | — | Nome único do serviço (ex.: "Troca de motor"). |
+| `classificacao_tempo` | `VARCHAR(30)` | NÃO | — | Modalidade de triagem: `rapido_40min` ou `complexo_4h`. |
+| `duracao_minutos` | `INT` | NÃO | — | Duração estimada de bancada, maior que zero. |
+| `preco_base` | `NUMERIC(10,2)` | NÃO | `0.00` | Preço sugerido para o orçamento. |
+| `ativo` | `BOOLEAN` | NÃO | `true` | Serviço inativo não pode ser usado em OS nova. |
+| `criado_em` | `TIMESTAMPTZ` | NÃO | agora | Data de cadastro. |
+
+A migração cadastra seis serviços iniciais, tirados dos exemplos da RN02, com preço zerado para a oficina preencher.
+
+---
+
+## 9. Tabela: `configuracao_oficina`
+Linha única (`id = 1`) com a capacidade da bancada (RN05). Pode ser lida e alterada, mas não apagada. Com várias oficinas, vira uma linha por oficina (ADR-007).
+
+| Coluna | Tipo | Nulo? | Padrão | Descrição |
+|---|---|---|---|---|
+| `id` | `SMALLINT` | NÃO | `1` | Chave primária, sempre 1. |
+| `capacidade_diaria_min` | `INT` | NÃO | `480` | Minutos de bancada por dia de funcionamento (8 h). |
+| `limite_maquinas_simultaneas` | `INT` | NÃO | `8` | Máquinas que cabem na oficina ao mesmo tempo. |
+| `dias_funcionamento` | `SMALLINT[]` | NÃO | `{1,2,3,4,5,6}` | Dias da semana em que a bancada funciona (1 = segunda ... 7 = domingo). |
+| `fuso_horario` | `VARCHAR(50)` | NÃO | `'America/Fortaleza'` | Fuso usado para saber o dia de cada OS. |
+| `atualizado_em` | `TIMESTAMPTZ` | NÃO | agora | Data da última alteração. |
+
+---
+
+## Funções do banco
+
+Todas exigem usuário autenticado, menos `consultar_os_publica`, que é a do portal.
+
+| Função | Retorno | O que faz |
+|---|---|---|
+| `consultar_os_publica(p_numero_os, p_ultimos4)` | linhas | Portal do cliente (RN07): status, máquina, laudo e previsão, sem dados pessoais. |
+| `ocupacao_bancada(p_inicio, p_dias)` | linhas por dia | Agenda (RF08): OS agendadas, minutos ocupados, capacidade, minutos livres e se o dia lotou. Padrão: hoje e os próximos 14 dias. |
+| `sugerir_dia_bancada(p_duracao_min, p_a_partir)` | `DATE` | Primeiro dia de funcionamento, nos próximos 60, com espaço para a duração pedida. |
+| `lotacao_oficina()` | 1 linha | Espaço físico (RN05): máquinas ainda na oficina, limite e se passou do limite. |
+| `preencher_triagem_pelo_servico()` | gatilho | Copia do serviço a modalidade e, se faltar, a duração da OS (RN02). |

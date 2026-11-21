@@ -23,9 +23,23 @@ export const STATUS_OS_LABEL: Record<StatusOS, string> = {
   recusada: "Recusada",
 };
 
-// RN02: sem valor padrão, a triagem é escolhida na abertura.
+// Status que ainda ocupam tempo de bancada: os mesmos da função ocupacao_bancada (RF08).
+export const STATUS_OCUPA_BANCADA = [
+  "recebida",
+  "diagnostico",
+  "aguardando_aprovacao",
+  "em_bancada",
+  "aguardando_peca",
+] as const satisfies readonly StatusOS[];
+
+// RN02: a triagem é obrigatória e vem do serviço escolhido no catálogo, que tem uma destas modalidades.
 export const TIPO_TEMPO = ["rapido_40min", "complexo_4h"] as const;
 export type TipoTempo = (typeof TIPO_TEMPO)[number];
+
+export const TIPO_TEMPO_LABEL: Record<TipoTempo, string> = {
+  rapido_40min: "Serviço rápido (~40 min)",
+  complexo_4h: "Serviço complexo (~4 h)",
+};
 
 export const TIPO_MAQUINA = [
   "domestica_mecanica",

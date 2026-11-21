@@ -105,3 +105,19 @@ Toda adaptação entra aqui, para sabermos de onde veio cada peça.
 | Componente no projeto | Origem | Licença | Adaptado por | PR |
 |---|---|---|---|---|
 | _(nenhum ainda)_ | | | | |
+
+## 7. Como as telas falam com o banco
+
+Toda tela usa o cliente único de `apps/desktop/src/infrastructure/supabase.ts` (no portal, o equivalente do próprio app) e os tipos de `@costuraos/shared`. Para buscar e gravar, use o React Query, que já está no `App.tsx`. As regras de negócio ficam no banco, então a tela não precisa repetir:
+
+| Precisa de | Como fazer |
+|---|---|
+| Lista de serviços na abertura de OS | `supabase.from('servicos').select('*').eq('ativo', true)` (tipo `Servico`) |
+| Gravar a OS com a triagem | Envie só o `servico_id`. O banco copia a modalidade e a duração, e recusa OS sem serviço ou com serviço inativo (RN02). |
+| Sugerir a previsão de entrega | `supabase.rpc('sugerir_dia_bancada', { p_duracao_min })` |
+| Agenda da bancada por dia | `supabase.rpc('ocupacao_bancada')` (tipo `OcupacaoBancadaDia`) |
+| Aviso de oficina lotada | `supabase.rpc('lotacao_oficina')` (tipo `LotacaoOficina`) |
+| Tela que se atualiza sozinha | `supabase.channel('nome').on('postgres_changes', { event: '*', schema: 'public', table: 'ordens_servico' }, () => refetch()).subscribe()` |
+| Consulta do portal | `supabase.rpc('consultar_os_publica', { p_numero_os, p_ultimos4 })` |
+
+Para ter dados na tela, entre com o login de teste. Sem login, o banco não devolve nada (RLS). Os dados de demonstração (OS de 9001 a 9009) já estão no banco.

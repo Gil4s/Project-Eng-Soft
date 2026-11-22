@@ -1,0 +1,25 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEntregaGateway } from "./entrega.context";
+import type { ConfirmarDevolucaoInput } from "./entrega.gateway";
+
+const CHAVE_FILA_ENTREGA = ["entrega", "ordens"] as const;
+
+export function useOrdensParaEntrega() {
+  const gateway = useEntregaGateway();
+  return useQuery({
+    queryKey: CHAVE_FILA_ENTREGA,
+    queryFn: () => gateway.listarOrdensParaEntrega(),
+  });
+}
+
+export function useConfirmarDevolucao() {
+  const gateway = useEntregaGateway();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: ConfirmarDevolucaoInput) => gateway.confirmarDevolucao(input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: CHAVE_FILA_ENTREGA });
+    },
+  });
+}

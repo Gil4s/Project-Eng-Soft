@@ -9,6 +9,32 @@
   --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
+@keyframes portal-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-portal-in {
+  animation: portal-fade-up 220ms ease-out both;
+}
+
 body {
   @apply bg-paper text-ink antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

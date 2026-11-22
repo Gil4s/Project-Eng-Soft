@@ -1,10 +1,17 @@
 import type { ChecklistAcessorios } from "@costuraos/shared";
 import { describe, expect, it } from "vitest";
 import {
+  BASE_LEGAL_GARANTIA,
+  DIAS_GARANTIA_LEGAL,
+  calcularDataValidadeGarantia,
   extrairItensChecklistEntrada,
   formatarDataHora,
   formatarMoeda,
+  gerarPayloadPixSandbox,
+  montarLinkWhatsAppGarantia,
+  normalizarWhatsAppParaWaMe,
   todosItensConferidos,
+  type TermoGarantia,
 } from "./entrega.model";
 
 function criarChecklistBase(parcial: Partial<ChecklistAcessorios> = {}): ChecklistAcessorios {
@@ -89,5 +96,68 @@ describe("todosItensConferidos e formatadores", () => {
     expect(formatarDataHora(null)).toBeNull();
     expect(formatarDataHora("invalida")).toBeNull();
     expect(formatarDataHora("2026-11-18T12:10:00.000Z")).toContain("2026");
+  });
+});
+
+describe("garantia de 90 dias, PIX Sandbox e WhatsApp (CSU09, CSU10)", () => {
+  it("calcula exatamente 90 dias corridos de validade para a garantia legal (RN06)", () => {
+    const validade = calcularDataValidadeGarantia("2026-11-22T15:00:00.000Z");
+    expect(validade).toBe("2027-02-20T15:00:00.000Z");
+  });
+
+  it("gera payload PIX Sandbox contendo referência da OS e valor", () => {
+    const payload = gerarPayloadPixSandbox("OS-2026-9001", 60, "mp-sbx-pix-0001");
+    expect(payload).toContain("br.gov.bcb.pix");
+    expect(payload).toContain("60.00");
+    expect(payload).toContain("OS20269001");
+  });
+
+  it("normaliza números brasileiros para wa.me e monta link do termo de garantia", () => {
+    expect(normalizarWhatsAppParaWaMe("(84) 99812-1234")).toBe("5584998121234");
+    expect(normalizarWhatsAppParaWaMe("+55 (84) 99812-1234")).toBe("5584998121234");
+    expect(normalizarWhatsAppParaWaMe("123")).toBeNull();
+    expect(normalizarWhatsAppParaWaMe(null)).toBeNull();
+
+    const termo: TermoGarantia = {
+      codigoTermo: "GAR-2026-9001-01",
+      ordemId: "os-1",
+      numeroOs: "OS-2026-9001",
+      clienteNome: "Maria do Carmo Silva",
+      clienteCpfCnpj: "123.456.789-00",
+      clienteWhatsapp: "(84) 99812-1234",
+      maquina: "Singer Facilita Pro 2968",
+      numeroSerie: "SG-2968-10483",
+      laudoTecnico: "Tensão regulada.",
+      itensCobertos: [
+        {
+          tipo: "servico",
+          descricao: "Regulagem de ponto e tensão",
+          quantidade: 1,
+          valor_unitario: 60,
+          subtotal: 60,
+        },
+      ],
+      pagamento: {
+        id: "pag-1",
+        ordem_servico_id: "os-1",
+        metodo: "pix",
+        status: "aprovado",
+        id_gateway_sandbox: "mp-sbx-pix-0001",
+        valor: 60,
+        data_pagamento: "2026-11-22T15:00:00.000Z",
+      },
+      dataRetirada: "2026-11-22T15:00:00.000Z",
+      dataValidadeGarantia: "2027-02-20T15:00:00.000Z",
+      diasGarantia: DIAS_GARANTIA_LEGAL,
+      baseLegal: BASE_LEGAL_GARANTIA,
+    };
+
+    const link = montarLinkWhatsAppGarantia(termo);
+    expect(link).not.toBeNull();
+    expect(link?.url.startsWith("https://wa.me/5584998121234?text=")).toBe(true);
+    expect(link?.texto).toContain("GAR-2026-9001-01");
+    expect(link?.texto).toContain("90 dias");
+
+    expect(montarLinkWhatsAppGarantia({ ...termo, clienteWhatsapp: null })).toBeNull();
   });
 });

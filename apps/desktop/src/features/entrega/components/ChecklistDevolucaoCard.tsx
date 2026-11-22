@@ -1,13 +1,11 @@
 import { useState } from "react";
+import type { MetodoPagamento } from "@costuraos/shared";
 import {
   AlertTriangle,
   ArrowRight,
   CalendarClock,
   CheckCheck,
-  CheckCircle2,
   ClipboardCheck,
-  CreditCard,
-  ShieldCheck,
   User,
   Wrench,
 } from "lucide-react";
@@ -21,22 +19,43 @@ import {
   formatarDataHora,
   formatarMoeda,
   todosItensConferidos,
+  type CobrancaSandboxPendente,
+  type MetodoPagamentoSandbox,
   type OrdemParaEntrega,
 } from "../entrega.model";
+import { PagamentoEntregaCard } from "./PagamentoEntregaCard";
 
 export interface ChecklistDevolucaoCardProps {
   ordem: OrdemParaEntrega;
-  enviando: boolean;
-  erroEnvio: string | null;
+  enviandoDevolucao: boolean;
+  erroDevolucao: string | null;
   onConfirmarDevolucao: (itensConferidos: readonly string[]) => void;
+  cobrancaPendente: CobrancaSandboxPendente | null;
+  iniciandoSandbox: boolean;
+  confirmandoPagamento: boolean;
+  erroPagamento: string | null;
+  onIniciarSandbox: (metodo: MetodoPagamentoSandbox) => void;
+  onConfirmarPagamento: (opcoes: {
+    metodo: MetodoPagamento;
+    idGatewaySandbox?: string | null;
+    simularRecusa?: boolean;
+  }) => void;
+  onLimparCobranca: () => void;
 }
 
-// Conferência mútua dos acessórios registrados na entrada (RF04, RN01, CSU11).
+// Conferência mútua dos acessórios registrados na entrada (RF04, RN01, CSU11) + etapa de pagamento (CSU09).
 export function ChecklistDevolucaoCard({
   ordem,
-  enviando,
-  erroEnvio,
+  enviandoDevolucao,
+  erroDevolucao,
   onConfirmarDevolucao,
+  cobrancaPendente,
+  iniciandoSandbox,
+  confirmandoPagamento,
+  erroPagamento,
+  onIniciarSandbox,
+  onConfirmarPagamento,
+  onLimparCobranca,
 }: ChecklistDevolucaoCardProps) {
   const itensEntrada = extrairItensChecklistEntrada(ordem.checklist);
   const jaConferida = Boolean(ordem.checklist.conferido_devolucao_em);
@@ -47,10 +66,9 @@ export function ChecklistDevolucaoCard({
 
   const todosMarcados = todosItensConferidos(itensEntrada, conferidos);
   const entradaFormatada = formatarDataHora(ordem.checklist.conferido_entrada_em);
-  const devolucaoFormatada = formatarDataHora(ordem.checklist.conferido_devolucao_em);
 
   function alternarItem(chave: string) {
-    if (jaConferida || enviando) return;
+    if (jaConferida || enviandoDevolucao) return;
     setConferidos((anterior) => {
       const proximo = new Set(anterior);
       if (proximo.has(chave)) {
@@ -63,7 +81,7 @@ export function ChecklistDevolucaoCard({
   }
 
   function alternarTodos() {
-    if (jaConferida || enviando) return;
+    if (jaConferida || enviandoDevolucao) return;
     if (todosMarcados) {
       setConferidos(new Set());
     } else {
@@ -72,7 +90,7 @@ export function ChecklistDevolucaoCard({
   }
 
   function handleConfirmar() {
-    if (!todosMarcados || enviando || jaConferida) return;
+    if (!todosMarcados || enviandoDevolucao || jaConferida) return;
     onConfirmarDevolucao(Array.from(conferidos));
   }
 
@@ -155,7 +173,13 @@ export function ChecklistDevolucaoCard({
               </div>
 
               {!jaConferida && itensEntrada.length > 0 && (
-                <Button type="button" variant="outline" size="sm" onClick={alternarTodos} disabled={enviando}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={alternarTodos}
+                  disabled={enviandoDevolucao}
+                >
                   <CheckCheck className="size-3.5" aria-hidden="true" />
                   {todosMarcados ? "Desmarcar todos" : "Marcar todos"}
                 </Button>
@@ -189,7 +213,7 @@ export function ChecklistDevolucaoCard({
                           id={idCheckbox}
                           type="checkbox"
                           checked={marcado}
-                          disabled={jaConferida || enviando}
+                          disabled={jaConferida || enviandoDevolucao}
                           onChange={() => alternarItem(item.chave)}
                           className="mt-0.5 size-4 shrink-0 rounded border-input accent-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                         />
@@ -235,12 +259,12 @@ export function ChecklistDevolucaoCard({
             </div>
           )}
 
-          {erroEnvio && (
+          {erroDevolucao && (
             <div
               role="alert"
               className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
             >
-              {erroEnvio}
+              {erroDevolucao}
             </div>
           )}
         </CardContent>
@@ -254,11 +278,11 @@ export function ChecklistDevolucaoCard({
             </p>
             <Button
               type="button"
-              disabled={!todosMarcados || enviando}
+              disabled={!todosMarcados || enviandoDevolucao}
               onClick={handleConfirmar}
               className={cn(ordem.status === "pronta" && "bg-navy text-paper hover:bg-navy/90")}
             >
-              {enviando
+              {enviandoDevolucao
                 ? "Registrando conferência…"
                 : ordem.status === "pronta"
                   ? "Confirmar devolução e seguir para pagamento"
@@ -270,48 +294,16 @@ export function ChecklistDevolucaoCard({
       </Card>
 
       {jaConferida && ordem.status === "pronta" && (
-        <Card className="border-green/70 bg-green/10">
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-green-text">
-                <CheckCircle2 className="size-5" aria-hidden="true" />
-                Devolução conferida — próxima etapa: Pagamento e Garantia
-              </CardTitle>
-              <Badge variant="outline" className="border-green/70 bg-white text-green-text">
-                CSU09 · CSU10
-              </Badge>
-            </div>
-            <CardDescription className="text-ink/80">
-              Conferência mútua registrada em {devolucaoFormatada ?? "agora"}. A OS permanece em{" "}
-              <strong>Pronta</strong> até a liquidação financeira.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5">
-              <CreditCard className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden="true" />
-              <div className="flex flex-col gap-0.5 text-sm">
-                <span className="font-semibold text-navy">Valor a receber</span>
-                <span className="text-base font-bold text-ink">{formatarMoeda(ordem.valor_total)}</span>
-                <span className="text-xs text-muted-foreground">
-                  Serviços: {formatarMoeda(ordem.valor_servicos)} · Peças: {formatarMoeda(ordem.valor_pecas)}
-                  {ordem.valor_desconto > 0 ? ` · Desconto: -${formatarMoeda(ordem.valor_desconto)}` : ""}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-green-text" aria-hidden="true" />
-              <div className="flex flex-col gap-0.5 text-sm">
-                <span className="font-semibold text-navy">Garantia legal (RN06)</span>
-                <span className="text-xs leading-relaxed text-muted-foreground">
-                  Após o pagamento (Dinheiro, PIX ou Cartão Sandbox), o termo de garantia de 90 dias será
-                  emitido e a OS passará para Entregue (Card #53).
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <PagamentoEntregaCard
+          ordem={ordem}
+          cobrancaPendente={cobrancaPendente}
+          iniciandoSandbox={iniciandoSandbox}
+          confirmandoPagamento={confirmandoPagamento}
+          erroPagamento={erroPagamento}
+          onIniciarSandbox={onIniciarSandbox}
+          onConfirmarPagamento={onConfirmarPagamento}
+          onLimparCobranca={onLimparCobranca}
+        />
       )}
     </div>
   );

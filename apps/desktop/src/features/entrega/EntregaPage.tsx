@@ -1,24 +1,48 @@
 import { useState } from "react";
+import type { MetodoPagamento } from "@costuraos/shared";
 import { CheckCircle2, PackageCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChecklistDevolucaoCard } from "./components/ChecklistDevolucaoCard";
 import { ListaOrdensEntrega, type FiltroEntrega } from "./components/ListaOrdensEntrega";
-import { useConfirmarDevolucao, useOrdensParaEntrega } from "./useEntrega";
+import { TermoGarantiaCard } from "./components/TermoGarantiaCard";
+import type { CobrancaSandboxPendente, MetodoPagamentoSandbox, TermoGarantia } from "./entrega.model";
+import {
+  useConfirmarDevolucao,
+  useConfirmarPagamento,
+  useIniciarPagamentoSandbox,
+  useOrdensParaEntrega,
+} from "./useEntrega";
 
-// Tela de Entrega (CSU11 — Card #52): fila de OS prontas/recusadas e conferência de devolução (RN01).
-export function EntregaPage() {
+export interface EntregaPageProps {
+  onAbrirWhatsApp?: (url: string) => Promise<void> | void;
+  onImprimir?: () => void;
+}
+
+// Tela de Entrega (CSU11, CSU09, CSU10): fila de retirada, conferência de devolução, pagamento e garantia.
+export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = {}) {
   const { data: ordens = [], isLoading, isError, error } = useOrdensParaEntrega();
   const confirmarDevolucao = useConfirmarDevolucao();
+  const iniciarSandbox = useIniciarPagamentoSandbox();
+  const confirmarPagamento = useConfirmarPagamento();
 
   const [filtro, setFiltro] = useState<FiltroEntrega>("todas");
   const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
+  const [cobrancaPendente, setCobrancaPendente] = useState<CobrancaSandboxPendente | null>(null);
+  const [termoEmitido, setTermoEmitido] = useState<TermoGarantia | null>(null);
   const [ultimaEntregueSemCobranca, setUltimaEntregueSemCobranca] = useState<string | null>(null);
 
   const ordensFiltradas = filtro === "todas" ? ordens : ordens.filter((ordem) => ordem.status === filtro);
 
   const ordemSelecionada =
     ordensFiltradas.find((ordem) => ordem.id === selecionadaId) ?? ordensFiltradas[0] ?? null;
+
+  function limparEstadoTransacao() {
+    confirmarDevolucao.reset();
+    iniciarSandbox.reset();
+    confirmarPagamento.reset();
+    setCobrancaPendente(null);
+  }
 
   async function handleConfirmarDevolucao(itensConferidos: readonly string[]) {
     if (!ordemSelecionada) return;
@@ -31,18 +55,67 @@ export function EntregaPage() {
 
       if (resultado.proximoPasso === "entregue_sem_cobranca") {
         setUltimaEntregueSemCobranca(resultado.numeroOs);
+        setTermoEmitido(null);
+        setCobrancaPendente(null);
         toast.success(
           `${resultado.numeroOs} devolvida e encerrada como Entregue (sem cobrança e sem termo de garantia).`,
         );
       } else {
         setUltimaEntregueSemCobranca(null);
-        toast.success(
-          `Devolução da ${resultado.numeroOs} conferida. Siga para pagamento e emissão da garantia.`,
-        );
+        toast.success(`Devolução da ${resultado.numeroOs} conferida. Escolha a forma de pagamento abaixo.`);
       }
     } catch (erro) {
       const mensagem =
         erro instanceof Error ? erro.message : "Não foi possível registrar a conferência de devolução.";
+      toast.error(mensagem);
+    }
+  }
+
+  async function handleIniciarSandbox(metodo: MetodoPagamentoSandbox) {
+    if (!ordemSelecionada) return;
+
+    confirmarPagamento.reset();
+    try {
+      const cobranca = await iniciarSandbox.mutateAsync({
+        ordemId: ordemSelecionada.id,
+        metodo,
+      });
+      setCobrancaPendente(cobranca);
+      toast.info(
+        metodo === "pix"
+          ? `QR Code PIX Sandbox gerado para a ${ordemSelecionada.numero_os}.`
+          : `Cobrança no Sandbox iniciada para a ${ordemSelecionada.numero_os}.`,
+      );
+    } catch (erro) {
+      const mensagem =
+        erro instanceof Error ? erro.message : "Não foi possível iniciar a cobrança no Sandbox.";
+      toast.error(mensagem);
+    }
+  }
+
+  async function handleConfirmarPagamento(opcoes: {
+    metodo: MetodoPagamento;
+    idGatewaySandbox?: string | null;
+    simularRecusa?: boolean;
+  }) {
+    if (!ordemSelecionada) return;
+
+    try {
+      const quitacao = await confirmarPagamento.mutateAsync({
+        ordemId: ordemSelecionada.id,
+        metodo: opcoes.metodo,
+        idGatewaySandbox: opcoes.idGatewaySandbox,
+        simularRecusa: opcoes.simularRecusa,
+      });
+
+      setCobrancaPendente(null);
+      setUltimaEntregueSemCobranca(null);
+      setTermoEmitido(quitacao.termoGarantia);
+      toast.success(
+        `${quitacao.numeroOs} quitada e entregue! Termo de garantia ${quitacao.termoGarantia.codigoTermo} emitido.`,
+      );
+    } catch (erro) {
+      const mensagem = erro instanceof Error ? erro.message : "Não foi possível confirmar o pagamento.";
       toast.error(mensagem);
     }
   }
@@ -63,6 +136,27 @@ export function EntregaPage() {
       </div>
     );
   }
+
+  if (termoEmitido) {
+    return (
+      <TermoGarantiaCard
+        termo={termoEmitido}
+        onAbrirWhatsApp={onAbrirWhatsApp}
+        onImprimir={onImprimir}
+        onVoltarFila={() => {
+          setTermoEmitido(null);
+          limparEstadoTransacao();
+        }}
+      />
+    );
+  }
+
+  const erroPagamento =
+    confirmarPagamento.error instanceof Error
+      ? confirmarPagamento.error.message
+      : iniciarSandbox.error instanceof Error
+        ? iniciarSandbox.error.message
+        : null;
 
   return (
     <div className="flex flex-col gap-5">
@@ -97,12 +191,12 @@ export function EntregaPage() {
             filtro={filtro}
             onMudarFiltro={(novoFiltro) => {
               setFiltro(novoFiltro);
-              confirmarDevolucao.reset();
+              limparEstadoTransacao();
             }}
             ordemSelecionadaId={ordemSelecionada?.id ?? null}
             onSelecionar={(id) => {
               setSelecionadaId(id);
-              confirmarDevolucao.reset();
+              limparEstadoTransacao();
             }}
           />
 
@@ -110,10 +204,27 @@ export function EntregaPage() {
             <ChecklistDevolucaoCard
               key={`${ordemSelecionada.id}-${ordemSelecionada.checklist.conferido_devolucao_em ?? "pendente"}`}
               ordem={ordemSelecionada}
-              enviando={confirmarDevolucao.isPending}
-              erroEnvio={confirmarDevolucao.error instanceof Error ? confirmarDevolucao.error.message : null}
+              enviandoDevolucao={confirmarDevolucao.isPending}
+              erroDevolucao={
+                confirmarDevolucao.error instanceof Error ? confirmarDevolucao.error.message : null
+              }
               onConfirmarDevolucao={(itens) => {
                 void handleConfirmarDevolucao(itens);
+              }}
+              cobrancaPendente={cobrancaPendente}
+              iniciandoSandbox={iniciarSandbox.isPending}
+              confirmandoPagamento={confirmarPagamento.isPending}
+              erroPagamento={erroPagamento}
+              onIniciarSandbox={(metodo) => {
+                void handleIniciarSandbox(metodo);
+              }}
+              onConfirmarPagamento={(opcoes) => {
+                void handleConfirmarPagamento(opcoes);
+              }}
+              onLimparCobranca={() => {
+                setCobrancaPendente(null);
+                iniciarSandbox.reset();
+                confirmarPagamento.reset();
               }}
             />
           ) : (

@@ -1,7 +1,7 @@
 import type { OrdemParaEntrega } from "./entrega.model";
 
 // Dados de demonstração coerentes com supabase/seed/demo.sql (OS-2026-9001 e OS-2026-9009)
-// mais uma OS pronta com acessórios adicionais para exercitar todos os campos do checklist (RN01).
+// mais uma OS pronta com acessórios adicionais e itens mistos (serviço + peça + desconto).
 export function criarOrdensEntregaDemonstracao(): OrdemParaEntrega[] {
   return [
     {
@@ -9,10 +9,20 @@ export function criarOrdensEntregaDemonstracao(): OrdemParaEntrega[] {
       numero_os: "OS-2026-9001",
       status: "pronta",
       cliente_nome: "Maria do Carmo Silva",
+      cliente_cpf_cnpj: "123.456.789-00",
       cliente_whatsapp: "(84) 99812-1234",
       maquina: "Singer Facilita Pro 2968",
       numero_serie: "SG-2968-10483",
       laudo_tecnico: "Tensão da linha inferior desregulada. Regulada e testada em brim e malha.",
+      itens_orcamento: [
+        {
+          tipo: "servico",
+          descricao: "Regulagem de ponto e tensão",
+          quantidade: 1,
+          valor_unitario: 60,
+          subtotal: 60,
+        },
+      ],
       valor_servicos: 60,
       valor_pecas: 0,
       valor_desconto: 0,
@@ -38,10 +48,27 @@ export function criarOrdensEntregaDemonstracao(): OrdemParaEntrega[] {
       numero_os: "OS-2026-9010",
       status: "pronta",
       cliente_nome: "Ateliê Ponto Certo",
+      cliente_cpf_cnpj: "12.345.678/0001-90",
       cliente_whatsapp: "(84) 99440-9015",
       maquina: "Brother PE800",
       numero_serie: "BR-PE8-77640",
-      laudo_tecnico: "Sincronismo do cabeçote recalibrado e teste de bordado concluído.",
+      laudo_tecnico: "Sincronismo do cabeçote recalibrado e sensor substituído com teste de bordado.",
+      itens_orcamento: [
+        {
+          tipo: "servico",
+          descricao: "Sincronismo de cabeçote de bordadeira",
+          quantidade: 1,
+          valor_unitario: 220,
+          subtotal: 220,
+        },
+        {
+          tipo: "peca",
+          descricao: "Sensor óptico do cabeçote Brother",
+          quantidade: 1,
+          valor_unitario: 95,
+          subtotal: 95,
+        },
+      ],
       valor_servicos: 220,
       valor_pecas: 95,
       valor_desconto: 15,
@@ -67,10 +94,27 @@ export function criarOrdensEntregaDemonstracao(): OrdemParaEntrega[] {
       numero_os: "OS-2026-9009",
       status: "recusada",
       cliente_nome: "Francisca Lima",
+      cliente_cpf_cnpj: null,
       cliente_whatsapp: "(84) 98821-4407",
       maquina: "Singer Tradition 2250",
       numero_serie: "SG-2250-44718",
       laudo_tecnico: "Motor original sem reparo. Troca orçada e recusada pela cliente.",
+      itens_orcamento: [
+        {
+          tipo: "servico",
+          descricao: "Troca de motor",
+          quantidade: 1,
+          valor_unitario: 120,
+          subtotal: 120,
+        },
+        {
+          tipo: "peca",
+          descricao: "Motor 220 V para máquina doméstica",
+          quantidade: 1,
+          valor_unitario: 260,
+          subtotal: 260,
+        },
+      ],
       valor_servicos: 120,
       valor_pecas: 260,
       valor_desconto: 0,

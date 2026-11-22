@@ -37,8 +37,8 @@ export function AppLayout({ routes, headerActions, hideChrome = false, children 
   })).filter((group) => group.items.length > 0);
 
   return (
-    <div className="flex min-h-screen bg-paper text-ink">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-navy/20 bg-navy text-paper">
+    <div className="flex min-h-screen bg-paper text-ink print:bg-white">
+      <aside className="flex w-60 shrink-0 flex-col border-r border-navy/20 bg-navy text-paper print:hidden">
         <div className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4">
           <span aria-hidden="true" className="h-7 w-1.5 rounded-full bg-green" />
           <div className="flex flex-col">
@@ -84,7 +84,7 @@ export function AppLayout({ routes, headerActions, hideChrome = false, children 
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-6 lg:px-8">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-6 lg:px-8 print:hidden">
           <div className="min-w-0">
             <h1 className="truncate text-lg font-bold text-navy">{activeRoute?.label ?? "CosturaOS"}</h1>
             {activeRoute?.description && (
@@ -94,7 +94,7 @@ export function AppLayout({ routes, headerActions, hideChrome = false, children 
           {headerActions && <div className="flex shrink-0 items-center gap-2">{headerActions}</div>}
         </header>
 
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8 print:overflow-visible print:p-0">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>

@@ -4,7 +4,15 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
-Nada ainda.
+### Adicionado
+
+- **Base Back end da `v0.6.0` (`agenda.gateway`, `agenda.model`, `useAgendaMensal`, `bancada.model`):** consulta mensal via `ocupacao_bancada(p_inicio, p_dias)`, cálculo de níveis de calor por dia, fila automática das 3 próximas entregas a partir de hoje, listagem de atrasadas respeitando `RN04` e agrupamento simplificado de 4 colunas da Bancada (`PR #18`).
+- **Alinhamento da equipe (`docs/09-execucao/alinhamento-v0.6.0.md` e `docs/06-metodologia-cronograma/cronograma-ufersa.md`):** plano por integrante da `v0.6.0` e cronograma atualizado para marcos contínuos do Kanban (`PR #17`).
+
+### Corrigido
+
+- **Janela desktop fixa e resolução mínima (`index.css`, `WindowFrame`, `DesktopTitlebar`, `AppLayout`, `tauri.conf.json`):** travamento do viewport com `overflow: hidden` e `overscroll-behavior: none` (preservando `@media print`), resolução mínima `1080×680`, versão clicável na barra da janela (`PR #18`).
+- **Confirmação de cadastro por OTP (`email-confirmacao-cadastro.html`, `RegisterPage`, `apps/portal`):** template simplificado para exibir apenas o código OTP de 6 dígitos (`{{ .Token }}`) e tratamento de callbacks de confirmação no portal web (`PR #16`).
 
 ## [0.5.0] — 29/11/2026
 

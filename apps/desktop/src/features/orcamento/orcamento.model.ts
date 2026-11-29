@@ -8,6 +8,8 @@ export interface OrdemParaOrcamento {
   numero_os: string;
   status: StatusOrcamento;
   cliente_nome: string;
+  // Celular com WhatsApp do cadastro (clientes.whatsapp), no formato em que foi digitado.
+  cliente_whatsapp: string | null;
   maquina: string;
   defeito_relatado: string;
 }
@@ -36,6 +38,12 @@ export interface TotaisOrcamento {
 }
 
 export type DecisaoCliente = "aprovado" | "recusado";
+
+// Mensagem do orçamento para o WhatsApp (CSU07, ED1) e o link wa.me que abre a conversa com ela.
+export interface MensagemWhatsApp {
+  texto: string;
+  url: string;
+}
 
 const formatoReais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 

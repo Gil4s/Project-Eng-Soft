@@ -8,6 +8,7 @@ export function criarOrdensDemonstracao(): OrdemMemoria[] {
       numero_os: "OS-2026-9006",
       status: "diagnostico",
       cliente_nome: "Francisca Lima",
+      cliente_whatsapp: "(84) 99812-3344",
       maquina: "Singer 2250",
       defeito_relatado: "Pula ponto no tecido grosso e a linha de baixo embola.",
     },
@@ -16,6 +17,7 @@ export function criarOrdensDemonstracao(): OrdemMemoria[] {
       numero_os: "OS-2026-9005",
       status: "aguardando_aprovacao",
       cliente_nome: "Ana Beatriz",
+      cliente_whatsapp: "(84) 99654-1234",
       maquina: "Brother JX4000",
       defeito_relatado: "Motor faz barulho e para depois de alguns minutos.",
       orcamento: {

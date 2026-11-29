@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   calcularTotaisProvisorio,
   criarOrcamentoGatewayMemoria,
+  montarLinkWaMe,
+  montarMensagemOrcamento,
+  normalizarWhatsApp,
   type OrdemMemoria,
 } from "./orcamento.gateway.memoria";
 import { criarSchemaOrcamento } from "./orcamento.schema";
@@ -26,6 +29,7 @@ function ordem(id: string, status: OrdemMemoria["status"]): OrdemMemoria {
     numero_os: `OS-2026-${id}`,
     status,
     cliente_nome: "Cliente",
+    cliente_whatsapp: "(84) 99812-3344",
     maquina: "Singer 2250",
     defeito_relatado: "Pula ponto.",
   };
@@ -161,5 +165,74 @@ describe("gateway de orçamento em memória", () => {
 describe("formatarReais", () => {
   it("usa o formato brasileiro", () => {
     expect(formatarReais(1234.5)).toBe("R$ 1.234,50");
+  });
+});
+
+describe("mensagem do WhatsApp provisória (CSU07)", () => {
+  it("normaliza o número para o wa.me com o código do Brasil", () => {
+    expect(normalizarWhatsApp("(84) 99812-3344")).toBe("5584998123344");
+    expect(normalizarWhatsApp("84 3312-3344")).toBe("558433123344");
+    expect(normalizarWhatsApp("+55 84 99812-3344")).toBe("5584998123344");
+    expect(normalizarWhatsApp("084998123344")).toBe("5584998123344");
+  });
+
+  it("recusa número curto, longo ou vazio", () => {
+    expect(normalizarWhatsApp("99812-3344")).toBeNull();
+    expect(normalizarWhatsApp("123456789012345")).toBeNull();
+    expect(normalizarWhatsApp("")).toBeNull();
+    expect(normalizarWhatsApp(null)).toBeNull();
+  });
+
+  const dados = {
+    numero_os: "OS-2026-0042",
+    cliente_nome: "Ana Beatriz Souza",
+    maquina: "Brother JX4000",
+    orcamento: {
+      laudo_tecnico: "Motor gasto.",
+      itens: [servico(120), peca(12.5, 2)],
+      valor_desconto: 5,
+    },
+  };
+
+  it("monta o texto com OS, máquina, laudo, itens, desconto e total (ED1)", () => {
+    expect(montarMensagemOrcamento(dados)).toBe(
+      [
+        "Olá, Ana! O orçamento da sua máquina Brother JX4000 (OS-2026-0042) está pronto.",
+        "",
+        "Laudo: Motor gasto.",
+        "",
+        "Serviços e peças:",
+        "- Regulagem (1x): R$ 120,00",
+        "- Agulha (2x): R$ 25,00",
+        "Desconto: - R$ 5,00",
+        "Total: R$ 140,00",
+        "",
+        "Responda esta mensagem para aprovar ou recusar o orçamento.",
+      ].join("\n"),
+    );
+  });
+
+  it("inclui o portal só quando o endereço existe e omite desconto zerado", () => {
+    const texto = montarMensagemOrcamento({
+      ...dados,
+      orcamento: { ...dados.orcamento, valor_desconto: 0 },
+      portalUrl: "https://portal.exemplo",
+    });
+    expect(texto).toContain("Acompanhe pelo portal https://portal.exemplo com o número da OS");
+    expect(texto).not.toContain("Desconto");
+  });
+
+  it("codifica o texto no link wa.me", () => {
+    expect(montarLinkWaMe("5584998123344", "Total: R$ 10,00\nOk & obrigado")).toBe(
+      "https://wa.me/5584998123344?text=Total%3A%20R%24%2010%2C00%0AOk%20%26%20obrigado",
+    );
+  });
+
+  it("não gera mensagem para OS sem orçamento salvo nem para cliente sem WhatsApp", async () => {
+    const gateway = criarOrcamentoGatewayMemoria({
+      ordens: [ordem("1", "diagnostico"), { ...ordem("2", "aguardando_aprovacao"), cliente_whatsapp: null }],
+    });
+    expect(await gateway.gerarMensagemWhatsApp("1")).toBeNull();
+    expect(await gateway.gerarMensagemWhatsApp("2")).toBeNull();
   });
 });

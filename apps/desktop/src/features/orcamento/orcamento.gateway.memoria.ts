@@ -5,7 +5,9 @@ import type { HistoricoStatus, StatusOS } from "@costuraos/shared";
 import type { OrcamentoGateway, RegistrarDecisaoInput, SalvarOrcamentoInput } from "./orcamento.gateway";
 import {
   arredondarCentavos,
+  formatarReais,
   type ItemOrcamento,
+  type MensagemWhatsApp,
   type Orcamento,
   type OrdemParaOrcamento,
   type TotaisOrcamento,
@@ -20,6 +22,8 @@ export interface OpcoesGatewayMemoria {
   responsavel?: string;
   agora?: () => Date;
   latenciaMs?: number;
+  // Endereço do portal do cliente (CSU08). Sem ele, a mensagem sai sem o link do portal.
+  portalUrl?: string;
 }
 
 export interface OrcamentoGatewayMemoria extends OrcamentoGateway {
@@ -50,11 +54,65 @@ export function calcularTotaisProvisorio(itens: readonly ItemOrcamento[], descon
   };
 }
 
+// PROVISÓRIO: número para o wa.me, só com dígitos e o código do Brasil (55).
+// Aceita o celular com DDD (11 dígitos) ou o fixo com DDD (10); devolve null se não der para usar.
+export function normalizarWhatsApp(numero: string | null): string | null {
+  if (!numero) return null;
+  const digitos = numero.replace(/\D/g, "").replace(/^0+/, "");
+  if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`;
+  if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55")) return digitos;
+  return null;
+}
+
+export interface DadosMensagemOrcamento {
+  numero_os: string;
+  cliente_nome: string;
+  maquina: string;
+  orcamento: Orcamento;
+  portalUrl?: string;
+}
+
+// PROVISÓRIO: texto do orçamento (CSU07, ED1) até a regra do Lucas entrar.
+export function montarMensagemOrcamento({
+  numero_os,
+  cliente_nome,
+  maquina,
+  orcamento,
+  portalUrl,
+}: DadosMensagemOrcamento): string {
+  const totais = calcularTotaisProvisorio(orcamento.itens, orcamento.valor_desconto);
+  const primeiroNome = cliente_nome.trim().split(/\s+/)[0] ?? cliente_nome;
+  const itens = orcamento.itens.map(
+    (item, i) => `- ${item.descricao} (${item.quantidade}x): ${formatarReais(totais.subtotais[i] ?? 0)}`,
+  );
+
+  return [
+    `Olá, ${primeiroNome}! O orçamento da sua máquina ${maquina} (${numero_os}) está pronto.`,
+    "",
+    `Laudo: ${orcamento.laudo_tecnico}`,
+    "",
+    "Serviços e peças:",
+    ...(itens.length > 0 ? itens : ["- Nenhum item"]),
+    ...(totais.valor_desconto > 0 ? [`Desconto: - ${formatarReais(totais.valor_desconto)}`] : []),
+    `Total: ${formatarReais(totais.valor_total)}`,
+    "",
+    ...(portalUrl
+      ? [`Acompanhe pelo portal ${portalUrl} com o número da OS e os 4 últimos dígitos do seu celular.`, ""]
+      : []),
+    "Responda esta mensagem para aprovar ou recusar o orçamento.",
+  ].join("\n");
+}
+
+export function montarLinkWaMe(numeroNormalizado: string, texto: string): string {
+  return `https://wa.me/${numeroNormalizado}?text=${encodeURIComponent(texto)}`;
+}
+
 export function criarOrcamentoGatewayMemoria({
   ordens: ordensIniciais,
   responsavel = "Balcão (demonstração)",
   agora = () => new Date(),
   latenciaMs = 0,
+  portalUrl,
 }: OpcoesGatewayMemoria): OrcamentoGatewayMemoria {
   // Guarda também as OS que já saíram desta tela, para o histórico e os testes.
   const ordens = new Map<string, { ordem: OrdemMemoria; status: StatusOS }>(
@@ -100,6 +158,7 @@ export function criarOrcamentoGatewayMemoria({
           numero_os: ordem.numero_os,
           status: status as OrdemParaOrcamento["status"],
           cliente_nome: ordem.cliente_nome,
+          cliente_whatsapp: ordem.cliente_whatsapp,
           maquina: ordem.maquina,
           defeito_relatado: ordem.defeito_relatado,
         }));
@@ -149,6 +208,22 @@ export function criarOrcamentoGatewayMemoria({
       return decisao === "aprovado"
         ? mudarStatus(registro, "em_bancada", "Orçamento aprovado pelo cliente.")
         : mudarStatus(registro, "recusada", "Orçamento recusado pelo cliente.");
+    },
+
+    async gerarMensagemWhatsApp(ordemId) {
+      await esperar();
+      const { ordem } = buscar(ordemId);
+      const numero = normalizarWhatsApp(ordem.cliente_whatsapp);
+      if (!numero || !ordem.orcamento) return null;
+
+      const texto = montarMensagemOrcamento({ ...ordem, orcamento: ordem.orcamento, portalUrl });
+      return { texto, url: montarLinkWaMe(numero, texto) } satisfies MensagemWhatsApp;
+    },
+
+    async registrarEnvioWhatsApp(ordemId) {
+      await esperar();
+      const registro = buscar(ordemId);
+      return mudarStatus(registro, registro.status, "Orçamento enviado pelo WhatsApp.");
     },
 
     historico() {

@@ -7,6 +7,16 @@ Uma seção por versão, a mais nova no topo, com título exatamente `# X.Y.Z`.
 Frases diretas e claras para quem opera o balcão da oficina.
 -->
 
+# 0.5.0
+
+Barra superior operacional no balcão, card sintetizado de atualizações e plataforma web mobile-first com agenda online.
+
+O que muda:
+- Barra superior operacional: o menu saiu da lateral esquerda e passou para o topo, liberando toda a largura da tela para a bancada, com resumo ao vivo de máquinas na oficina e ocupação do dia.
+- Card sintetizado de atualizações e novidades: avisos flutuantes com assinatura da marca, ondas suaves no topo, progresso em etapas e botão para rever as novidades desta versão.
+- Menu mais limpo: as 5 ações do dia ficam em destaque, Clientes e Máquinas ficam agrupados em Cadastros e Serviços/Convite em Ajustes.
+- Portal web mobile-first com agenda online: clientes acompanham a OS e os dias livres na bancada sem login; operários autenticados acompanham a fila ao vivo no celular e podem criar conta com confirmação por e-mail.
+
 # 0.4.0
 
 Janela própria no Windows, tela de atualizações integrada, cadastro com convite e instalador personalizado.

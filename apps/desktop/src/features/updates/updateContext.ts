@@ -5,9 +5,12 @@ export interface UpdateContextValue {
   version: string;
   state: UpdateState;
   panelOpen: boolean;
+  whatsNewPreviewOpen: boolean;
   promptDismissedVersion: string | null;
   openPanel: () => void;
   closePanel: () => void;
+  openWhatsNewPreview: () => void;
+  closeWhatsNewPreview: () => void;
   dismissPrompt: (version: string) => void;
   checkNow: () => Promise<void>;
   downloadNow: () => Promise<void>;

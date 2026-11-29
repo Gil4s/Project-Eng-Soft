@@ -28,6 +28,7 @@ export function UpdateProvider({ version, provider, autoCheck = true, children }
   );
   const [state, setState] = useState<UpdateState>(() => controller.getState());
   const [panelOpen, setPanelOpen] = useState(false);
+  const [whatsNewPreviewOpen, setWhatsNewPreviewOpen] = useState(false);
   const [promptDismissedVersion, setPromptDismissedVersion] = useState<string | null>(null);
   const postNoticeHandledRef = useRef(false);
 
@@ -78,6 +79,11 @@ export function UpdateProvider({ version, provider, autoCheck = true, children }
 
   const openPanel = useCallback(() => setPanelOpen(true), []);
   const closePanel = useCallback(() => setPanelOpen(false), []);
+  const openWhatsNewPreview = useCallback(() => {
+    setPanelOpen(false);
+    setWhatsNewPreviewOpen(true);
+  }, []);
+  const closeWhatsNewPreview = useCallback(() => setWhatsNewPreviewOpen(false), []);
   const dismissPrompt = useCallback((ver: string) => setPromptDismissedVersion(ver), []);
   const checkNow = useCallback(() => controller.check(), [controller]);
   const downloadNow = useCallback(() => controller.download(), [controller]);
@@ -88,9 +94,12 @@ export function UpdateProvider({ version, provider, autoCheck = true, children }
       version,
       state,
       panelOpen,
+      whatsNewPreviewOpen,
       promptDismissedVersion,
       openPanel,
       closePanel,
+      openWhatsNewPreview,
+      closeWhatsNewPreview,
       dismissPrompt,
       checkNow,
       downloadNow,
@@ -100,9 +109,12 @@ export function UpdateProvider({ version, provider, autoCheck = true, children }
       version,
       state,
       panelOpen,
+      whatsNewPreviewOpen,
       promptDismissedVersion,
       openPanel,
       closePanel,
+      openWhatsNewPreview,
+      closeWhatsNewPreview,
       dismissPrompt,
       checkNow,
       downloadNow,

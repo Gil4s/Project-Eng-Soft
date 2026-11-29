@@ -1,0 +1,121 @@
+/* Card sintetizado de atualizações e novidades do CosturaOS:
+ * cartão central flutuante sobre véu desfocado, ondas suaves na paleta da oficina,
+ * assinatura centralizada da marca, barra com gradiente e rodapé institucional. */
+
+.costura-update-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 37, 68, 0.34);
+  -webkit-backdrop-filter: blur(10px) saturate(0.92);
+  backdrop-filter: blur(10px) saturate(0.92);
+  animation: costura-veil-in 180ms ease-out;
+}
+
+.costura-update-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border: 1px solid rgba(36, 62, 106, 0.14);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(20, 37, 68, 0.08),
+    0 24px 64px rgba(20, 37, 68, 0.24);
+  color: #1f2937;
+  animation: costura-card-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.costura-update-waves {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: 148px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 32%, transparent);
+  mask-image: linear-gradient(to bottom, #000 32%, transparent);
+}
+
+.costura-update-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  animation: costura-wave-drift 18s linear infinite;
+}
+
+.costura-update-wave path {
+  fill: currentColor;
+}
+
+.costura-update-wave-back {
+  color: rgba(36, 62, 106, 0.08);
+  animation-duration: 26s;
+  animation-direction: reverse;
+}
+
+.costura-update-wave-front {
+  height: 76%;
+  color: rgba(153, 204, 51, 0.18);
+}
+
+.costura-update-bar-indeterminate {
+  width: 38%;
+  animation: costura-bar-slide 1.35s ease-in-out infinite;
+}
+
+@keyframes costura-veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes costura-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes costura-wave-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes costura-bar-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .costura-update-veil,
+  .costura-update-card,
+  .costura-update-wave,
+  .costura-update-bar-indeterminate {
+    animation: none !important;
+  }
+}

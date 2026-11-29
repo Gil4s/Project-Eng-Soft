@@ -6,6 +6,16 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 Nada ainda.
 
+## [0.5.0] — 29/11/2026
+
+Barra superior operacional no balcão (substituindo a barra lateral esquerda), card sintetizado de atualizações e novidades e evolução do portal web mobile-first com agenda online (visão cliente + visão operário em tempo real), cadastro com e-mail e publicação na Vercel.
+
+### Adicionado
+
+- **Card sintetizado de atualizações e novidades (`SynthesizedUpdateCard`, `UpdatesAndAboutDialog`, `UpdateAvailableDialog`, `WhatsNewDialog`):** cartão central flutuante sobre véu desfocado, ondas suaves animadas na paleta do CosturaOS, assinatura centralizada da marca, pílula de versão, barra com gradiente em 3 etapas, histórico offline e botão para rever as novidades da versão instalada.
+- **Barra superior operacional (`AppLayout`, `OperationalTopbar.css`, `WorkshopSummaryPill`):** remove a sidebar esquerda de 256 px liberando largura total para a bancada, organiza o fluxo diário em 5 itens + dropdown `Cadastros` + resumo ao vivo no centro (`X/Y máq.` e `%` da bancada) + `Ajustes`, operador e `Sair` à direita.
+- **Agenda online e cadastro mobile-first no Portal (`apps/portal`, migração `20261129170000_disponibilidade_publica_bancada.sql`):** 3 abas responsivas com barra inferior fixa no celular (`Acompanhar`, `Agenda` pública sem dados pessoais + fila ao vivo do operário autenticado, e `Conta` com cadastro por convite, OTP de 6 dígitos por e-mail e login) + `apps/portal/vercel.json`.
+
 ## [0.4.0] — 29/11/2026
 
 Janela desktop própria sem piscar no Windows, fluxo proprietário de atualizações com progresso por etapas, modal de novidades pós-atualização, tela de cadastro com convite + confirmação por e-mail e instalador NSIS personalizado com a identidade visual do CosturaOS.

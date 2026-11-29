@@ -447,3 +447,9 @@ GRANT EXECUTE ON FUNCTION lotacao_oficina() TO authenticated;
 --   o hash SHA-256 do código de convite da oficina e limitam tentativas inválidas (5 / 15 min por IP).
 -- - Funções `validar_convite_cadastro(p_codigo)` (anon/authenticated), `status_convite_cadastro()` e
 --   `definir_convite_cadastro(p_novo_codigo, p_rotulo)` (authenticated).
+
+-- 13. AGENDA PÚBLICA ONLINE (RF08 / RNF04)
+-- Ver migração supabase/migrations/20261129170000_disponibilidade_publica_bancada.sql:
+-- - Função SECURITY DEFINER `disponibilidade_publica_bancada(p_dias INT DEFAULT 14)` (anon/authenticated),
+--   que devolve apenas o nível de ocupação por dia (`livre`, `parcial`, `lotado`, `fechado`) e se aceita
+--   serviço rápido ou complexo, sem expor nenhum dado pessoal ou número de OS.

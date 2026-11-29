@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Kanban, Users } from "lucide-react";
+import { Kanban, SlidersHorizontal, Users, Wrench } from "lucide-react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppLayout, type AppRouteItem } from "./AppLayout";
@@ -14,11 +14,25 @@ const sampleRoutes: AppRouteItem[] = [
     icon: Users,
   },
   {
+    path: "/maquinas",
+    label: "Máquinas",
+    description: "Cadastro de máquinas",
+    section: "Entrada",
+    icon: Wrench,
+  },
+  {
     path: "/bancada",
     label: "Bancada",
     description: "Painel das ordens de serviço",
     section: "Oficina",
     icon: Kanban,
+  },
+  {
+    path: "/servicos",
+    label: "Serviços",
+    description: "Catálogo e capacidade",
+    section: "Oficina",
+    icon: SlidersHorizontal,
   },
 ];
 
@@ -26,11 +40,11 @@ afterEach(() => {
   cleanup();
 });
 
-describe("AppLayout", () => {
-  it("renderiza menu lateral, cabeçalho com a rota ativa e conteúdo principal", () => {
+describe("AppLayout (barra superior operacional)", () => {
+  it("renderiza barra superior, dropdown Cadastros, resumo central e título da rota ativa", () => {
     render(
       <MemoryRouter initialEntries={["/bancada"]}>
-        <AppLayout routes={sampleRoutes}>
+        <AppLayout routes={sampleRoutes} summarySlot={<span>3/8 máq.</span>}>
           <p>Conteúdo da bancada</p>
         </AppLayout>
       </MemoryRouter>,
@@ -39,10 +53,16 @@ describe("AppLayout", () => {
     expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Bancada" })).toBeTruthy();
     expect(screen.getByText("Painel das ordens de serviço")).toBeTruthy();
+    expect(screen.getByText("3/8 máq.")).toBeTruthy();
     expect(screen.getByText("Conteúdo da bancada")).toBeTruthy();
+
+    // Abre menu Cadastros contendo Clientes e Máquinas
+    fireEvent.click(screen.getByRole("button", { name: /Cadastros/i }));
+    expect(screen.getByRole("menuitem", { name: /Clientes/i })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: /Máquinas/i })).toBeTruthy();
   });
 
-  it("oculta menu lateral e cabeçalho quando hideChrome é true", () => {
+  it("oculta barra superior quando hideChrome é true", () => {
     render(
       <MemoryRouter initialEntries={["/login"]}>
         <AppLayout routes={sampleRoutes} hideChrome>
@@ -65,12 +85,12 @@ describe("AppLayout", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("balcao@costuraos.test")).toBeTruthy();
+    expect(screen.getByTitle("balcao@costuraos.test")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Sair da conta" }));
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 
-  it("abre e fecha o menu lateral responsivo pelo botão de menu e tecla Escape", () => {
+  it("abre e fecha o menu responsivo pelo botão de menu e tecla Escape", () => {
     render(
       <MemoryRouter initialEntries={["/bancada"]}>
         <AppLayout routes={sampleRoutes}>

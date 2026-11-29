@@ -25,7 +25,7 @@ export function BancadaPage() {
   const [filtro, setFiltro] = useState<FiltroRapido>("todas");
 
   // "Agora" de quando os dados chegaram: o atraso é calculado sobre a mesma foto do painel.
-  const agora = useMemo(() => new Date(ordensQuery.dataUpdatedAt || Date.now()), [ordensQuery.dataUpdatedAt]);
+  const agora = useMemo(() => new Date(ordensQuery.dataUpdatedAt), [ordensQuery.dataUpdatedAt]);
 
   const ordensFiltradas = useMemo(() => {
     const todas = ordensQuery.data ?? [];

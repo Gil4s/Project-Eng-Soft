@@ -146,6 +146,7 @@ function AppShell() {
     <WindowFrame
       version={__APP_VERSION__}
       contextLabel={contextLabel}
+      onOpenAbout={openPanel}
       titlebarActions={<UpdateIndicator variant="titlebar" />}
     >
       {content}

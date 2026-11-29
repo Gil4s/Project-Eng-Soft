@@ -1,10 +1,13 @@
 import { STATUS_OS } from "@costuraos/shared";
 import { describe, expect, it } from "vitest";
 import {
+  agruparPorColunaSimplificada,
   agruparPorStatus,
   avaliarCapacidade,
+  COLUNAS_BANCADA_SIMPLIFICADA,
   estaAtrasada,
   formatarMinutos,
+  precisaIniciarDiagnosticoParaOrcamento,
   type CapacidadeBancada,
   type OrdemNaBancada,
 } from "./bancada.model";
@@ -121,5 +124,33 @@ describe("formatarMinutos", () => {
     expect(formatarMinutos(40)).toBe("40 min");
     expect(formatarMinutos(240)).toBe("4 h");
     expect(formatarMinutos(270)).toBe("4 h 30 min");
+  });
+});
+
+describe("agruparPorColunaSimplificada", () => {
+  it("agrupa os 8 status internos em 4 colunas ativas e separa finalizadas", () => {
+    const resultado = agruparPorColunaSimplificada([
+      ordem({ id: "1", status: "recebida", previsao_entrega: "2026-12-03T17:00:00Z" }),
+      ordem({ id: "2", status: "diagnostico", previsao_entrega: "2026-12-01T17:00:00Z" }),
+      ordem({ id: "3", status: "aguardando_aprovacao", previsao_entrega: "2026-12-02T17:00:00Z" }),
+      ordem({ id: "4", status: "em_bancada" }),
+      ordem({ id: "5", status: "aguardando_peca" }),
+      ordem({ id: "6", status: "pronta" }),
+      ordem({ id: "7", status: "entregue" }),
+      ordem({ id: "8", status: "recusada" }),
+    ]);
+
+    expect(Object.keys(resultado.ativas)).toEqual([...COLUNAS_BANCADA_SIMPLIFICADA]);
+    expect(resultado.ativas.entrada_orcamento.map((o) => o.id)).toEqual(["2", "3", "1"]);
+    expect(resultado.ativas.em_conserto.map((o) => o.id)).toEqual(["4"]);
+    expect(resultado.ativas.aguardando_peca.map((o) => o.id)).toEqual(["5"]);
+    expect(resultado.ativas.pronta.map((o) => o.id)).toEqual(["6"]);
+    expect(resultado.finalizadas.map((o) => o.id)).toEqual(["7", "8"]);
+  });
+
+  it("indica quando é preciso iniciar diagnóstico automaticamente ao abrir orçamento", () => {
+    expect(precisaIniciarDiagnosticoParaOrcamento("recebida")).toBe(true);
+    expect(precisaIniciarDiagnosticoParaOrcamento("diagnostico")).toBe(false);
+    expect(precisaIniciarDiagnosticoParaOrcamento("aguardando_aprovacao")).toBe(false);
   });
 });

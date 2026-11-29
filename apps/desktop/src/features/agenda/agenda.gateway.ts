@@ -18,7 +18,14 @@ export interface DadosAgendaTecnico {
   ordens: OrdemNaAgenda[];
 }
 
-// Contrato somente leitura da agenda diária da bancada (RF08).
+export interface PeriodoAgenda {
+  /** Data inicial no formato YYYY-MM-DD (padrão: hoje no fuso da oficina). */
+  inicio?: string;
+  /** Quantidade de dias consultados (1 a 90; padrão: 14). */
+  dias?: number;
+}
+
+// Contrato somente leitura da agenda diária/mensal da bancada (RF08).
 export interface AgendaGateway {
-  carregarAgenda(dias?: number): Promise<DadosAgendaTecnico>;
+  carregarAgenda(periodo?: number | PeriodoAgenda): Promise<DadosAgendaTecnico>;
 }

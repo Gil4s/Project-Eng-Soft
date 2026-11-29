@@ -107,7 +107,11 @@ export function AppLayout({
   }, [cadastrosAberto]);
 
   if (hideChrome) {
-    return <main className="flex min-h-full flex-1 flex-col bg-paper text-ink">{children}</main>;
+    return (
+      <main className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-paper text-ink">
+        {children}
+      </main>
+    );
   }
 
   const byPath = new Map(routes.map((r) => [r.path, r]));
@@ -128,9 +132,9 @@ export function AppLayout({
   const isSettingsActive = location.pathname === SETTINGS_PATH;
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-paper text-ink print:bg-white">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-paper text-ink print:h-auto print:overflow-visible print:bg-white">
       {/* Barra superior operacional ancorada */}
-      <header className="costura-topbar-wrap sticky top-0 z-30 shrink-0 print:hidden">
+      <header className="costura-topbar-wrap z-30 shrink-0 print:hidden">
         <span className="costura-topbar-surface" aria-hidden="true" />
 
         <div className="costura-topbar-rail">
@@ -391,24 +395,26 @@ export function AppLayout({
         )}
       </header>
 
-      {/* Faixa limpa de título/contexto da tela ativa */}
-      <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-8 print:hidden">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/75 pb-3">
-          <div className="min-w-0">
-            <h1 className="truncate text-lg leading-tight font-bold tracking-tight text-navy sm:text-xl">
-              {activeRoute?.label ?? "CosturaOS"}
-            </h1>
-            {activeRoute?.description && (
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">{activeRoute.description}</p>
-            )}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain print:overflow-visible">
+        {/* Faixa limpa de título/contexto da tela ativa */}
+        <div className="mx-auto w-full max-w-[1440px] shrink-0 px-4 pt-4 sm:px-6 lg:px-8 print:hidden">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/75 pb-3">
+            <div className="min-w-0">
+              <h1 className="truncate text-lg leading-tight font-bold tracking-tight text-navy sm:text-xl">
+                {activeRoute?.label ?? "CosturaOS"}
+              </h1>
+              {activeRoute?.description && (
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">{activeRoute.description}</p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Área de trabalho com 100% da largura disponível */}
-      <main className="flex-1 px-4 py-4 sm:px-6 lg:px-8 print:overflow-visible print:p-0">
-        <div className="mx-auto w-full max-w-[1440px]">{children}</div>
-      </main>
+        {/* Área de trabalho com 100% da largura disponível */}
+        <main className="flex-1 px-4 py-4 sm:px-6 lg:px-8 print:overflow-visible print:p-0">
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

@@ -194,7 +194,7 @@ export function TermoGarantiaCard({
           )}
 
           <section className="rounded-xl border border-navy/20 bg-navy/5 p-4 text-xs leading-relaxed text-ink">
-            <p className="font-semibold text-navy">Cláusula de Garantia Legal (RN06)</p>
+            <p className="font-semibold text-navy">Cláusula de Garantia Legal</p>
             <p className="mt-1">{termo.baseLegal}</p>
           </section>
 

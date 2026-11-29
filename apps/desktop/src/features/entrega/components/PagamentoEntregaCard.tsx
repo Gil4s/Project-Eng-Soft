@@ -148,7 +148,7 @@ export function PagamentoEntregaCard({
 
         <section aria-labelledby="metodo-pagamento-titulo" className="flex flex-col gap-2.5">
           <h3 id="metodo-pagamento-titulo" className="text-sm font-semibold text-navy">
-            Forma de pagamento (RN08)
+            Forma de pagamento
           </h3>
 
           <div

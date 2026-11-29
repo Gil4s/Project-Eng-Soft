@@ -35,13 +35,15 @@ interface AppLayoutProps {
   children: ReactNode;
 }
 
-const PRIMARY_PATHS = ["/bancada", "/ordens", "/orcamento", "/entrega", "/agenda"] as const;
+const PRIMARY_PATHS = ["/bancada", "/orcamento", "/entrega", "/agenda"] as const;
 const REGISTRY_PATHS = ["/clientes", "/maquinas"] as const;
 const SETTINGS_PATH = "/servicos";
+const HIDDEN_FROM_NAV_PATHS = new Set<string>(["/ordens"]);
+const FIXED_VIEWPORT_PATHS = new Set<string>(["/bancada", "/agenda"]);
 
 const SHORT_LABELS: Record<string, string> = {
   "/bancada": "Bancada",
-  "/ordens": "Abrir OS",
+  "/ordens": "Abrir Serviço",
   "/orcamento": "Orçamento",
   "/entrega": "Entrega",
   "/agenda": "Agenda",
@@ -123,13 +125,20 @@ export function AppLayout({
   );
   const settingsRoute = byPath.get(SETTINGS_PATH);
 
-  // Qualquer rota fora dos grupos conhecidos continua acessível na barra principal.
-  const knownPaths = new Set<string>([...PRIMARY_PATHS, ...REGISTRY_PATHS, SETTINGS_PATH]);
+  // Qualquer rota fora dos grupos conhecidos continua acessível na barra principal (exceto rotas de modal).
+  const knownPaths = new Set<string>([
+    ...PRIMARY_PATHS,
+    ...REGISTRY_PATHS,
+    SETTINGS_PATH,
+    ...HIDDEN_FROM_NAV_PATHS,
+  ]);
   const extraRoutes = routes.filter((r) => !knownPaths.has(r.path));
   const topTabs = [...primaryRoutes, ...extraRoutes];
+  const mobileRoutes = routes.filter((r) => !HIDDEN_FROM_NAV_PATHS.has(r.path));
 
   const isRegistryActive = registryRoutes.some((r) => r.path === location.pathname);
   const isSettingsActive = location.pathname === SETTINGS_PATH;
+  const isFixedViewport = FIXED_VIEWPORT_PATHS.has(location.pathname);
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-paper text-ink print:h-auto print:overflow-visible print:bg-white">
@@ -281,17 +290,6 @@ export function AppLayout({
 
             {headerActions && <div className="flex shrink-0 items-center">{headerActions}</div>}
 
-            {version && onOpenUpdates && !headerActions && (
-              <button
-                type="button"
-                onClick={onOpenUpdates}
-                title="Atualizações e sobre"
-                className="hidden h-8 cursor-pointer items-center rounded-lg border border-white/15 bg-white/8 px-2 font-mono text-[11px] font-semibold text-paper/85 transition-colors hover:bg-white/15 hover:text-paper focus-visible:ring-2 focus-visible:ring-green focus-visible:outline-none sm:inline-flex"
-              >
-                v{version}
-              </button>
-            )}
-
             {userEmail && (
               <>
                 <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-white/15 sm:block" />
@@ -350,7 +348,7 @@ export function AppLayout({
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">
-                {routes.map((route) => {
+                {mobileRoutes.map((route) => {
                   const Icon = route.icon;
                   return (
                     <NavLink
@@ -395,26 +393,20 @@ export function AppLayout({
         )}
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain print:overflow-visible">
-        {/* Faixa limpa de título/contexto da tela ativa */}
-        <div className="mx-auto w-full max-w-[1440px] shrink-0 px-4 pt-4 sm:px-6 lg:px-8 print:hidden">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/75 pb-3">
-            <div className="min-w-0">
-              <h1 className="truncate text-lg leading-tight font-bold tracking-tight text-navy sm:text-xl">
-                {activeRoute?.label ?? "CosturaOS"}
-              </h1>
-              {activeRoute?.description && (
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">{activeRoute.description}</p>
-              )}
-            </div>
-          </div>
-        </div>
+      {/* Título semântico para leitores de tela sem desperdiçar espaço visual abaixo do cabeçalho */}
+      <h1 className="sr-only">{activeRoute?.label ?? "CosturaOS"}</h1>
 
-        {/* Área de trabalho com 100% da largura disponível */}
-        <main className="flex-1 px-4 py-4 sm:px-6 lg:px-8 print:overflow-visible print:p-0">
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+      {isFixedViewport ? (
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-2.5 pb-3 print:overflow-visible print:p-0">
+          {children}
         </main>
-      </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain print:overflow-visible">
+          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 sm:px-6 lg:px-8 print:overflow-visible print:p-0">
+            {children}
+          </main>
+        </div>
+      )}
     </div>
   );
 }

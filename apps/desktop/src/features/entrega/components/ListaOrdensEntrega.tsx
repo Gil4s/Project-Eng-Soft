@@ -49,7 +49,7 @@ export function ListaOrdensEntrega({
           </CardTitle>
           <Badge variant="secondary">{ordens.length}</Badge>
         </div>
-        <CardDescription>Apenas OS prontas para retirada ou com orçamento recusado (CSU11).</CardDescription>
+        <CardDescription>OS prontas para retirada ou com orçamento recusado.</CardDescription>
 
         <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar fila de entrega">
           {OPCOES_FILTRO.map((opcao) => {

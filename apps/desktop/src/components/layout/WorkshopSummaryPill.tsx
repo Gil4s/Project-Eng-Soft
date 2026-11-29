@@ -69,7 +69,7 @@ export function WorkshopSummaryPill() {
       aria-label={`Oficina: ${data.machinesInShop} de ${data.machinesLimit} máquinas. Bancada hoje: ${
         data.todayOpen ? `${data.todayOccupancyPct}%` : "fechada"
       }`}
-      className="hidden h-11 shrink-0 items-center gap-3 rounded-xl border border-white/80 bg-white px-3.5 text-ink shadow-[0_2px_10px_rgba(10,27,44,0.22)] xl:flex"
+      className="hidden h-11 shrink-0 items-center gap-3 rounded-xl border border-white/80 bg-white px-3.5 text-ink shadow-[0_2px_10px_rgba(10,27,44,0.22)] lg:flex"
     >
       <span
         aria-hidden="true"

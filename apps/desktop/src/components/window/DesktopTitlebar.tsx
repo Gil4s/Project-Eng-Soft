@@ -11,6 +11,7 @@ export interface DesktopTitlebarProps {
   onMinimize: () => void;
   onToggleMaximize: () => void;
   onClose: () => void;
+  onOpenAbout?: () => void;
   actions?: ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function DesktopTitlebar({
   onMinimize,
   onToggleMaximize,
   onClose,
+  onOpenAbout,
   actions,
 }: DesktopTitlebarProps) {
   const { date, time } = formatWindowClock(useWindowClock());
@@ -39,26 +41,37 @@ export function DesktopTitlebar({
         !focused && "opacity-85",
       )}
     >
-      <div
-        data-tauri-drag-region
-        className="flex min-w-0 items-center gap-2.5 overflow-hidden pl-3 *:pointer-events-none"
-      >
+      <div data-tauri-drag-region className="flex min-w-0 items-center gap-2.5 overflow-hidden pl-3">
         <img
           src="/favicon.svg"
           alt=""
           width={22}
           height={22}
-          className="size-[22px] shrink-0 rounded-[5px] ring-1 ring-white/15"
+          className="pointer-events-none size-[22px] shrink-0 rounded-[5px] ring-1 ring-white/15"
           draggable={false}
         />
-        <strong className="text-xs font-bold tracking-tight whitespace-nowrap text-paper">CosturaOS</strong>
+        <strong className="pointer-events-none text-xs font-bold tracking-tight whitespace-nowrap text-paper">
+          CosturaOS
+        </strong>
         <div
           role="group"
           aria-label={`Versão ${version}, ${date}, ${time}`}
           className="flex shrink-0 flex-col justify-center border-l border-white/15 pl-2.5 text-[10px] leading-[11.5px] font-semibold text-paper/70 tabular-nums"
         >
-          <span className="text-green">v{version}</span>
-          <span>
+          {onOpenAbout ? (
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              title="Atualizações e sobre o CosturaOS"
+              aria-label={`Versão ${version} — abrir atualizações e sobre`}
+              className="w-fit cursor-pointer rounded text-left text-green transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-green focus-visible:outline-none"
+            >
+              v{version}
+            </button>
+          ) : (
+            <span className="pointer-events-none text-green">v{version}</span>
+          )}
+          <span className="pointer-events-none">
             {date} · <time className="text-paper">{time}</time>
           </span>
         </div>

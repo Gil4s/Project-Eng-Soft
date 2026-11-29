@@ -8,7 +8,7 @@ import {
 } from "@costuraos/shared";
 import { extrairRelacao, formatarNomeMaquina } from "@/infrastructure/authSession";
 import { getSupabaseClient } from "@/infrastructure/supabase";
-import type { AgendaGateway, DadosAgendaTecnico, OrdemNaAgenda } from "./agenda.gateway";
+import type { AgendaGateway, DadosAgendaTecnico, OrdemNaAgenda, PeriodoAgenda } from "./agenda.gateway";
 
 interface LinhaOrdemAgenda {
   id: string;
@@ -26,21 +26,35 @@ export interface OpcoesAgendaGatewaySupabase {
   getClient?: () => SupabaseClient;
 }
 
+// Inclui "pronta" para que o modal do dia e a fila das 3 próximas entregas mostrem também máquinas
+// prontas aguardando retirada; o cálculo de minutos ocupados da bancada segue exclusivo de ocupacao_bancada.
+const STATUS_ATIVOS_AGENDA: readonly StatusOS[] = [...STATUS_OCUPA_BANCADA, "pronta"];
+
+function normalizarPeriodo(periodo?: number | PeriodoAgenda): { inicio?: string; dias: number } {
+  const brutoDias = typeof periodo === "number" ? periodo : (periodo?.dias ?? 14);
+  const dias = Math.min(Math.max(Math.trunc(brutoDias) || 14, 1), 90);
+  const inicio = typeof periodo === "object" && periodo?.inicio ? periodo.inicio.trim() : undefined;
+  return { inicio: inicio || undefined, dias };
+}
+
 export function criarAgendaGatewaySupabase({
   getClient = getSupabaseClient,
 }: OpcoesAgendaGatewaySupabase = {}): AgendaGateway {
   return {
-    async carregarAgenda(dias = 14): Promise<DadosAgendaTecnico> {
+    async carregarAgenda(periodo?: number | PeriodoAgenda): Promise<DadosAgendaTecnico> {
       const client = getClient();
+      const { inicio, dias } = normalizarPeriodo(periodo);
+      const paramsOcupacao = inicio ? { p_inicio: inicio, p_dias: dias } : { p_dias: dias };
+
       const [lotacaoRes, ocupacaoRes, ordensRes] = await Promise.all([
         client.rpc("lotacao_oficina"),
-        client.rpc("ocupacao_bancada", { p_dias: dias }),
+        client.rpc("ocupacao_bancada", paramsOcupacao),
         client
           .from("ordens_servico")
           .select(
             "id, numero_os, status, classificacao_tempo, duracao_prevista_min, previsao_entrega, clientes(nome), equipamentos(marca, modelo), servicos(nome)",
           )
-          .in("status", [...STATUS_OCUPA_BANCADA])
+          .in("status", [...STATUS_ATIVOS_AGENDA])
           .order("previsao_entrega", { ascending: true, nullsFirst: false }),
       ]);
 

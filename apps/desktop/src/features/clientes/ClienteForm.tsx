@@ -1,35 +1,53 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { Cliente } from "@costuraos/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatCpfCnpj, formatCpfCnpjInput, formatPhone, formatPhoneInput } from "@/lib/format";
 import { clienteSchema, toNovoCliente, type ClienteFormData } from "./clienteSchema";
-import { createCliente } from "./clientesApi";
+import { createCliente, updateCliente } from "./clientesApi";
 
 interface ClienteFormProps {
-  onCreated: () => void;
+  clienteInicial?: Cliente | null;
+  onSaved: () => void;
   onCancel: () => void;
 }
 
-const inputClass = "rounded border border-navy/30 bg-white px-3 py-2";
-
-export function ClienteForm({ onCreated, onCancel }: ClienteFormProps) {
+export function ClienteForm({ clienteInicial = null, onSaved, onCancel }: ClienteFormProps) {
   const queryClient = useQueryClient();
+  const editando = Boolean(clienteInicial);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<ClienteFormData>({
     resolver: zodResolver(clienteSchema),
-    defaultValues: { nome: "", celular: "", cpf_cnpj: "", endereco: "" },
+    defaultValues: clienteInicial
+      ? {
+          nome: clienteInicial.nome,
+          celular: formatPhone(clienteInicial.whatsapp || clienteInicial.telefone),
+          cpf_cnpj: clienteInicial.cpf_cnpj ? formatCpfCnpj(clienteInicial.cpf_cnpj) : "",
+          endereco: clienteInicial.endereco ?? "",
+        }
+      : { nome: "", celular: "", cpf_cnpj: "", endereco: "" },
   });
 
-  // useMutation: para ações que alteram dados (inserir, atualizar, apagar).
   const mutation = useMutation({
-    mutationFn: createCliente,
+    mutationFn: (payload: ReturnType<typeof toNovoCliente>) =>
+      clienteInicial ? updateCliente(clienteInicial.id, payload) : createCliente(payload),
     onSuccess: async () => {
-      // Avisa o TanStack Query que a lista de clientes ficou velha, para ele buscar de novo.
-      await queryClient.invalidateQueries({ queryKey: ["clientes"] });
-      onCreated();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["clientes"] }),
+        queryClient.invalidateQueries({ queryKey: ["maquinas", "clientes"] }),
+        queryClient.invalidateQueries({ queryKey: ["ordens", "clientes"] }),
+      ]);
+      toast.success(editando ? "Dados do cliente atualizados." : "Cliente cadastrado com sucesso.");
+      onSaved();
     },
   });
 
@@ -37,60 +55,87 @@ export function ClienteForm({ onCreated, onCancel }: ClienteFormProps) {
     mutation.mutate(toNovoCliente(data));
   }
 
+  const celularField = register("celular");
+  const cpfCnpjField = register("cpf_cnpj");
+
   return (
-    <form
-      className="flex flex-col gap-4 rounded border border-navy/20 bg-white p-4"
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-    >
-      <h2 className="text-lg font-bold text-navy">Novo cliente</h2>
-
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">Nome</span>
-        <input className={inputClass} autoComplete="off" {...register("nome")} />
-        {errors.nome && <span className="text-sm text-red-700">{errors.nome.message}</span>}
-      </label>
-
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">Celular com DDD (WhatsApp)</span>
-        <input
-          className={inputClass}
-          inputMode="tel"
-          placeholder="(84) 99999-1234"
-          {...register("celular")}
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="cliente-nome">Nome completo</Label>
+        <Input
+          id="cliente-nome"
+          autoComplete="off"
+          placeholder="Ex.: Maria do Carmo Silva"
+          aria-invalid={errors.nome ? true : undefined}
+          {...register("nome")}
         />
-        {errors.celular && <span className="text-sm text-red-700">{errors.celular.message}</span>}
-      </label>
+        {errors.nome && <span className="text-xs font-medium text-destructive">{errors.nome.message}</span>}
+      </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">CPF/CNPJ (opcional)</span>
-        <input className={inputClass} inputMode="numeric" {...register("cpf_cnpj")} />
-        {errors.cpf_cnpj && <span className="text-sm text-red-700">{errors.cpf_cnpj.message}</span>}
-      </label>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="cliente-celular">Celular com DDD (WhatsApp)</Label>
+          <Input
+            id="cliente-celular"
+            inputMode="tel"
+            placeholder="(84) 99999-1234"
+            aria-invalid={errors.celular ? true : undefined}
+            {...celularField}
+            onChange={(event) => {
+              const formatado = formatPhoneInput(event.target.value);
+              setValue("celular", formatado, { shouldValidate: Boolean(errors.celular) });
+            }}
+          />
+          {errors.celular && (
+            <span className="text-xs font-medium text-destructive">{errors.celular.message}</span>
+          )}
+        </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">Endereço (opcional)</span>
-        <input className={inputClass} {...register("endereco")} />
-        {errors.endereco && <span className="text-sm text-red-700">{errors.endereco.message}</span>}
-      </label>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="cliente-cpf-cnpj">CPF/CNPJ (opcional)</Label>
+          <Input
+            id="cliente-cpf-cnpj"
+            inputMode="numeric"
+            placeholder="000.000.000-00"
+            aria-invalid={errors.cpf_cnpj ? true : undefined}
+            {...cpfCnpjField}
+            onChange={(event) => {
+              const formatado = formatCpfCnpjInput(event.target.value);
+              setValue("cpf_cnpj", formatado, { shouldValidate: Boolean(errors.cpf_cnpj) });
+            }}
+          />
+          {errors.cpf_cnpj && (
+            <span className="text-xs font-medium text-destructive">{errors.cpf_cnpj.message}</span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="cliente-endereco">Endereço (opcional)</Label>
+        <Input
+          id="cliente-endereco"
+          placeholder="Ex.: Rua das Flores, 120, Mossoró/RN"
+          aria-invalid={errors.endereco ? true : undefined}
+          {...register("endereco")}
+        />
+        {errors.endereco && (
+          <span className="text-xs font-medium text-destructive">{errors.endereco.message}</span>
+        )}
+      </div>
 
       {mutation.isError && (
-        <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
-          Não foi possível salvar o cliente. Confira se você está logado e tente de novo.
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          Não foi possível salvar o cliente. Confira sua conexão e sessão e tente novamente.
         </p>
       )}
 
-      <div className="flex gap-3">
-        <button
-          className="rounded bg-navy px-4 py-2 font-semibold text-paper disabled:opacity-60"
-          type="submit"
-          disabled={mutation.isPending}
-        >
-          {mutation.isPending ? "Salvando..." : "Salvar cliente"}
-        </button>
-        <button className="rounded border border-navy/30 px-4 py-2" type="button" onClick={onCancel}>
+      <div className="flex flex-wrap justify-end gap-2 pt-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancelar
-        </button>
+        </Button>
+        <Button type="submit" disabled={mutation.isPending}>
+          {mutation.isPending ? "Salvando…" : editando ? "Salvar alterações" : "Salvar cliente"}
+        </Button>
       </div>
     </form>
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TIPO_MAQUINA, TIPO_MAQUINA_LABEL, type TipoMaquina } from "@costuraos/shared";
-import { ClipboardPlus, History, Pencil, Plus, Search } from "lucide-react";
-import { useNavigate } from "react-router";
+import { ClipboardPlus, History, Pencil, Plus, RefreshCw, Search } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { StatusOSBadge } from "@/components/StatusOSBadge";
 import { Badge } from "@/components/ui/badge";
@@ -52,12 +52,13 @@ const FORM_VAZIO: MaquinaFormState = {
 // Tela de Máquinas e Histórico por Número de Série (CSU02, RF03, RF14).
 export function MaquinasPage() {
   const navigate = useNavigate();
-  const [termo, setTermo] = useState("");
+  const [searchParams] = useSearchParams();
+  const [termo, setTermo] = useState(() => searchParams.get("busca") ?? "");
   const [modalFormAberto, setModalFormAberto] = useState(false);
   const [form, setForm] = useState<MaquinaFormState>(FORM_VAZIO);
   const [maquinaHistorico, setMaquinaHistorico] = useState<MaquinaComCliente | null>(null);
 
-  const { data: maquinas = [], isLoading, isError } = useMaquinas(termo);
+  const { data: maquinas = [], isLoading, isError, isFetching, refetch } = useMaquinas(termo);
   const { data: clientes = [] } = useClientesOpcoesMaquina();
   const { data: historico = [], isLoading: carregandoHistorico } = useHistoricoMaquina(
     maquinaHistorico?.id ?? null,
@@ -121,10 +122,22 @@ export function MaquinasPage() {
               abrir nova OS.
             </CardDescription>
           </div>
-          <Button type="button" onClick={abrirCadastro}>
-            <Plus aria-hidden="true" className="size-4" />
-            Nova máquina
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+            >
+              <RefreshCw aria-hidden="true" className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
+              Atualizar
+            </Button>
+            <Button type="button" onClick={abrirCadastro}>
+              <Plus aria-hidden="true" className="size-4" />
+              Nova máquina
+            </Button>
+          </div>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4">
@@ -149,9 +162,15 @@ export function MaquinasPage() {
             </p>
           )}
           {isError && (
-            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-              Não foi possível carregar as máquinas. Confira sua sessão.
-            </p>
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
+            >
+              <span>Não foi possível carregar as máquinas. Confira sua sessão.</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>
+                Tentar novamente
+              </Button>
+            </div>
           )}
           {!isLoading && !isError && maquinas.length === 0 && (
             <p className="py-8 text-center text-sm text-muted-foreground">

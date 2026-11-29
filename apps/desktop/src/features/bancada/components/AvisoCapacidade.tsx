@@ -1,4 +1,5 @@
-import { TriangleAlert } from "lucide-react";
+import { Clock, TriangleAlert, Wrench } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "../../../lib/utils";
 import { avaliarCapacidade, formatarMinutos, type CapacidadeBancada } from "../bancada.model";
 
@@ -14,33 +15,54 @@ export function AvisoCapacidade({ capacidade }: AvisoCapacidadeProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <dl className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
-        <div className="flex gap-2">
-          <dt className="text-ink/70">Máquinas na oficina</dt>
-          <dd className={cn("font-semibold", lotacao.acima_do_limite && "text-amber-800")}>
-            {lotacao.maquinas_na_oficina} de {lotacao.limite_maquinas}
-          </dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="text-ink/70">Bancada hoje</dt>
-          <dd className={cn("font-semibold", hoje.lotado && "text-amber-800")}>
-            {hoje.funciona
-              ? `${formatarMinutos(hoje.minutos_ocupados)} de ${formatarMinutos(hoje.capacidade_min)}`
-              : "oficina fechada"}
-          </dd>
-        </div>
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Card size="sm" className={cn(lotacao.acima_do_limite && "border-amber-300 bg-amber-50/70")}>
+          <CardContent className="flex items-center justify-between gap-3 py-1">
+            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Wrench className="size-4 text-navy" aria-hidden="true" />
+              <dt>Máquinas na oficina</dt>
+            </div>
+            <dd
+              className={cn(
+                "text-sm font-bold tabular-nums",
+                lotacao.acima_do_limite ? "text-amber-900" : "text-navy",
+              )}
+            >
+              {lotacao.maquinas_na_oficina} de {lotacao.limite_maquinas}
+            </dd>
+          </CardContent>
+        </Card>
+
+        <Card size="sm" className={cn(hoje.funciona && hoje.lotado && "border-amber-300 bg-amber-50/70")}>
+          <CardContent className="flex items-center justify-between gap-3 py-1">
+            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Clock className="size-4 text-navy" aria-hidden="true" />
+              <dt>Bancada hoje</dt>
+            </div>
+            <dd
+              className={cn(
+                "text-sm font-bold tabular-nums",
+                hoje.funciona && hoje.lotado ? "text-amber-900" : "text-navy",
+              )}
+            >
+              {hoje.funciona
+                ? `${formatarMinutos(hoje.minutos_ocupados)} de ${formatarMinutos(hoje.capacidade_min)}`
+                : "oficina fechada"}
+            </dd>
+          </CardContent>
+        </Card>
       </dl>
 
       <div role="status" aria-live="polite">
         {aviso.ativo && (
-          <div className="flex gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-900">
-            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+          <div className="flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden="true" />
             <div className="flex flex-col gap-1">
               <p className="font-semibold">Bancada no limite</p>
               {aviso.motivos.map((motivo) => (
                 <p key={motivo}>{motivo}</p>
               ))}
-              <p>
+              <p className="text-amber-900">
                 Priorize as OS em Bancada e avise os clientes das Prontas antes de aceitar novos serviços
                 complexos.
               </p>

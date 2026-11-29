@@ -242,7 +242,8 @@ export function ServicosPage() {
   async function handleSalvarServico(event: React.FormEvent) {
     event.preventDefault();
     const duracao = Number.parseInt(form.duracao_minutos, 10);
-    const preco = Number.parseFloat(form.preco_base.replace(",", "."));
+    const precoTexto = form.preco_base.trim().replace(",", ".");
+    const preco = precoTexto === "" ? 0 : Number.parseFloat(precoTexto);
 
     try {
       if (form.id) {

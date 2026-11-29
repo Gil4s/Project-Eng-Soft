@@ -1,4 +1,6 @@
-import { MessageCircle } from "lucide-react";
+import { Copy, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import type { MensagemWhatsApp } from "../orcamento.model";
 
 interface EnvioWhatsAppProps {
@@ -19,12 +21,21 @@ export function EnvioWhatsApp({
   enviado,
   onEnviar,
 }: EnvioWhatsAppProps) {
+  async function handleCopiar(texto: string) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      toast.success("Mensagem copiada para a área de transferência.");
+    } catch {
+      toast.error("Não foi possível copiar a mensagem.");
+    }
+  }
+
   return (
     <section
       aria-labelledby="whatsapp-titulo"
-      className="flex flex-col gap-3 rounded-md border border-ink/10 p-4"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-paper p-4"
     >
-      <h2 id="whatsapp-titulo" className="font-semibold text-navy">
+      <h2 id="whatsapp-titulo" className="text-sm font-semibold text-navy">
         Enviar ao cliente
       </h2>
 
@@ -33,7 +44,7 @@ export function EnvioWhatsApp({
           Não foi possível montar a mensagem. {erroAoCarregar}
         </p>
       ) : mensagem === undefined ? (
-        <p className="text-sm text-ink/70" role="status">
+        <p className="text-sm text-muted-foreground" role="status">
           Montando a mensagem…
         </p>
       ) : mensagem === null ? (
@@ -43,34 +54,46 @@ export function EnvioWhatsApp({
         </p>
       ) : (
         <>
-          <div className="flex flex-col gap-1">
-            <p id="whatsapp-previa-rotulo" className="text-sm text-ink/70">
+          <div className="flex flex-col gap-1.5">
+            <p id="whatsapp-previa-rotulo" className="text-xs font-medium text-muted-foreground">
               Mensagem que vai abrir no WhatsApp:
             </p>
             <pre
               aria-labelledby="whatsapp-previa-rotulo"
-              className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded bg-paper p-3 font-sans text-sm"
+              className="max-h-64 overflow-y-auto rounded-lg border border-border bg-card p-3 font-sans text-sm whitespace-pre-wrap text-ink"
             >
               {mensagem.texto}
             </pre>
           </div>
 
           {bloqueado && (
-            <p className="text-sm text-amber-800">Salve as alterações para enviar o orçamento atualizado.</p>
+            <p className="text-xs font-medium text-amber-800">
+              Salve as alterações para enviar o orçamento atualizado.
+            </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
               type="button"
               disabled={bloqueado}
               onClick={() => onEnviar(mensagem)}
-              className="flex items-center gap-2 rounded bg-green-text px-3 py-1.5 text-white hover:bg-green-text/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-text disabled:opacity-50"
+              className="bg-green-text text-paper hover:bg-green-text/90"
             >
               <MessageCircle className="size-4" aria-hidden="true" />
               {enviado ? "Abrir o WhatsApp de novo" : "Enviar pelo WhatsApp"}
-            </button>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={bloqueado}
+              onClick={() => void handleCopiar(mensagem.texto)}
+            >
+              <Copy className="size-3.5" aria-hidden="true" />
+              Copiar texto
+            </Button>
             {enviado && (
-              <p className="text-sm text-green-text" role="status">
+              <p className="text-xs font-medium text-green-text" role="status">
                 WhatsApp aberto. Confira a mensagem e envie por lá.
               </p>
             )}

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EntregaGatewayContext } from "./entrega.context";
 import { criarOrdensEntregaDemonstracao } from "./entrega.demo";
@@ -23,7 +24,9 @@ function renderEntregaPage(gateway: EntregaGateway, props: EntregaPageProps = {}
   return render(
     <QueryClientProvider client={queryClient}>
       <EntregaGatewayContext.Provider value={gateway}>
-        <EntregaPage {...props} />
+        <MemoryRouter>
+          <EntregaPage {...props} />
+        </MemoryRouter>
       </EntregaGatewayContext.Provider>
     </QueryClientProvider>,
   );

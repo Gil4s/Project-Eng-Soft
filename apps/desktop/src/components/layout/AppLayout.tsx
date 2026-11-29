@@ -20,6 +20,7 @@ interface AppLayoutProps {
   version?: string;
   userEmail?: string | null;
   onSignOut?: () => void;
+  onOpenUpdates?: () => void;
   children: ReactNode;
 }
 
@@ -33,6 +34,7 @@ export function AppLayout({
   version,
   userEmail,
   onSignOut,
+  onOpenUpdates,
   children,
 }: AppLayoutProps) {
   const location = useLocation();
@@ -50,7 +52,7 @@ export function AppLayout({
   }, [menuAberto]);
 
   if (hideChrome) {
-    return <main className="min-h-screen bg-paper text-ink">{children}</main>;
+    return <main className="flex min-h-full flex-1 flex-col bg-paper text-ink">{children}</main>;
   }
 
   const sections = SECTION_ORDER.map((section) => ({
@@ -105,9 +107,9 @@ export function AppLayout({
                   onClick={() => setMenuAberto(false)}
                   className={({ isActive }) =>
                     cn(
-                      "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-green",
+                      "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-green",
                       isActive
-                        ? "bg-white/15 font-semibold text-paper shadow-xs"
+                        ? "bg-white/15 font-semibold text-paper shadow-xs before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-1 before:rounded-r-full before:bg-green"
                         : "text-paper/80 hover:bg-white/10 hover:text-paper",
                     )
                   }
@@ -146,18 +148,33 @@ export function AppLayout({
             )}
           </div>
         )}
-        <div className="flex items-center justify-between px-1 text-[11px] text-paper/60">
+        <div className="flex items-center justify-between px-1 text-[11px] text-paper/65">
           <span>Balcão · Desktop</span>
-          {version && <span className="font-mono">v{version}</span>}
+          {version &&
+            (onOpenUpdates ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuAberto(false);
+                  onOpenUpdates();
+                }}
+                className="cursor-pointer rounded px-1.5 py-0.5 font-mono text-[11px] text-paper/85 transition-colors hover:bg-white/15 hover:text-paper focus-visible:ring-2 focus-visible:ring-green focus-visible:outline-none"
+                title="Abrir atualizações e sobre"
+              >
+                v{version}
+              </button>
+            ) : (
+              <span className="font-mono">v{version}</span>
+            ))}
         </div>
       </div>
     </>
   );
 
   return (
-    <div className="flex min-h-screen bg-paper text-ink print:bg-white">
+    <div className="flex min-h-full flex-1 bg-paper text-ink print:bg-white">
       {/* Sidebar fixa em desktop (lg+) */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-navy/20 bg-navy text-paper lg:flex print:hidden">
+      <aside className="sticky top-0 hidden h-screen max-h-full w-64 shrink-0 flex-col border-r border-navy/20 bg-navy text-paper lg:flex print:hidden">
         {renderSidebar(false)}
       </aside>
 

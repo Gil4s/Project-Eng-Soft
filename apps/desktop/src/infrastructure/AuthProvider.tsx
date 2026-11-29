@@ -1,12 +1,47 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { AuthContext, type AuthStatus, type SignInResult } from "./authContext";
+import { markWhatsNewAsSeen } from "@/application/releaseNotes";
+import {
+  AuthContext,
+  type AuthStatus,
+  type SignInResult,
+  type SignUpInput,
+  type SignUpResult,
+  type VerifySignupResult,
+} from "./authContext";
 import { getSupabaseClient, isSupabaseConfigured } from "./supabase";
 
-function classificarErroLogin(erro: { message?: string; status?: number; code?: string }): SignInResult {
+interface AuthErrorLike {
+  message?: string;
+  status?: number;
+  code?: string;
+}
+
+function isNetworkFailure(erro: AuthErrorLike): boolean {
+  const msg = (erro.message ?? "").toLowerCase();
+  return (
+    msg.includes("failed to fetch") ||
+    msg.includes("network") ||
+    msg.includes("timeout") ||
+    (erro.status !== undefined && erro.status >= 500)
+  );
+}
+
+function isRateLimited(erro: AuthErrorLike): boolean {
+  const msg = (erro.message ?? "").toLowerCase();
+  const code = (erro.code ?? "").toLowerCase();
+  return (
+    erro.status === 429 ||
+    code.includes("rate_limit") ||
+    msg.includes("rate limit") ||
+    msg.includes("security purposes")
+  );
+}
+
+function classificarErroLogin(erro: AuthErrorLike): SignInResult {
   const msg = (erro.message ?? "").toLowerCase();
   const code = (erro.code ?? "").toLowerCase();
 
-  if (erro.status === 429 || code.includes("over_request_rate_limit") || msg.includes("rate limit")) {
+  if (isRateLimited(erro)) {
     return {
       ok: false,
       kind: "rate_limit",
@@ -14,12 +49,16 @@ function classificarErroLogin(erro: { message?: string; status?: number; code?: 
     };
   }
 
-  if (
-    erro.status === 400 ||
-    code === "invalid_credentials" ||
-    msg.includes("invalid login credentials") ||
-    msg.includes("email not confirmed")
-  ) {
+  if (code === "email_not_confirmed" || msg.includes("email not confirmed")) {
+    return {
+      ok: false,
+      kind: "email_unconfirmed",
+      message:
+        "Seu e-mail ainda não foi confirmado. Abra a mensagem enviada à sua caixa de entrada ou conclua a confirmação pelo cadastro.",
+    };
+  }
+
+  if (erro.status === 400 || code === "invalid_credentials" || msg.includes("invalid login credentials")) {
     return {
       ok: false,
       kind: "credentials",
@@ -27,12 +66,7 @@ function classificarErroLogin(erro: { message?: string; status?: number; code?: 
     };
   }
 
-  if (
-    msg.includes("failed to fetch") ||
-    msg.includes("network") ||
-    msg.includes("timeout") ||
-    (erro.status !== undefined && erro.status >= 500)
-  ) {
+  if (isNetworkFailure(erro)) {
     return {
       ok: false,
       kind: "network",
@@ -47,7 +81,109 @@ function classificarErroLogin(erro: { message?: string; status?: number; code?: 
   };
 }
 
-// Provedor único de autenticação: elimina condições de corrida entre signInWithPassword e onAuthStateChange.
+function classificarErroCadastro(erro: AuthErrorLike): SignUpResult {
+  const msg = (erro.message ?? "").toLowerCase();
+  const code = (erro.code ?? "").toLowerCase();
+
+  if (isRateLimited(erro)) {
+    return {
+      ok: false,
+      kind: "rate_limit",
+      message:
+        "Limite temporário de envio de e-mails atingido. Aguarde alguns minutos ou configure um SMTP dedicado no painel do Supabase.",
+    };
+  }
+
+  if (
+    code === "signup_disabled" ||
+    msg.includes("signups not allowed") ||
+    msg.includes("signup is disabled")
+  ) {
+    return {
+      ok: false,
+      kind: "signup_disabled",
+      message:
+        "O cadastro de novas contas está desativado no servidor. Peça ao gestor para habilitar o cadastro no painel de autenticação.",
+    };
+  }
+
+  if (
+    code === "user_already_exists" ||
+    msg.includes("already registered") ||
+    msg.includes("already exists")
+  ) {
+    return {
+      ok: false,
+      kind: "email_exists",
+      message: "Já existe uma conta cadastrada com este e-mail. Volte para o login para entrar.",
+    };
+  }
+
+  if (code === "weak_password" || msg.includes("password should be")) {
+    return {
+      ok: false,
+      kind: "weak_password",
+      message: "Escolha uma senha mais forte com pelo menos 8 caracteres.",
+    };
+  }
+
+  if (isNetworkFailure(erro)) {
+    return {
+      ok: false,
+      kind: "network",
+      message: "Não foi possível conectar ao servidor da oficina. Verifique a internet e tente novamente.",
+    };
+  }
+
+  return {
+    ok: false,
+    kind: "unknown",
+    message: "Não foi possível concluir o cadastro agora. Tente novamente em instantes.",
+  };
+}
+
+function classificarErroOtp(erro: AuthErrorLike): VerifySignupResult {
+  const msg = (erro.message ?? "").toLowerCase();
+  const code = (erro.code ?? "").toLowerCase();
+
+  if (isRateLimited(erro)) {
+    return {
+      ok: false,
+      kind: "rate_limit",
+      message: "Muitas tentativas ou envios seguidos. Aguarde um minuto e tente novamente.",
+    };
+  }
+
+  if (
+    code === "otp_expired" ||
+    msg.includes("expired") ||
+    msg.includes("invalid") ||
+    erro.status === 400 ||
+    erro.status === 403
+  ) {
+    return {
+      ok: false,
+      kind: "invalid_code",
+      message: "Código inválido ou expirado. Confira o e-mail recebido ou solicite um novo envio.",
+    };
+  }
+
+  if (isNetworkFailure(erro)) {
+    return {
+      ok: false,
+      kind: "network",
+      message: "Sem conexão com o servidor. Verifique a internet e tente novamente.",
+    };
+  }
+
+  return {
+    ok: false,
+    kind: "unknown",
+    message: "Não foi possível validar o código agora. Tente novamente em instantes.",
+  };
+}
+
+// Provedor único de autenticação: elimina condições de corrida entre signIn/signUp e onAuthStateChange.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isSupabaseConfigured();
   const [status, setStatus] = useState<AuthStatus>(configured ? "loading" : "unconfigured");
@@ -131,6 +267,141 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [configured],
   );
 
+  const signUp = useCallback(
+    async (input: SignUpInput): Promise<SignUpResult> => {
+      if (!configured) {
+        return {
+          ok: false,
+          kind: "network",
+          message: "Banco de dados não configurado neste aplicativo.",
+        };
+      }
+
+      try {
+        const client = getSupabaseClient();
+        const { data: conviteValido, error: conviteErro } = await client.rpc("validar_convite_cadastro", {
+          p_codigo: input.inviteCode.trim(),
+        });
+
+        if (conviteErro) {
+          return classificarErroCadastro(conviteErro);
+        }
+
+        if (!conviteValido) {
+          return {
+            ok: false,
+            kind: "invite_invalid",
+            message:
+              "Código de convite inválido ou limite de tentativas excedido. Solicite o código atualizado ao gestor da oficina.",
+          };
+        }
+
+        const { data, error } = await client.auth.signUp({
+          email: input.email.trim(),
+          password: input.password,
+          options: {
+            data: {
+              nome: input.name.trim(),
+            },
+          },
+        });
+
+        if (error) {
+          return classificarErroCadastro(error);
+        }
+
+        // Quando a confirmação de e-mail está ativa e o e-mail já existe, o Supabase retorna identities vazio.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          return {
+            ok: false,
+            kind: "email_exists",
+            message: "Já existe uma conta cadastrada com este e-mail. Volte para o login para entrar.",
+          };
+        }
+
+        if (data.session?.user) {
+          markWhatsNewAsSeen(__APP_VERSION__);
+          setUserEmail(data.session.user.email ?? null);
+          setStatus("authenticated");
+          return { ok: true, needsEmailConfirmation: false };
+        }
+
+        return { ok: true, needsEmailConfirmation: true };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        return classificarErroCadastro({ message });
+      }
+    },
+    [configured],
+  );
+
+  const verifySignupCode = useCallback(
+    async (email: string, code: string): Promise<VerifySignupResult> => {
+      if (!configured) {
+        return {
+          ok: false,
+          kind: "network",
+          message: "Banco de dados não configurado neste aplicativo.",
+        };
+      }
+
+      try {
+        const client = getSupabaseClient();
+        const { data, error } = await client.auth.verifyOtp({
+          email: email.trim(),
+          token: code.trim(),
+          type: "signup",
+        });
+
+        if (error) {
+          return classificarErroOtp(error);
+        }
+
+        const user = data.session?.user ?? data.user ?? null;
+        if (user) {
+          markWhatsNewAsSeen(__APP_VERSION__);
+          setUserEmail(user.email ?? null);
+          setStatus("authenticated");
+        }
+        return { ok: true };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        return classificarErroOtp({ message });
+      }
+    },
+    [configured],
+  );
+
+  const resendSignupCode = useCallback(
+    async (email: string): Promise<VerifySignupResult> => {
+      if (!configured) {
+        return {
+          ok: false,
+          kind: "network",
+          message: "Banco de dados não configurado neste aplicativo.",
+        };
+      }
+
+      try {
+        const client = getSupabaseClient();
+        const { error } = await client.auth.resend({
+          type: "signup",
+          email: email.trim(),
+        });
+
+        if (error) {
+          return classificarErroOtp(error);
+        }
+
+        return { ok: true };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        return classificarErroOtp({ message });
+      }
+    },
+    [configured],
+  );
+
   const signOut = useCallback(async () => {
     if (!configured) return;
     try {
@@ -142,6 +413,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [configured]);
 
   return (
-    <AuthContext.Provider value={{ status, userEmail, signIn, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider
+      value={{ status, userEmail, signIn, signUp, verifySignupCode, resendSignupCode, signOut }}
+    >
+      {children}
+    </AuthContext.Provider>
   );
 }

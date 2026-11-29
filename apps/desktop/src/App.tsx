@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { WorkshopSummaryPill } from "@/components/layout/WorkshopSummaryPill";
 import { Toaster } from "@/components/ui/sonner";
 import { WindowFrame } from "@/components/window/WindowFrame";
 import { LoginPage } from "@/features/login/LoginPage";
@@ -119,8 +120,9 @@ function AppShell() {
           routes={rotasAutenticadas}
           version={__APP_VERSION__}
           userEmail={userEmail}
+          summarySlot={<WorkshopSummaryPill />}
           onOpenUpdates={openPanel}
-          headerActions={!runningInTauri ? <UpdateIndicator variant="header" /> : undefined}
+          headerActions={!runningInTauri ? <UpdateIndicator variant="titlebar" /> : undefined}
           onSignOut={() => {
             void handleSignOut();
           }}

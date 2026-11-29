@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OrcamentoGateway } from "./orcamento.gateway";
 import { OrcamentoGatewayContext } from "./orcamento.context";
 import { criarOrcamentoGatewayMemoria, type OrdemMemoria } from "./orcamento.gateway.memoria";
@@ -13,6 +13,7 @@ const EM_DIAGNOSTICO: OrdemMemoria = {
   numero_os: "OS-2026-0101",
   status: "diagnostico",
   cliente_nome: "Francisca Lima",
+  cliente_whatsapp: "(84) 99812-3344",
   maquina: "Singer 2250",
   defeito_relatado: "Pula ponto.",
 };
@@ -22,6 +23,7 @@ const AGUARDANDO: OrdemMemoria = {
   numero_os: "OS-2026-0102",
   status: "aguardando_aprovacao",
   cliente_nome: "Ana Beatriz",
+  cliente_whatsapp: "(84) 99654-1234",
   maquina: "Brother JX4000",
   defeito_relatado: "Motor para.",
   orcamento: {
@@ -50,7 +52,10 @@ function renderizar(gateway: OrcamentoGateway, rota = "/orcamento") {
 const totalExibido = () =>
   within(screen.getByLabelText("Totais do orçamento")).getByText("Total").nextElementSibling?.textContent;
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("OrcamentoPage (CSU06)", () => {
   it("lista as OS por etapa e pede para escolher uma", async () => {
@@ -149,5 +154,58 @@ describe("OrcamentoPage (CSU06)", () => {
   it("mostra o estado vazio", async () => {
     renderizar(criarOrcamentoGatewayMemoria({ ordens: [] }));
     expect(await screen.findByText("Nenhuma OS em diagnóstico ou aguardando aprovação.")).toBeTruthy();
+  });
+
+  describe("envio pelo WhatsApp (CSU07)", () => {
+    it("mostra a prévia, abre o wa.me no clique e anota o envio no histórico", async () => {
+      const abrir = vi.spyOn(window, "open").mockReturnValue(null);
+      const gateway = criarOrcamentoGatewayMemoria({ ordens: [AGUARDANDO] });
+      renderizar(gateway, "/orcamento?os=a1");
+
+      expect(await screen.findByText(/Olá, Ana! O orçamento da sua máquina Brother JX4000/)).toBeTruthy();
+
+      fireEvent.click(screen.getByRole("button", { name: "Enviar pelo WhatsApp" }));
+
+      expect(abrir).toHaveBeenCalledTimes(1);
+      expect(abrir.mock.calls[0]?.[0]).toMatch(/^https:\/\/wa\.me\/5584996541234\?text=Ol%C3%A1%2C%20Ana!/);
+      expect(await screen.findByText("WhatsApp aberto. Confira a mensagem e envie por lá.")).toBeTruthy();
+      expect(gateway.historico()).toMatchObject([
+        {
+          status_anterior: "aguardando_aprovacao",
+          status_novo: "aguardando_aprovacao",
+          observacao: "Orçamento enviado pelo WhatsApp.",
+        },
+      ]);
+    });
+
+    it("avisa quando o cliente não tem WhatsApp válido", async () => {
+      renderizar(
+        criarOrcamentoGatewayMemoria({ ordens: [{ ...AGUARDANDO, cliente_whatsapp: "123" }] }),
+        "/orcamento?os=a1",
+      );
+
+      expect(await screen.findByText(/não tem um número de WhatsApp válido/)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Enviar pelo WhatsApp" })).toBeNull();
+    });
+
+    it("bloqueia o envio enquanto o orçamento tem alteração não salva", async () => {
+      const abrir = vi.spyOn(window, "open").mockReturnValue(null);
+      renderizar(criarOrcamentoGatewayMemoria({ ordens: [AGUARDANDO] }), "/orcamento?os=a1");
+
+      await screen.findByRole("button", { name: "Enviar pelo WhatsApp" });
+      fireEvent.change(screen.getByLabelText("Desconto (R$)"), { target: { value: "20" } });
+
+      const botao = screen.getByRole("button", { name: "Enviar pelo WhatsApp" });
+      expect(botao.hasAttribute("disabled")).toBe(true);
+      fireEvent.click(botao);
+      expect(abrir).not.toHaveBeenCalled();
+    });
+
+    it("não mostra o envio antes de o orçamento ser registrado", async () => {
+      renderizar(criarOrcamentoGatewayMemoria({ ordens: [EM_DIAGNOSTICO] }), "/orcamento?os=d1");
+
+      await screen.findByLabelText("Laudo técnico");
+      expect(screen.queryByRole("region", { name: "Enviar ao cliente" })).toBeNull();
+    });
   });
 });

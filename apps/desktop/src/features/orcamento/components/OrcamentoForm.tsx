@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TIPO_ITEM, type TipoItem } from "@costuraos/shared";
 import { Plus, Trash2 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useFieldArray, useForm, useWatch, type FieldError } from "react-hook-form";
 import { useOrcamentoGateway } from "../orcamento.context";
 import {
@@ -23,6 +23,8 @@ interface OrcamentoFormProps {
   registrandoDecisao: boolean;
   onSalvar: (valores: OrcamentoFormValues) => void;
   onDecidir: (decisao: Decisao) => void;
+  // Seção de envio ao cliente (CSU07), que precisa saber se há alteração não salva.
+  renderEnvio?: (temAlteracaoNaoSalva: boolean) => ReactNode;
 }
 
 const campo =
@@ -35,6 +37,7 @@ export function OrcamentoForm({
   registrandoDecisao,
   onSalvar,
   onDecidir,
+  renderEnvio,
 }: OrcamentoFormProps) {
   const gateway = useOrcamentoGateway();
   const schema = useMemo(() => criarSchemaOrcamento(gateway.calcularTotais), [gateway]);
@@ -239,6 +242,8 @@ export function OrcamentoForm({
         </button>
         {emDiagnostico && <p className="text-sm text-ink/70">A OS vai para Aguardando Aprovação.</p>}
       </div>
+
+      {!emDiagnostico && renderEnvio?.(isDirty)}
 
       {!emDiagnostico && (
         <DecisaoCliente bloqueada={isDirty} registrando={registrandoDecisao} onDecidir={onDecidir} />

@@ -6,6 +6,7 @@ export const orcamentoKeys = {
   todas: ["orcamento"] as const,
   ordens: ["orcamento", "ordens"] as const,
   detalhe: (ordemId: string) => ["orcamento", "detalhe", ordemId] as const,
+  whatsapp: (ordemId: string) => ["orcamento", "whatsapp", ordemId] as const,
 };
 
 // Salvar e decidir mudam o status da OS: o painel da bancada também precisa recarregar.
@@ -48,4 +49,20 @@ export function useRegistrarDecisao() {
       await queryClient.invalidateQueries({ queryKey: CHAVE_BANCADA });
     },
   });
+}
+
+// A mensagem é carregada antes do clique: assim o link abre no próprio clique e o navegador
+// não trata a aba como pop-up.
+export function useMensagemWhatsApp(ordemId: string, habilitado: boolean) {
+  const gateway = useOrcamentoGateway();
+  return useQuery({
+    queryKey: orcamentoKeys.whatsapp(ordemId),
+    queryFn: () => gateway.gerarMensagemWhatsApp(ordemId),
+    enabled: habilitado,
+  });
+}
+
+export function useRegistrarEnvioWhatsApp() {
+  const gateway = useOrcamentoGateway();
+  return useMutation({ mutationFn: (ordemId: string) => gateway.registrarEnvioWhatsApp(ordemId) });
 }

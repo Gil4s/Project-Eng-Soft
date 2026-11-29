@@ -1,0 +1,59 @@
+# CD: cada merge na main gera o instalador do Windows e publica a release com o latest.json
+# que o app instalado usa para se atualizar sozinho. A versão vem de apps/desktop/package.json.
+# O código é privado, então a release vai para o repositório público Gil4s/costuraos-releases
+# (ADR-008). O Secret RELEASES_TOKEN é um token com permissão de escrita só nesse repositório.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: instalador Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: npm ci
+      - name: Extrair notas da versão
+        id: notas
+        shell: pwsh
+        run: |
+          $body = node scripts/extrair-novidades-release.mjs
+          $delimiter = "COSTURAOS_EOF_$([guid]::NewGuid().ToString('N'))"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "body<<$delimiter" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value $body -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value $delimiter -Encoding utf8
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_PORTAL_URL: ${{ secrets.VITE_PORTAL_URL }}
+        with:
+          projectPath: apps/desktop
+          tauriScript: npm run tauri
+          args: --config src-tauri/tauri.release.conf.json
+          owner: Gil4s
+          repo: costuraos-releases
+          releaseCommitish: main
+          tagName: v__VERSION__
+          releaseName: CosturaOS v__VERSION__
+          releaseBody: ${{ steps.notas.outputs.body }}
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true

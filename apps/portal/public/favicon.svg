@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>CosturaOS</title>
+  <!-- Fundo azul-marinho da marca, cantos arredondados -->
+  <rect width="1024" height="1024" rx="224" fill="#243e6a"/>
+  <!-- Linha verde em forma de C, aberta à direita -->
+  <path d="M 741.8 319.2 A 300 300 0 1 0 741.8 704.8" fill="none" stroke="#99cc33" stroke-width="120" stroke-linecap="round"/>
+  <!-- Agulha atravessando o C, com a ponta embaixo à esquerda -->
+  <polygon points="335,791 427.3,711.3 787.1,263.8 752.9,236.2 393.1,683.7" fill="#fbfcf8"/>
+  <circle cx="770" cy="250" r="22" fill="#fbfcf8"/>
+  <!-- Buraco da agulha -->
+  <line x1="697.9" y1="339.6" x2="748.1" y2="277.2" stroke="#243e6a" stroke-width="12" stroke-linecap="round"/>
+</svg>

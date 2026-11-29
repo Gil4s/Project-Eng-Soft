@@ -18,8 +18,10 @@ rectangle "Sistema CosturaOS" {
   usecase "CSU06: Emitir Laudo e Orçamento" as UC06
   usecase "CSU07: Disparar Orçamento via WhatsApp" as UC07 #Honeydew
   usecase "CSU08: Consultar Status de OS\n(Portal Público Web)" as UC08 #Honeydew
-  usecase "CSU09: Checkout Sandbox (PIX/Cartão)" as UC09
+  usecase "CSU09: Registrar Pagamento\n(Dinheiro / PIX / Cartão)" as UC09
   usecase "CSU10: Emitir Termo de Garantia 90d" as UC10
+  usecase "CSU11: Registrar Entrega e\nConferir Devolução" as UC11
+  usecase "CSU12: Configurar Serviços\ne Capacidade da Bancada" as UC12
 }
 
 Tecnico --> UC01
@@ -31,15 +33,19 @@ Tecnico --> UC06
 Tecnico --> UC07
 Tecnico --> UC09
 Tecnico --> UC10
+Tecnico --> UC11
+Tecnico --> UC12
 
 Cliente --> UC08
 Cliente ..> UC07 : <<recebe>>
 
-UC09 --> Gateway
+UC09 --> Gateway : PIX / Cartão
 
 UC04 ..> UC01 : <<include>>
 UC04 ..> UC02 : <<include>>
 UC04 ..> UC03 : <<include>>
+UC04 ..> UC12 : <<usa o catálogo>>
 UC06 <.. UC07 : <<extend>>
-UC10 ..> UC09 : <<include>>
+UC11 <.. UC09 : <<extend>>\n[OS reparada]
+UC11 <.. UC10 : <<extend>>\n[OS reparada e quitada]
 @enduml

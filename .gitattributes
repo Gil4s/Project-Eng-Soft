@@ -1,0 +1,10 @@
+# Todos os arquivos de texto com LF em qualquer sistema (o hook e o Prettier dependem disso).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.pdf binary
+*.docx binary
+*.webp binary

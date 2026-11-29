@@ -4,7 +4,7 @@
 
 ---
 
-## 🎯 Objetivo do Projeto
+## Objetivo do Projeto
 
 Desenvolver uma solução de software robusta, moderna e de alto impacto operacional para oficinas especializadas em **manutenção e conserto de máquinas de costura mecânicas/industriais e máquinas de bordar computadorizadas**.
 
@@ -17,19 +17,35 @@ O sistema resolve gargalos críticos de controle de balcão:
 
 ---
 
-## 👥 Equipe e Atribuições
+## Equipe e Atribuições
 
 | Integrante | Papel | Responsabilidades |
 |---|---|---|
-| **Guilherme Silva Aguiar (Gil)** | Tech Lead / Arquiteto / Scrum Master | Arquitetura, DevOps/CI-CD, Code Review, Backend Core, Modelagem UML |
-| **João Victor Ferreira da Silva** | Frontend Developer | Interfaces visuais em React, Tailwind, Telas de OS e UX |
-| **Lucas Assis da Costa Pereira** | Full Stack Developer | Regras de negócio, Endpoints de API e Gestão de Equipamentos |
-| **Anderson da Cruz Almeida** | Full Stack Developer | Fila de bancada, Validações e Histórico de Manutenção |
-| **Roniere Freire de Oliveira Junior** | Full Stack Developer | Cadastro de clientes, Laudo técnico, Orçamentos e Relatórios |
+| **Guilherme Silva Aguiar (Gil)** | Back end · Tech Lead | Supabase, migrações, RLS, Tauri/Rust, CI/CD, releases, revisão de todos os PRs (acesso a todas as áreas) |
+| **Lucas Assis da Costa Pereira** | Back end | Regras de negócio (application), acesso ao banco, pagamentos, garantia, testes de regra |
+| **Roniere Freire de Oliveira Junior** | Front end · Repr. da oficina | Login, clientes, máquinas, abertura de OS com checklist e triagem |
+| **Anderson da Cruz Almeida** | Front end | Painel Kanban da bancada, laudo e orçamento, envio pelo WhatsApp |
+| **João Victor Ferreira da Silva** | Front end · UI/UX | Design system, portal do cliente, entrega, pagamento e garantia |
 
 ---
 
-## 🛠️ Stack Tecnológica
+## Como começar
+
+1. Prepare a máquina seguindo o [`SETUP.md`](SETUP.md).
+2. `npm install` e `npm run doctor`.
+3. `npm run dev:desktop` (app do balcão) ou `npm run dev:portal` (portal do cliente).
+
+```
+apps/desktop      app do balcão (Tauri v2 + React + TypeScript)
+apps/portal       portal do cliente (React + TypeScript)
+packages/shared   tipos do domínio e cliente do Supabase
+supabase          migrações do banco central
+docs              documentação de engenharia (fonte da entrega)
+```
+
+---
+
+## Stack Tecnológica
 
 - **Frontend:** React, Vite, TypeScript, Tailwind CSS, shadcn/ui.
 - **Backend & Banco de Dados:** TypeScript, API Serverless, **Supabase** (PostgreSQL gratuito em nuvem com Realtime).
@@ -40,33 +56,34 @@ O sistema resolve gargalos críticos de controle de balcão:
 
 ---
 
-## 📁 Estrutura de Documentação e Guias
+## Estrutura de Documentação e Guias
 
-- 🤖 **Contexto para IAs (Claude / Cursor / Codex):** [`CLAUDE.md`](CLAUDE.md) e [`AGENTS.md`](AGENTS.md).
-- 📚 **Pasta de Documentação Completa:** [`docs/`](docs/).
+- **Contexto para IAs (Claude / Cursor / Codex):** [`CLAUDE.md`](CLAUDE.md) e [`AGENTS.md`](AGENTS.md).
+- **Pasta de Documentação Completa:** [`docs/`](docs/).
   - [Visão e Escopo](docs/01-visao-escopo/visao-e-escopo.md)
   - [Requisitos Funcionais e Regras de Negócio](docs/02-requisitos/)
   - [Modelagem UML e Blueprints](docs/03-modelagem-uml/)
   - [Banco de Dados e Script SQL Supabase](docs/04-banco-dados/)
   - [Arquitetura e Decisões Técnicas (ADRs)](docs/05-arquitetura/)
   - [Cronograma UFERSA 2026.2 e Equipe](docs/06-metodologia-cronograma/)
+  - [Guia de Componentes do Front End](docs/08-frontend/guia-de-componentes.md)
+  - [Registro de Execução: linha do tempo, atas e treinamento](docs/09-execucao/README.md)
   - [Prompt Mestre Claude + Lucidchart](docs/07-prompts-ia/CLAUDE_LUCIDCHART_PROMPT.md)
   - [Caderno de PDFs Prontos para Entrega](docs/dist-pdf/)
-- 🎨 **Blueprints para o Lucidchart:** [`LUCIDCHART_UML_BLUEPRINT.md`](LUCIDCHART_UML_BLUEPRINT.md).
+- **Blueprints para o Lucidchart:** [`LUCIDCHART_UML_BLUEPRINT.md`](LUCIDCHART_UML_BLUEPRINT.md).
 
 ---
 
-## 🔄 Metodologia de Processo de Software
+## Metodologia de Processo de Software
 
-- **Modelo:** **Scrum Adaptado (Scrumban)**
-  - Sprints curtas (1 a 2 semanas) para entregas incrementais frequentes.
-  - Dailies assíncronas no grupo da equipe.
-  - Reunião semanal de alinhamento e Sprint Planning.
-- **Versionamento:** **GitFlow Simplificado** (`main` protegida, `develop`, `feature/*`), com Conventional Commits e Pull Requests revisados pelo Tech Lead.
+- **Modelo:** **Kanban** num quadro único do Trello, [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos), com a lista Guia e cores à esquerda, miniquadros internos para Back end (Backlog → A fazer) e Front end (Backlog → A fazer), e fluxo compartilhado em Em andamento → Em revisão → Concluído. Limite de 2 cards em andamento por pessoa, e cada card pintado inteiro com a cor do dono.
+- **Versionamento:** `main` (versões lançadas) ← `develop` (integração) ← uma branch por integrante (`dev/<nome>`), tudo por Pull Request, com Conventional Commits e revisão do Tech Lead. Correções urgentes saem da `main` em `fix/<descrição>`.
+- **Execução:** reuniões semanais com ata, linha do tempo e treinamento de Git Flow em [`docs/09-execucao/`](docs/09-execucao/README.md).
+- **Regras completas:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · **Divisão do trabalho:** [`TEAM.md`](TEAM.md) · **Preparar a máquina:** [`SETUP.md`](SETUP.md)
 
 ---
 
-## 📚 Referências Teóricas
+## Referências Teóricas
 
 - **Ian Sommerville** — *Engenharia de Software* (9ª/10ª Edição).
 - **Roger S. Pressman** — *Engenharia de Software: Uma Abordagem Profissional*.

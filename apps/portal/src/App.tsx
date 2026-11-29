@@ -7,7 +7,7 @@ import {
   type ErrosCamposConsultaOS,
 } from "@/application/consultarOs";
 import { AgendaOnlineTab } from "@/components/AgendaOnlineTab";
-import { ContaEquipeTab } from "@/components/ContaEquipeTab";
+import { ContaEquipeTab, type AvisoConfirmacaoConta } from "@/components/ContaEquipeTab";
 import { ResultadoOSCard } from "@/components/ResultadoOSCard";
 import {
   buscarAgendaOperario,
@@ -29,9 +29,39 @@ export interface AppProps {
   carregarAgendaOperario?: ExecutorAgendaOperario;
   authGateway?: PortalAuthGateway;
   initialSearch?: string;
+  initialHash?: string;
 }
 
-function extrairAbaInicial(search: string): AbaPortal {
+function detectarRetornoConfirmacaoEmail(search: string, hash: string): AvisoConfirmacaoConta | null {
+  const hashLimpo = hash.startsWith("#") ? hash.slice(1) : hash;
+  const hashParams = new URLSearchParams(hashLimpo);
+  const searchParams = new URLSearchParams(search);
+
+  const erro = hashParams.get("error") ?? searchParams.get("error");
+  if (erro) {
+    return {
+      tipo: "erro",
+      mensagem:
+        "Este link de confirmação expirou ou já foi utilizado. Entre com seu e-mail e senha ou solicite um novo código.",
+    };
+  }
+
+  const tipo = (hashParams.get("type") ?? searchParams.get("type") ?? "").toLowerCase();
+  const temToken =
+    hashParams.has("access_token") || hashParams.has("refresh_token") || searchParams.has("code");
+  if (tipo === "signup" || tipo === "email" || temToken) {
+    return {
+      tipo: "sucesso",
+      mensagem:
+        "E-mail confirmado com sucesso! Sua conta CosturaOS está ativa — você já pode voltar ao aplicativo desktop ou acompanhar a agenda por aqui.",
+    };
+  }
+
+  return null;
+}
+
+function extrairAbaInicial(search: string, retornoAuth: AvisoConfirmacaoConta | null): AbaPortal {
+  if (retornoAuth) return "conta";
   const params = new URLSearchParams(search);
   const aba = params.get("aba")?.toLowerCase();
   if (aba === "agenda") return "agenda";
@@ -49,11 +79,16 @@ export default function App({
   carregarAgendaOperario = buscarAgendaOperario,
   authGateway = portalAuthGateway,
   initialSearch,
+  initialHash,
 }: AppProps) {
   const searchAtual = initialSearch ?? (typeof window !== "undefined" ? window.location.search : "");
+  const hashAtual = initialHash ?? (typeof window !== "undefined" ? window.location.hash : "");
   const numeroOsInicial = extrairNumeroOsDaUrl(searchAtual);
+  const [avisoAuth] = useState<AvisoConfirmacaoConta | null>(() =>
+    detectarRetornoConfirmacaoEmail(searchAtual, hashAtual),
+  );
 
-  const [aba, setAba] = useState<AbaPortal>(() => extrairAbaInicial(searchAtual));
+  const [aba, setAba] = useState<AbaPortal>(() => extrairAbaInicial(searchAtual, avisoAuth));
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
   const [numeroOs, setNumeroOs] = useState(numeroOsInicial);
@@ -332,6 +367,7 @@ export default function App({
               }}
               onOpenAgenda={() => setAba("agenda")}
               authGateway={authGateway}
+              avisoExterno={avisoAuth}
             />
           </div>
         )}

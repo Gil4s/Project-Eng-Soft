@@ -30,6 +30,7 @@ export default function App() {
                 {route.label}
               </NavLink>
             ))}
+            <p className="mt-auto pt-4 text-xs text-paper/70">Versão {__APP_VERSION__}</p>
           </nav>
           <main className="flex-1 p-8">
             <Routes>

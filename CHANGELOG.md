@@ -6,6 +6,19 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 Nada ainda.
 
+## [1.0.0] — 29/11/2026
+
+Primeira versão oficial de produção promovida de `develop` para `main`, consolidando todas as entregas da Unidade III e a documentação de entrega **v4.0** (`CosturaOS_Documentacao_Engenharia_Software.pdf` e os 5 PDFs separados).
+
+### Adicionado
+
+- **Documentação consolidada v4.0 (`docs/entrega/documentacao-costuraos.md`, `CosturaOS_Documentacao_Engenharia_Software.docx/.pdf`, `docs/entrega/separados/*.pdf`):** atualização completa de visão, escopo, requisitos, `CSU12`, classes, DER, nova seção **Implementação e entrega da Unidade III** e Apêndice A sincronizado com todas as 6 migrações e 9 funções/gatilhos do Supabase.
+- **Promoção oficial `develop → main` (`v1.0.0`):** gera automaticamente o instalador NSIS assinado com Ed25519 e o manifesto `latest.json` em `Gil4s/costuraos-releases`.
+
+### Corrigido
+
+- **Documentação de arquitetura, cronograma e prompts (`docs/05-arquitetura/`, `docs/06-metodologia-cronograma/`, `docs/07-prompts-ia/CLAUDE_LUCIDCHART_PROMPT.md`):** status de ADR-006/ADR-007 atualizado para aprovado e implementado, versão do React ajustada para React 19, marcos do Kanban marcados como concluídos e delimitador externo Markdown do prompt do Lucidchart corrigido para renderização limpa.
+
 ## [0.6.0] — 29/11/2026
 
 Experiência nativa de balcão com janela fixa (`1080×680`), barra superior limpa, Bancada simplificada em 4 colunas sem scroll horizontal, modal sobreposto **Abrir Serviço**, Agenda em **Calendário Mapa de Calor grande + 3 Próximas Entregas** e remoção de jargão técnico das telas.
@@ -125,3 +138,4 @@ Primeira versão publicada em `Gil4s/costuraos-releases`, gerada pelo workflow d
 | Versão | Data | Marco |
 |---|---|---|
 | 3.2 | 09/11/2026 | Entrega da Unidade II |
+| 4.0 | 29/11/2026 | Consolidação final da Unidade III (primeiro merge na `main` · `v1.0.0`) |

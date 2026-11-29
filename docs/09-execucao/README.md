@@ -31,7 +31,8 @@ Cada etapa aponta para algo que pode ser conferido: commit, PR, card ou document
 | 20/11/2026, 16h55 | Alinhamento da implementação | Kanban no Trello, Git Flow, divisão entre back end e front end, ambiente de desenvolvimento. | [ata de 20/11](atas/2026-11-20-alinhamento-implementacao.md) |
 | 20/11/2026, 18h08 a 18h34 | Base da implementação | Monorepo (app desktop em Tauri, portal do cliente, pacote compartilhado, migração do banco). CI com testes e atualização automática do app. Regras de commit, guias da equipe e guia de componentes do front end. | commits `b03a9aa` a `e52a3ba`; [PR #1](https://github.com/Gil4s/Project-Eng-Soft/pull/1), merge `3e3fafa` |
 | 20/11/2026 | Equipe no GitHub e no Trello | Branches pessoais atualizadas e proteção da `main` e da `develop`. Convites de colaborador aos quatro integrantes. Quadro único da equipe no Trello, com miniquadros internos de Back end e Front end. | [PR #2](https://github.com/Gil4s/Project-Eng-Soft/pull/2), merge `990d3c7`; Trello |
-| 21/11/2026, 17h | Reunião semanal | Ata a registrar. | — |
+| 21/11/2026 | Banco, catálogo, agenda e releases | Supabase (`costuraos`), migrações de tempo real e catálogo de serviços (ADR-006), logo/ícone, repositório público de releases (ADR-008) e prova da atualização automática (`v0.1.0` → `v0.1.1`). | [PR #4](https://github.com/Gil4s/Project-Eng-Soft/pull/4), merge `ced9cfc`; `costuraos-releases` `v0.1.0` e `v0.1.1` |
+| 29/11/2026 | Integração da equipe (`v0.2.0`) | Integração na `develop` dos módulos de todos os cinco integrantes (acesso a dados, bancada Kanban, laudo/orçamento, WhatsApp, login, clientes, design system, portal do cliente e entrega/pagamento/garantia) e publicação da `v0.2.0`. | [PR #5](https://github.com/Gil4s/Project-Eng-Soft/pull/5) a [PR #10](https://github.com/Gil4s/Project-Eng-Soft/pull/10), merge `70fe96e` |
 
 ## 2. Reuniões
 
@@ -69,10 +70,10 @@ O treinamento de um integrante está concluído quando ele:
 | Integrante | Convite do GitHub | Ambiente | Primeiro PR |
 |---|---|---|---|
 | Guilherme Silva Aguiar | Dono do repositório | Pronto | [PR #1](https://github.com/Gil4s/Project-Eng-Soft/pull/1) |
-| Lucas Assis da Costa Pereira | Enviado em 20/11 | A confirmar | — |
-| João Victor Ferreira da Silva | Enviado em 20/11 | A confirmar | — |
-| Anderson da Cruz Almeida | Enviado em 20/11 | A confirmar | — |
-| Roniere Freire de Oliveira Junior | Enviado em 20/11 | A confirmar | — |
+| Lucas Assis da Costa Pereira | Aceito em 21/11 | Pronto | [PR #8](https://github.com/Gil4s/Project-Eng-Soft/pull/8) |
+| João Victor Ferreira da Silva | Aceito em 21/11 | Pronto | [PR #10](https://github.com/Gil4s/Project-Eng-Soft/pull/10) |
+| Anderson da Cruz Almeida | Aceito em 21/11 | Pronto | [PR #5](https://github.com/Gil4s/Project-Eng-Soft/pull/5) |
+| Roniere Freire de Oliveira Junior | Aceito em 21/11 | Pronto | [PR #9](https://github.com/Gil4s/Project-Eng-Soft/pull/9) |
 
 ## 4. Tecnologias e ferramentas
 

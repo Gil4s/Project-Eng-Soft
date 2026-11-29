@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgendaGatewayContext } from "./agenda.context";
 import type { AgendaGateway } from "./agenda.gateway";
@@ -13,7 +14,9 @@ function renderizar(gateway: AgendaGateway) {
   return render(
     <QueryClientProvider client={qc}>
       <AgendaGatewayContext.Provider value={gateway}>
-        <AgendaPage />
+        <MemoryRouter>
+          <AgendaPage />
+        </MemoryRouter>
       </AgendaGatewayContext.Provider>
     </QueryClientProvider>,
   );

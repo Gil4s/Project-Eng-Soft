@@ -12,16 +12,19 @@ export function ResumoTotais({ totais }: ResumoTotaisProps) {
   ];
 
   return (
-    <dl aria-label="Totais do orçamento" className="flex flex-col gap-1 rounded-md bg-navy/5 p-4 text-sm">
+    <dl
+      aria-label="Totais do orçamento"
+      className="flex flex-col gap-1.5 rounded-xl border border-border bg-secondary/60 p-4 text-sm"
+    >
       {linhas.map(({ rotulo, valor }) => (
         <div key={rotulo} className="flex justify-between gap-4">
-          <dt className="text-ink/70">{rotulo}</dt>
-          <dd>{valor}</dd>
+          <dt className="text-muted-foreground">{rotulo}</dt>
+          <dd className="font-medium tabular-nums text-ink">{valor}</dd>
         </div>
       ))}
-      <div className="mt-1 flex justify-between gap-4 border-t border-ink/10 pt-2 text-base font-bold text-navy">
+      <div className="mt-1 flex justify-between gap-4 border-t border-border pt-2 text-base font-bold text-navy">
         <dt>Total</dt>
-        <dd className={totais.valor_total < 0 ? "text-red-700" : undefined}>
+        <dd className={totais.valor_total < 0 ? "tabular-nums text-destructive" : "tabular-nums"}>
           {formatarReais(totais.valor_total)}
         </dd>
       </div>

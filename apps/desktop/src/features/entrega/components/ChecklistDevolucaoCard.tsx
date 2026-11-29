@@ -13,6 +13,7 @@ import { StatusOSBadge } from "@/components/StatusOSBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   extrairItensChecklistEntrada,
@@ -121,7 +122,7 @@ export function ChecklistDevolucaoCard({
               </dt>
               <dd className="mt-1 font-semibold text-ink">{ordem.cliente_nome}</dd>
               {ordem.cliente_whatsapp && (
-                <dd className="text-xs text-muted-foreground">{ordem.cliente_whatsapp}</dd>
+                <dd className="text-xs text-muted-foreground">{formatPhone(ordem.cliente_whatsapp)}</dd>
               )}
             </div>
 

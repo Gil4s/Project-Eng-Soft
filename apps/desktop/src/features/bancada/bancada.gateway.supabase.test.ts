@@ -121,10 +121,17 @@ describe("bancada.gateway.supabase", () => {
     const historicoQuery = criarMockQuery({ data: historicoEsperado, error: null });
 
     let chamadaOrdens = 0;
+    const checklistQuery = criarMockQuery({
+      data: { id: "chk-1", conferido_entrada_em: "2026-11-29T10:00:00.000Z" },
+      error: null,
+    });
     const from = vi.fn((tabela: string) => {
       if (tabela === "ordens_servico") {
         chamadaOrdens += 1;
         return chamadaOrdens === 1 ? buscaQuery : updateQuery;
+      }
+      if (tabela === "checklists_acessorios") {
+        return checklistQuery;
       }
       return historicoQuery;
     });

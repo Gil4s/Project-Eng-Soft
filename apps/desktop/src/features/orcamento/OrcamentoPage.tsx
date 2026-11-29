@@ -1,7 +1,11 @@
 import { STATUS_OS_LABEL } from "@costuraos/shared";
-import { LoaderCircle } from "lucide-react";
+import { CheckCircle2, FileText, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
+import { toast } from "sonner";
+import { StatusOSBadge } from "@/components/StatusOSBadge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { abrirLinkExterno } from "../../lib/abrirLinkExterno";
 import { EnvioWhatsApp } from "./components/EnvioWhatsApp";
 import { ListaOrdensOrcamento } from "./components/ListaOrdensOrcamento";
@@ -28,16 +32,17 @@ export function OrcamentoPage() {
   const selecionada = ordensQuery.data?.find((ordem) => ordem.id === selecionadaId) ?? null;
 
   return (
-    <section className="flex flex-col gap-6" aria-labelledby="orcamento-titulo">
-      <header className="flex flex-col gap-1">
-        <h1 id="orcamento-titulo" className="text-2xl font-bold text-navy">
-          Laudo e orçamento
-        </h1>
-        <p className="text-ink/80">Registre o diagnóstico, monte o orçamento e anote a decisão do cliente.</p>
-      </header>
-
-      <p aria-live="polite" className={mensagem ? "rounded-md bg-green/20 p-3 text-green-text" : "sr-only"}>
-        {mensagem}
+    <section className="flex flex-col gap-5" aria-label="Laudo e orçamento">
+      <p
+        aria-live="polite"
+        className={
+          mensagem
+            ? "flex items-center gap-2 rounded-xl border border-green/60 bg-green/15 px-4 py-3 text-sm font-medium text-green-text"
+            : "sr-only"
+        }
+      >
+        {mensagem && <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />}
+        <span>{mensagem}</span>
       </p>
 
       {ordensQuery.isPending ? (
@@ -48,7 +53,7 @@ export function OrcamentoPage() {
           onTentar={() => void ordensQuery.refetch()}
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
           <ListaOrdensOrcamento ordens={ordensQuery.data} selecionadaId={selecionadaId} />
 
           {selecionada ? (
@@ -57,17 +62,23 @@ export function OrcamentoPage() {
               ordem={selecionada}
               onConcluido={(texto, sairDaOrdem) => {
                 setMensagem(texto);
+                toast.success(texto);
                 if (sairDaOrdem) setSearchParams({});
               }}
             />
           ) : (
-            <p className="rounded-md border border-dashed border-ink/20 p-6 text-center text-ink/70">
-              {ordensQuery.data.length === 0
-                ? "Nenhuma OS em diagnóstico ou aguardando aprovação."
-                : selecionadaId
-                  ? "Essa OS não está mais nesta etapa. Escolha outra na lista."
-                  : "Escolha uma OS na lista para fazer o laudo e o orçamento."}
-            </p>
+            <Card>
+              <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+                <FileText className="size-8 text-navy/45" aria-hidden="true" />
+                <p className="text-sm font-medium text-navy">
+                  {ordensQuery.data.length === 0
+                    ? "Nenhuma OS em diagnóstico ou aguardando aprovação."
+                    : selecionadaId
+                      ? "Essa OS não está mais nesta etapa. Escolha outra na lista."
+                      : "Escolha uma OS na lista para fazer o laudo e o orçamento."}
+                </p>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}
@@ -131,70 +142,68 @@ function EditorOrcamento({ ordem, onConcluido }: EditorOrcamentoProps) {
     salvar.error ?? decidir.error ?? registrarEnvio.error ?? (erroAoAbrir ? new Error(erroAoAbrir) : null);
 
   return (
-    <article
-      aria-labelledby="ordem-titulo"
-      className="flex flex-col gap-6 rounded-lg border border-ink/10 bg-white p-6"
-    >
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="ordem-titulo" className="text-xl font-bold text-navy">
-            {ordem.numero_os}
-          </h2>
-          <span className="rounded bg-navy/10 px-2 py-0.5 text-sm text-navy">
-            {STATUS_OS_LABEL[ordem.status]}
-          </span>
-        </div>
-        <p>
-          <span className="font-medium">{ordem.cliente_nome}</span>
-          <span className="text-ink/70"> · {ordem.maquina}</span>
-        </p>
-        <p className="text-sm">
-          <span className="font-medium">Defeito relatado:</span> {ordem.defeito_relatado}
-        </p>
-      </header>
+    <Card>
+      <article aria-labelledby="ordem-titulo" className="flex flex-col gap-5">
+        <CardHeader className="border-b">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle id="ordem-titulo" className="font-mono text-lg font-bold text-navy">
+              {ordem.numero_os}
+            </CardTitle>
+            <StatusOSBadge status={ordem.status} />
+          </div>
+          <CardDescription className="text-sm text-ink">
+            <span className="font-semibold">{ordem.cliente_nome}</span>
+            <span className="text-muted-foreground"> · {ordem.maquina}</span>
+          </CardDescription>
+          <p className="mt-1 rounded-lg border border-border bg-paper px-3 py-2 text-xs text-ink">
+            <span className="font-semibold text-navy">Defeito relatado:</span> {ordem.defeito_relatado}
+          </p>
+        </CardHeader>
 
-      {erro && (
-        <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800">
-          Não foi possível concluir. {erro.message}
-        </p>
-      )}
+        <CardContent className="flex flex-col gap-5">
+          {erro && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
+              Não foi possível concluir. {erro.message}
+            </p>
+          )}
 
-      {orcamentoQuery.isPending ? (
-        <Carregando texto="Carregando o orçamento…" />
-      ) : orcamentoQuery.isError ? (
-        <ErroComRecarga
-          texto={`Não foi possível carregar o orçamento. ${orcamentoQuery.error.message}`}
-          onTentar={() => void orcamentoQuery.refetch()}
-        />
-      ) : (
-        <OrcamentoForm
-          // Recria o formulário quando o orçamento salvo muda (depois de salvar).
-          key={orcamentoQuery.dataUpdatedAt}
-          ordem={ordem}
-          orcamento={orcamentoQuery.data}
-          salvando={salvar.isPending}
-          registrandoDecisao={decidir.isPending}
-          onSalvar={handleSalvar}
-          onDecidir={handleDecidir}
-          renderEnvio={(temAlteracaoNaoSalva) => (
-            <EnvioWhatsApp
-              mensagem={mensagemQuery.data}
-              erroAoCarregar={mensagemQuery.error?.message ?? null}
-              bloqueado={temAlteracaoNaoSalva}
-              enviado={registrarEnvio.isSuccess}
-              onEnviar={handleEnviarWhatsApp}
+          {orcamentoQuery.isPending ? (
+            <Carregando texto="Carregando o orçamento…" />
+          ) : orcamentoQuery.isError ? (
+            <ErroComRecarga
+              texto={`Não foi possível carregar o orçamento. ${orcamentoQuery.error.message}`}
+              onTentar={() => void orcamentoQuery.refetch()}
+            />
+          ) : (
+            <OrcamentoForm
+              key={orcamentoQuery.dataUpdatedAt}
+              ordem={ordem}
+              orcamento={orcamentoQuery.data}
+              salvando={salvar.isPending}
+              registrandoDecisao={decidir.isPending}
+              onSalvar={handleSalvar}
+              onDecidir={handleDecidir}
+              renderEnvio={(temAlteracaoNaoSalva) => (
+                <EnvioWhatsApp
+                  mensagem={mensagemQuery.data}
+                  erroAoCarregar={mensagemQuery.error?.message ?? null}
+                  bloqueado={temAlteracaoNaoSalva}
+                  enviado={registrarEnvio.isSuccess}
+                  onEnviar={handleEnviarWhatsApp}
+                />
+              )}
             />
           )}
-        />
-      )}
-    </article>
+        </CardContent>
+      </article>
+    </Card>
   );
 }
 
 function Carregando({ texto }: { texto: string }) {
   return (
-    <p className="flex items-center gap-2 text-ink/70" role="status">
-      <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+    <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+      <LoaderCircle className="size-5 animate-spin text-navy motion-reduce:animate-none" aria-hidden="true" />
       {texto}
     </p>
   );
@@ -204,16 +213,12 @@ function ErroComRecarga({ texto, onTentar }: { texto: string; onTentar: () => vo
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-2 rounded-md border border-red-300 bg-red-50 p-4"
+      className="flex flex-col items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm"
     >
       <p className="text-red-800">{texto}</p>
-      <button
-        type="button"
-        onClick={onTentar}
-        className="rounded bg-navy px-3 py-1.5 text-paper hover:bg-navy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-      >
+      <Button type="button" size="sm" onClick={onTentar}>
         Tentar de novo
-      </button>
+      </Button>
     </div>
   );
 }

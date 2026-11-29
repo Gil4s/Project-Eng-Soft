@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TIPO_MAQUINA_LABEL, TIPO_TEMPO_LABEL } from "@costuraos/shared";
 import {
   AlertTriangle,
@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   MessageCircle,
   Printer,
+  RefreshCw,
   Wrench,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
@@ -25,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatarMinutos } from "@/features/bancada/bancada.model";
 import { extrairItensChecklistEntrada, formatarData, formatarMoeda } from "@/features/entrega/entrega.model";
 import { abrirLinkExterno } from "@/lib/abrirLinkExterno";
+import { formatPhone } from "@/lib/format";
 import { EtiquetaBalcaoDialog } from "./components/EtiquetaBalcaoDialog";
 import type { ChecklistEntradaInput, OrdemAbertaResumo } from "./ordens.gateway";
 import {
@@ -75,7 +77,7 @@ export interface OrdensPageProps {
 
 // Tela de Abertura de OS com Checklist de Acessórios e Triagem (CSU03, CSU04, RN01, RN02, RN05).
 export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqueta }: OrdensPageProps = {}) {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [clienteId, setClienteId] = useState(() => searchParams.get("clienteId") ?? "");
   const [equipamentoId, setEquipamentoId] = useState(() => searchParams.get("equipamentoId") ?? "");
   const [servicoId, setServicoId] = useState("");
@@ -87,11 +89,22 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
   const [ordemCriada, setOrdemCriada] = useState<OrdemAbertaResumo | null>(null);
   const [etiquetaAberta, setEtiquetaAberta] = useState(false);
 
-  const { data: clientes = [], isLoading: carregandoClientes } = useClientesAberturaOs();
-  const { data: equipamentos = [], isLoading: carregandoEquipamentos } = useEquipamentosCliente(clienteId);
-  const { data: servicos = [], isLoading: carregandoServicos } = useServicosAtivos();
+  const clientesQuery = useClientesAberturaOs();
+  const equipamentosQuery = useEquipamentosCliente(clienteId);
+  const servicosQuery = useServicosAtivos();
   const { data: lotacao } = useLotacaoAberturaOs();
   const abrirOrdem = useAbrirOrdem();
+
+  const clientes = clientesQuery.data ?? [];
+  const equipamentos = equipamentosQuery.data ?? [];
+  const servicos = servicosQuery.data ?? [];
+  const carregandoClientes = clientesQuery.isLoading;
+  const carregandoEquipamentos = equipamentosQuery.isLoading;
+  const carregandoServicos = servicosQuery.isLoading;
+
+  // Se o cliente tem exatamente uma máquina cadastrada e nenhuma foi escolhida, seleciona automaticamente.
+  const equipamentoEfetivoId =
+    equipamentoId || (equipamentos.length === 1 ? (equipamentos[0]?.id ?? "") : "");
 
   const servicoSelecionado = servicos.find((s) => s.id === servicoId) ?? null;
   const duracaoEfetiva = (() => {
@@ -100,7 +113,13 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
     return servicoSelecionado?.duracao_minutos ?? 0;
   })();
 
-  const { data: diaSugerido, isFetching: calculandoSugestao } = useSugestaoDiaBancada(duracaoEfetiva);
+  const [duracaoDebounced, setDuracaoDebounced] = useState(duracaoEfetiva);
+  useEffect(() => {
+    const timer = setTimeout(() => setDuracaoDebounced(duracaoEfetiva), 250);
+    return () => clearTimeout(timer);
+  }, [duracaoEfetiva]);
+
+  const { data: diaSugerido, isFetching: calculandoSugestao } = useSugestaoDiaBancada(duracaoDebounced);
   const previsaoEfetivaDia = previsaoDia || diaSugerido || "";
 
   function handleSelecionarCliente(novoClienteId: string) {
@@ -125,6 +144,8 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
     setChecklist(CHECKLIST_INICIAL);
     setChecklistConfirmado(false);
     setOrdemCriada(null);
+    setEtiquetaAberta(false);
+    setSearchParams({}, { replace: true });
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -132,7 +153,7 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
     try {
       const resultado = await abrirOrdem.mutateAsync({
         cliente_id: clienteId,
-        equipamento_id: equipamentoId,
+        equipamento_id: equipamentoEfetivoId,
         servico_id: servicoId,
         duracao_prevista_min: duracaoEfetiva > 0 ? duracaoEfetiva : undefined,
         previsao_entrega: previsaoEfetivaDia ? diaIsoParaTimestamp(previsaoEfetivaDia) : null,
@@ -164,112 +185,139 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
     const urlWa = numeroWa ? montarLinkWaMe(numeroWa, textoWa) : null;
 
     return (
-      <Card className="mx-auto max-w-2xl">
-        <CardHeader>
-          <div className="flex items-center gap-2 text-emerald-700">
-            <CheckCircle2 className="size-5" aria-hidden="true" />
-            <span className="text-sm font-semibold">Ordem de serviço aberta no balcão</span>
-          </div>
-          <CardTitle className="text-2xl">{ordemCriada.ordem.numero_os}</CardTitle>
-          <CardDescription>
-            Triagem aplicada ({TIPO_TEMPO_LABEL[ordemCriada.ordem.classificacao_tempo]} ·{" "}
-            {formatarMinutos(ordemCriada.ordem.duracao_prevista_min)}) e checklist de entrada gravado.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="flex flex-col gap-5">
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-paper p-4 text-sm sm:grid-cols-2">
-            <div>
-              <span className="text-xs text-muted-foreground">Cliente</span>
-              <p className="font-semibold text-ink">{ordemCriada.cliente_nome}</p>
+      <>
+        <Card className={etiquetaAberta ? "mx-auto max-w-2xl print:hidden" : "mx-auto max-w-2xl"}>
+          <CardHeader>
+            <div className="flex items-center gap-2 text-emerald-700">
+              <CheckCircle2 className="size-5" aria-hidden="true" />
+              <span className="text-sm font-semibold">Ordem de serviço aberta no balcão</span>
             </div>
-            <div>
-              <span className="text-xs text-muted-foreground">Máquina</span>
-              <p className="font-semibold text-ink">
-                {ordemCriada.maquina}
-                {ordemCriada.numero_serie ? ` · Série ${ordemCriada.numero_serie}` : ""}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-muted-foreground">Serviço da triagem</span>
-              <p className="font-medium text-ink">{ordemCriada.servico_nome}</p>
-            </div>
-            <div>
-              <span className="text-xs text-muted-foreground">Previsão de entrega</span>
-              <p className="font-medium text-ink">
-                {formatarData(ordemCriada.ordem.previsao_entrega) ?? "A definir na bancada"}
-              </p>
-            </div>
-          </div>
+            <CardTitle className="text-2xl">{ordemCriada.ordem.numero_os}</CardTitle>
+            <CardDescription>
+              Triagem aplicada ({TIPO_TEMPO_LABEL[ordemCriada.ordem.classificacao_tempo]} ·{" "}
+              {formatarMinutos(ordemCriada.ordem.duracao_prevista_min)}) e checklist de entrada gravado.
+            </CardDescription>
+          </CardHeader>
 
-          <div className="rounded-xl border border-border bg-white p-4 text-sm">
-            <p className="font-semibold text-navy">Acessórios conferidos na entrada (RN01)</p>
-            {itensChecklist.length === 0 ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                Apenas a máquina (nenhum acessório adicional marcado).
-              </p>
-            ) : (
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {itensChecklist.map((item) => (
-                  <li key={item.chave}>
-                    <Badge variant="secondary">
-                      {item.rotulo}
-                      {item.detalhe ? ` (${item.detalhe})` : ""}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <CardContent className="flex flex-col gap-5">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-paper p-4 text-sm sm:grid-cols-2">
+              <div>
+                <span className="text-xs text-muted-foreground">Cliente</span>
+                <p className="font-semibold text-ink">{ordemCriada.cliente_nome}</p>
+              </div>
+              <div>
+                <span className="text-xs text-muted-foreground">Máquina</span>
+                <p className="font-semibold text-ink">
+                  {ordemCriada.maquina}
+                  {ordemCriada.numero_serie ? ` · Série ${ordemCriada.numero_serie}` : ""}
+                </p>
+              </div>
+              <div>
+                <span className="text-xs text-muted-foreground">Serviço da triagem</span>
+                <p className="font-medium text-ink">{ordemCriada.servico_nome}</p>
+              </div>
+              <div>
+                <span className="text-xs text-muted-foreground">Previsão de entrega</span>
+                <p className="font-medium text-ink">
+                  {formatarData(ordemCriada.ordem.previsao_entrega) ?? "A definir na bancada"}
+                </p>
+              </div>
+            </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              onClick={() => {
-                if (onImprimirEtiqueta) {
-                  void onImprimirEtiqueta(ordemCriada);
-                } else {
-                  setEtiquetaAberta(true);
-                }
-              }}
-            >
-              <Printer className="size-4" aria-hidden="true" />
-              Imprimir etiqueta de balcão
-            </Button>
+            <div className="rounded-xl border border-border bg-white p-4 text-sm">
+              <p className="font-semibold text-navy">Acessórios conferidos na entrada (RN01)</p>
+              {itensChecklist.length === 0 ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Apenas a máquina (nenhum acessório adicional marcado).
+                </p>
+              ) : (
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {itensChecklist.map((item) => (
+                    <li key={item.chave}>
+                      <Badge variant="secondary">
+                        {item.rotulo}
+                        {item.detalhe ? ` (${item.detalhe})` : ""}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-            {urlWa && (
+            <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
-                variant="secondary"
                 onClick={() => {
-                  void onAbrirWhatsApp(urlWa);
+                  if (onImprimirEtiqueta) {
+                    void onImprimirEtiqueta(ordemCriada);
+                  } else {
+                    setEtiquetaAberta(true);
+                  }
                 }}
               >
-                <MessageCircle className="size-4" aria-hidden="true" />
-                Enviar comprovante no WhatsApp
+                <Printer className="size-4" aria-hidden="true" />
+                Imprimir etiqueta de balcão
               </Button>
-            )}
 
-            <Link
-              to="/bancada"
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              Ver na Bancada
-            </Link>
+              {urlWa && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    void onAbrirWhatsApp(urlWa);
+                  }}
+                >
+                  <MessageCircle className="size-4" aria-hidden="true" />
+                  Enviar comprovante no WhatsApp
+                </Button>
+              )}
 
-            <Button type="button" variant="ghost" onClick={resetarFormulario}>
-              Abrir nova OS
-            </Button>
-          </div>
-        </CardContent>
+              <Link
+                to="/bancada"
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                Ver na Bancada
+              </Link>
+
+              <Button type="button" variant="ghost" onClick={resetarFormulario}>
+                Abrir nova OS
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         <EtiquetaBalcaoDialog resumo={ordemCriada} open={etiquetaAberta} onOpenChange={setEtiquetaAberta} />
-      </Card>
+      </>
     );
   }
 
+  const erroCarregamento = clientesQuery.isError || equipamentosQuery.isError || servicosQuery.isError;
+
   return (
     <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+      {erroCarregamento && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+        >
+          <span>
+            Não foi possível carregar clientes, máquinas ou serviços. Verifique sua conexão e sessão.
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void clientesQuery.refetch();
+              void equipamentosQuery.refetch();
+              void servicosQuery.refetch();
+            }}
+          >
+            <RefreshCw className="size-3.5" aria-hidden="true" />
+            Tentar novamente
+          </Button>
+        </div>
+      )}
       {lotacao?.acima_do_limite && (
         <div
           role="alert"
@@ -320,7 +368,7 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
               <option value="">{carregandoClientes ? "Carregando clientes…" : "Selecione o cliente…"}</option>
               {clientes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.nome} ({c.whatsapp})
+                  {c.nome} ({formatPhone(c.whatsapp || c.telefone)})
                 </option>
               ))}
             </select>
@@ -338,7 +386,7 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
             </div>
             <select
               id="os-maquina"
-              value={equipamentoId}
+              value={equipamentoEfetivoId}
               onChange={(e) => setEquipamentoId(e.target.value)}
               required
               disabled={!clienteId || carregandoEquipamentos}

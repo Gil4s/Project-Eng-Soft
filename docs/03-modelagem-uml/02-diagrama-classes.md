@@ -16,3 +16,6 @@ O diagrama de classes reflete o núcleo do domínio (*Domain-Driven Design*) ind
    - A classe `HistoricoStatus` audita todas as transições com carimbo de tempo e identificação do técnico responsável.
 3. **Desacoplamento de Pagamento:**
    - A classe `Pagamento` encapsula a interação com provedores de cobrança, permitindo gerar cobranças e registrar conciliações sem poluir a entidade central de OS.
+4. **Catálogo e Capacidade (ADR-006):**
+   - A classe `Servico` é o catálogo configurável da oficina. A `OrdemServico` é triada pelo serviço escolhido e herda dele a modalidade de tempo e a duração prevista.
+   - A classe `ConfiguracaoOficina` guarda a capacidade da bancada e calcula a ocupação por dia, a sugestão de data e a lotação da oficina (RN05).

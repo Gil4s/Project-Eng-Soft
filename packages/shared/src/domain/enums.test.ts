@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATUS_OS, STATUS_OS_LABEL, TIPO_TEMPO } from "./enums";
+import { STATUS_OCUPA_BANCADA, STATUS_OS, STATUS_OS_LABEL, TIPO_TEMPO, TIPO_TEMPO_LABEL } from "./enums";
 
 describe("enums do domínio", () => {
   it("tem os 8 status da OS do schema.sql, com rótulo para cada um", () => {
@@ -9,7 +9,19 @@ describe("enums do domínio", () => {
     }
   });
 
-  it("só aceita as duas triagens de tempo (RN02)", () => {
+  it("só aceita as duas modalidades de triagem (RN02), com rótulo para cada uma", () => {
     expect(TIPO_TEMPO).toEqual(["rapido_40min", "complexo_4h"]);
+    for (const tipo of TIPO_TEMPO) {
+      expect(TIPO_TEMPO_LABEL[tipo]).toBeTruthy();
+    }
+  });
+
+  it("conta na agenda só as OS que ainda vão para a bancada (RF08)", () => {
+    expect(STATUS_OCUPA_BANCADA).not.toContain("pronta");
+    expect(STATUS_OCUPA_BANCADA).not.toContain("entregue");
+    expect(STATUS_OCUPA_BANCADA).not.toContain("recusada");
+    for (const status of STATUS_OCUPA_BANCADA) {
+      expect(STATUS_OS).toContain(status);
+    }
   });
 });

@@ -6,6 +6,21 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 Nada ainda.
 
+## [0.3.0] — 29/11/2026
+
+Operação completa de ponta a ponta conectada ao banco real do Supabase, com todas as telas funcionais do balcão e da oficina, impressão térmica de etiquetas e rate limit no portal público.
+
+### Adicionado
+
+- **Regras puras de domínio (`apps/desktop/src/application/`):** transições válidas de status (`RN03`, `RN04`), cálculo de orçamento com centavos exatos (`RF09`), mensagens e links `wa.me` para abertura de OS e orçamento (`RF10`) e geração sequencial única de número de OS (`RF05`).
+- **Gateways reais no Supabase + sessão e tempo real (`RF01`, `RF07`, `RF08`):** Bancada Kanban, Laudo/Orçamento e Entrega/Pagamento/Garantia conectados ao Supabase real, com guarda de autenticação, exibição do operador autenticado com botão Sair e sincronização em tempo real via `supabase_realtime` em `ordens_servico`.
+- **Catálogo de serviços e capacidade da bancada (`CSU12`, `RN02`, `RN05`):** cadastro, edição e ativação/desativação de serviços (sem exclusão para preservar histórico) e configuração da capacidade diária, limite físico, dias de funcionamento e fuso horário.
+- **Agenda do técnico ao vivo (`RF08`):** tela `/agenda` somente leitura com ocupação diária (`ocupacao_bancada`), lotação física (`lotacao_oficina`) e lista de ordens agendadas atualizadas em tempo real.
+- **Máquinas e histórico por número de série (`CSU02`, `RF03`, `RF14`):** busca, cadastro, edição, histórico completo de ordens/peças/laudos por máquina e atalho direto para abrir OS.
+- **Abertura de OS com checklist e triagem (`CSU03`, `CSU04`, `RF04`–`RF06`, `RN01`, `RN02`, `RN05`):** seleção de cliente, máquina e serviço ativo do catálogo, sugestão automática do dia na bancada (`sugerir_dia_bancada`), aviso de lotação, checklist obrigatório de acessórios na entrada e comprovante no WhatsApp.
+- **Etiqueta térmica de balcão (Rust/Tauri):** comandos nativos `gerar_etiqueta_termica` e `salvar_etiqueta_para_impressao` (`58 mm` / `80 mm`) com diálogo de pré-visualização, cópia, exportação `.txt` e impressão do sistema.
+- **Rate limit do portal público (`RNF04`):** migração `20261129000000_rate_limit_portal_publico.sql` limitando `consultar_os_publica` a 5 tentativas inválidas por IP (hash MD5) a cada 15 minutos, com resposta genérica.
+
 ## [0.2.0] — 29/11/2026
 
 Primeira integração completa dos módulos entregues pelos cinco integrantes na `develop`, publicada em `Gil4s/costuraos-releases` para atualização automática da equipe.

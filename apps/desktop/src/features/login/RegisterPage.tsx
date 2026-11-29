@@ -199,8 +199,8 @@ export function RegisterPage({ version, onSignUp, onVerifyCode, onResendCode }: 
                       E-mail enviado com sucesso
                     </p>
                     <p className="mt-1 text-muted-foreground">
-                      Digite o código de 6 dígitos recebido na mensagem (ou clique no link do e-mail e volte
-                      para entrar).
+                      Digite o código de 6 dígitos recebido no seu e-mail para ativar a conta e entrar direto
+                      no aplicativo.
                     </p>
                   </div>
 

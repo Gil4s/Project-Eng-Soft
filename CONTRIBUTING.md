@@ -157,7 +157,7 @@ npm version minor -w @costuraos/desktop --no-git-tag-version
 2. Atualize o `CHANGELOG.md` e a documentação consolidada (seção 5).
 3. A equipe testa o app a partir da `develop` (`npm run dev:desktop`). Só vai para a `main` o que passou nos testes.
 4. Abra o PR `develop → main` e faça o merge.
-5. O workflow **Release** gera o instalador do Windows e publica a versão no GitHub. Os apps já instalados avisam que há atualização e se atualizam sozinhos.
+5. O workflow **Release** gera o instalador do Windows, assina a atualização e publica a versão no repositório público [Gil4s/costuraos-releases](https://github.com/Gil4s/costuraos-releases), porque o código é privado (ADR-008). Os apps já instalados avisam que há atualização e se atualizam sozinhos.
 
 ## 7. Front end: pesquise antes de criar
 

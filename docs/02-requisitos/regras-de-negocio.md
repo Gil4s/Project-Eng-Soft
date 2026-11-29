@@ -12,9 +12,11 @@
 - No ato da entrega final ao cliente, o sistema deve exibir novamente os itens marcados na entrada para conferência mútua antes da baixa definitiva.
 
 ### RN02 — Triagem Obrigatória de Tempo Operacional
-- Toda OS deve ser tipificada em uma de duas categorias de tempo na abertura:
+- Toda OS deve receber, na abertura, um serviço do catálogo da oficina. Cada serviço pertence a uma de duas categorias de tempo:
   1. **Serviço Rápido (~40 min):** Ajustes de ponto, troca de agulha/lançadeira, regulagem de tensão, lubrificação preventiva e limpeza superficial. Prazo padrão de entrega: até 24 horas.
   2. **Serviço Complexo (~4 horas):** Problemas eletrônicos em placas-mãe, sincronismo de cabeçote de bordadeiras computadorizadas, substituição de motores, peças sob encomenda. Prazo balizado pela chegada de insumos.
+- A OS herda do serviço a categoria e a duração estimada. O operador pode ajustar a duração prevista daquela OS; a categoria sempre segue o serviço.
+- Serviço inativo não pode ser usado em OS nova. Serviço já usado em alguma OS não pode ser excluído, só desativado.
 
 ### RN03 — Aprovação Prévia de Orçamento
 - A OS não pode assumir o status `Em Bancada` (execução do reparo) sem que o cliente tenha aprovado formalmente os valores orçados (serviço + peças).
@@ -24,7 +26,10 @@
 - Caso o técnico identifique a necessidade de componente não disponível no estoque da oficina, a OS pode transicionar para o sub-estado `Aguardando Peça`. O relógio de SLA de execução é congelado para efeito de métricas de produtividade.
 
 ### RN05 — Limite de Capacidade Física de Bancada
-- O painel Kanban deve monitorar o total de máquinas simultâneas em bancada de trabalho ativo. Ao atingir o limite configurado (ex: 8 máquinas simultâneas), um aviso âmbar/alerta deve orientar o operador a priorizar OSs em estágio final antes de aceitar novas entradas complexas.
+- A capacidade é controlada em duas medidas, ambas configuráveis pela oficina:
+  1. **Tempo de bancada por dia** (ex.: 8 horas): a agenda soma a duração prevista das OS que ainda vão para a bancada no dia da previsão de entrega. Na abertura, o sistema sugere o primeiro dia de funcionamento com espaço para o serviço escolhido.
+  2. **Espaço físico** (ex.: 8 máquinas simultâneas): conta as máquinas que ainda estão na oficina, inclusive as prontas à espera do cliente.
+- Ao atingir qualquer um dos limites, um aviso âmbar deve orientar o operador a priorizar OSs em estágio final antes de aceitar novas entradas complexas. O aviso não impede a abertura: o balcão decide.
 
 ### RN06 — Garantia Legal de 90 Dias
 - Todo serviço concluído e liquidado goza de garantia legal obrigatória de 90 (noventa) dias a contar da data de retirada (artigo 26, II, da Lei nº 8.078/1990 — Código de Defesa do Consumidor).

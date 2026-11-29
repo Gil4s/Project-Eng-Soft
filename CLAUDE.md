@@ -12,7 +12,7 @@
 
 O **CosturaOS** é um sistema projetado para solucionar os gargalos operacionais reais da oficina mecânica de máquinas de costura do pai de um dos integrantes (Roniere):
 - **Extravio de Acessórios:** Clientes deixam pedais de reostato, cabos de força, caixas de bobina, calcadores especiais e bastidores de bordar. O sistema exige **Checklist Digital Obrigatório** na entrada e na devolução.
-- **Triagem de Tempo:** Separação explícita entre reparos rápidos de regulagem e lubrificação (~40 min) e manutenções complexas em máquinas eletrônicas/bordadeiras (~4 horas).
+- **Triagem de Tempo:** Separação explícita entre reparos rápidos de regulagem e lubrificação (~40 min) e manutenções complexas em máquinas eletrônicas/bordadeiras (~4 horas). A triagem vem do catálogo de serviços da oficina: cada serviço tem modalidade e duração própria, e a agenda soma as durações para controlar a capacidade da bancada por dia (ADR-006).
 - **Gargalo de Atendimento:** Portal Público Web responsivo onde o cliente consulta o status da OS pelo celular (OS + 4 últimos dígitos do telefone), eliminando interrupções no balcão em mais de 70%.
 - **Orçamentos Ágeis:** Disparo de laudo e orçamento detalhado (serviço + peças) diretamente para o WhatsApp do cliente.
 - **Segurança Jurídica:** Emissão de Termo de Garantia formal de 90 dias (CDC art. 26) com comprovante digital.
@@ -63,6 +63,6 @@ Toda a documentação do projeto está estruturada na pasta `docs/`:
 
 ## 5. Como Guiar e Operar no Projeto
 
-1. **Sempre respeite as regras de negócio:** Nunca crie telas de OS sem o checklist de acessórios ou sem a triagem de tempo (40min vs 4h).
+1. **Sempre respeite as regras de negócio:** Nunca crie telas de OS sem o checklist de acessórios ou sem a escolha do serviço do catálogo, que define a triagem de tempo (40min vs 4h) e a duração prevista.
 2. **Git Workflow:** Conventional Commits em inglês, sem nenhuma marca de IA (`Co-Authored-By` de ferramenta é recusado pelo hook e pelo CI). Cada integrante trabalha na sua `dev/<nome>` e abre PR para a `develop`; `main` e `develop` são protegidas. Regras completas em `CONTRIBUTING.md`, divisão em `TEAM.md`, ambiente em `SETUP.md`.
 3. **Modelagem no Lucidchart:** Consulte o prompt em `docs/07-prompts-ia/CLAUDE_LUCIDCHART_PROMPT.md` para gerar os 5 diagramas UML na ferramenta oficial da disciplina.

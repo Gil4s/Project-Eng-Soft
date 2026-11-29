@@ -59,12 +59,15 @@ Isso instala as dependências dos três pacotes e ativa o **hook de commit**, qu
 
 ## 5. Configurar o banco (Supabase)
 
-Copie os exemplos e preencha com os dados que o Guilherme vai passar no grupo (**nunca** commite o `.env`):
+O banco é um só, o projeto `costuraos` no Supabase, já com as tabelas, o catálogo de serviços e os dados de demonstração. Copie os exemplos e preencha com as duas linhas que o Guilherme manda por e-mail (**nunca** commite o `.env`):
 
 ```bash
 cp apps/desktop/.env.example apps/desktop/.env
 cp apps/portal/.env.example apps/portal/.env
 ```
+
+- **Login de teste:** todos usam a mesma conta, `teste@example.com`. A senha vem no mesmo e-mail. Não existe cadastro público de usuários.
+- **Dados de demonstração:** clientes, máquinas e OS fictícios (OS de 9001 a 9009). No portal, teste com `OS-2026-9001` e os dígitos `1234`. Para recriar com datas atualizadas, o Guilherme roda `supabase/seed/demo.sql`.
 
 ## 6. Conferir o ambiente
 
@@ -82,6 +85,13 @@ Tudo precisa aparecer como `OK`. Se algo aparecer como `FALTA`, a própria saíd
 | `npm run dev:desktop:web` | O mesmo app no navegador (http://localhost:1420), sem o Rust. Bom para mexer só em tela. |
 | `npm run dev:portal` | O portal do cliente no navegador (http://localhost:5173). |
 | `npm run check` | Tipos, lint, testes e formatação: o mesmo que o CI roda no PR. |
+
+## 8. Testar o app instalado
+
+Quem só quer usar o app, sem programar, instala a última versão publicada em https://github.com/Gil4s/costuraos-releases/releases/latest (arquivo `CosturaOS_<versão>_x64-setup.exe`).
+
+- Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais informações" e depois em "Executar assim mesmo". O aviso aparece porque o instalador ainda não tem certificado de editor pago.
+- Ao abrir, o app procura uma versão nova. Se houver, ele pergunta se pode atualizar e reinicia sozinho já na versão nova.
 
 ## Problemas comuns
 

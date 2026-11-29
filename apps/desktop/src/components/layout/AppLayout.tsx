@@ -17,13 +17,14 @@ interface AppLayoutProps {
   routes: AppRouteItem[];
   headerActions?: ReactNode;
   hideChrome?: boolean;
+  version?: string;
   children: ReactNode;
 }
 
 const SECTION_ORDER: AppRouteSection[] = ["Entrada", "Oficina", "Saída", "Acesso"];
 
 // Layout base do app do balcão: menu lateral + cabeçalho com a paleta da UFERSA.
-export function AppLayout({ routes, headerActions, hideChrome = false, children }: AppLayoutProps) {
+export function AppLayout({ routes, headerActions, hideChrome = false, version, children }: AppLayoutProps) {
   const location = useLocation();
   const activeRoute = routes.find((route) => location.pathname === route.path);
 
@@ -80,7 +81,9 @@ export function AppLayout({ routes, headerActions, hideChrome = false, children 
           ))}
         </nav>
 
-        <div className="border-t border-white/10 px-5 py-3 text-xs text-paper/60">Balcão · Desktop</div>
+        <div className="border-t border-white/10 px-5 py-3 text-xs text-paper/60">
+          Balcão · Desktop{version ? ` · v${version}` : ""}
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

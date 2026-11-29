@@ -41,13 +41,19 @@ export function OrdemCartao({
       aria-labelledby={tituloId}
       aria-busy={movendo}
       className={cn(
-        "flex flex-col gap-2.5 rounded-xl border bg-card p-3.5 shadow-xs transition-[border-color,opacity] duration-150",
-        atrasada ? "border-red-300 bg-red-50/25" : "border-border hover:border-navy/30",
+        "flex flex-col gap-2.5 rounded-xl border border-l-[3px] bg-card p-3.5 shadow-2xs transition-[border-color,box-shadow,transform,opacity] duration-150 hover:shadow-sm",
+        atrasada
+          ? "border-red-300 border-l-red-500 bg-red-50/30"
+          : ordem.status === "pronta"
+            ? "border-border border-l-emerald-500 hover:border-emerald-300"
+            : ordem.classificacao_tempo === "rapido_40min"
+              ? "border-border border-l-green-text hover:border-navy/35"
+              : "border-border border-l-navy hover:border-navy/40",
         movendo && "opacity-60",
       )}
     >
       <header className="flex items-start justify-between gap-2">
-        <h3 id={tituloId} className="font-mono text-sm font-bold text-navy">
+        <h3 id={tituloId} className="font-mono text-sm font-bold tracking-tight text-navy tabular-nums">
           {ordem.numero_os}
         </h3>
         <span

@@ -439,3 +439,11 @@ REVOKE ALL ON FUNCTION preencher_triagem_pelo_servico() FROM PUBLIC, anon, authe
 GRANT EXECUTE ON FUNCTION ocupacao_bancada(DATE, INT) TO authenticated;
 GRANT EXECUTE ON FUNCTION sugerir_dia_bancada(INT, DATE) TO authenticated;
 GRANT EXECUTE ON FUNCTION lotacao_oficina() TO authenticated;
+
+-- 12. CADASTRO DE OPERADORES COM CÓDIGO DE CONVITE (RF01 / RNF04)
+-- Ver migração supabase/migrations/20261129150000_cadastro_operadores_convite.sql:
+-- - `perfis_operadores`: registra nome e e-mail dos operadores vinculados a `auth.users` via trigger.
+-- - `convites_cadastro` e `convite_tentativas`: tabelas privadas (RLS sem acesso público) que guardam
+--   o hash SHA-256 do código de convite da oficina e limitam tentativas inválidas (5 / 15 min por IP).
+-- - Funções `validar_convite_cadastro(p_codigo)` (anon/authenticated), `status_convite_cadastro()` e
+--   `definir_convite_cadastro(p_novo_codigo, p_rotulo)` (authenticated).

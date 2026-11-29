@@ -12,6 +12,7 @@ Ele é atualizado depois de cada reunião.
 | Documento | Conteúdo |
 |---|---|
 | Este arquivo | Linha do tempo, reuniões, treinamento e tecnologias |
+| [`alinhamento-v0.6.0.md`](alinhamento-v0.6.0.md) | Divisão de tarefas da `v0.6.0` por integrante, branches, cards no Trello e ordem de PRs |
 | [`treinamento-git-flow.md`](treinamento-git-flow.md) | Material do treinamento: branches, ciclo de um card, testes e correção urgente |
 | [`atas/`](atas/) | Uma ata por reunião, no [modelo](atas/modelo.md) |
 
@@ -36,7 +37,8 @@ Cada etapa aponta para algo que pode ser conferido: commit, PR, card ou document
 | 29/11/2026 | Sistema completo no Supabase (`v0.3.0`) | Gateways reais no Supabase (Bancada, Orçamento, Entrega), sessão autenticada e Realtime, Catálogo de Serviços e Capacidade (`CSU12`), Agenda do técnico ao vivo (`RF08`), Máquinas + Histórico (`CSU02`/`RF14`), Abrir OS com Checklist e Triagem (`CSU03`/`CSU04`), etiqueta térmica em Rust e rate limit do portal público (`RNF04`). | [PR #12](https://github.com/Gil4s/Project-Eng-Soft/pull/12); `costuraos-releases` `v0.3.0` |
 | 29/11/2026 | Lapidação de UX, auth e responsividade (`v0.3.1`) | `AuthProvider` sem corrida de login, tela de login redesenhada, sidebar/drawer responsivo, busca e máscaras de clientes, edição de clientes, validação RN01 na bancada, visual `shadcn/ui` unificado e fluxos diretos entre todas as telas. | [PR #13](https://github.com/Gil4s/Project-Eng-Soft/pull/13); `costuraos-releases` `v0.3.1` |
 | 29/11/2026 | Janela própria, atualizações, cadastro com convite e instalador (`v0.4.0`) | Janela desktop própria sem piscar no Windows, fluxo proprietário de atualizações com progresso por etapas, modal de novidades pós-atualização, tela de cadastro com convite e confirmação por e-mail e instalador NSIS com identidade CosturaOS. | [PR #14](https://github.com/Gil4s/Project-Eng-Soft/pull/14), merge `a130617`; `costuraos-releases` `v0.4.0` |
-| 29/11/2026 | Barra superior, card sintetizado e portal na Vercel (`v0.5.0`) | Barra superior operacional no desktop (com resumo ao vivo e menu limpo), card sintetizado de atualizações/novidades, portal web mobile-first com agenda online (cliente + operário) e cadastro por e-mail publicado na Vercel. | `dev/guilherme` → `develop`; `costuraos-releases` `v0.5.0`; Vercel |
+| 29/11/2026 | Barra superior, card sintetizado e portal na Vercel (`v0.5.0`) | Barra superior operacional no desktop (com resumo ao vivo e menu limpo), card sintetizado de atualizações/novidades, portal web mobile-first com agenda online (cliente + operário) e cadastro por e-mail publicado na Vercel (`costuraos-portal.vercel.app`) com SMTP customizado e OTP de 6 dígitos. | [PR #15](https://github.com/Gil4s/Project-Eng-Soft/pull/15), [PR #16](https://github.com/Gil4s/Project-Eng-Soft/pull/16); `costuraos-releases` `v0.5.0`; Vercel |
+| 29/11/2026 | Alinhamento e divisão da `v0.6.0` | Definição da simplificação da Bancada (4 colunas + modal Abrir Serviço), Agenda em Calendário Mapa de Calor + 3 Próximas Entregas e janela desktop fixa (`1080×680`), com 5 cards atribuídos no Trello e branches `dev/*` sincronizadas. | [`alinhamento-v0.6.0.md`](alinhamento-v0.6.0.md); Trello |
 
 ## 2. Reuniões
 
@@ -92,7 +94,7 @@ O treinamento de um integrante está concluído quando ele:
 | Supabase (PostgreSQL, Auth e RLS) | Banco central do app e do portal | `supabase/migrations/`, `packages/shared/` | ADR-002 |
 | WhatsApp por link `wa.me` | Comprovante de abertura, orçamento e termo de garantia | `apps/desktop/src/application/whatsappMessage.ts` | ADR-004 |
 | Mercado Pago, modo Sandbox | PIX (QR Code SVG) e cartão em ambiente de teste | `apps/desktop/src/features/entrega/` | ADR-005 |
-| Vercel | Publicação do portal do cliente | A configurar | [Arquitetura](../05-arquitetura/arquitetura-sistema.md) |
+| Vercel | Publicação do portal do cliente e agenda online | `https://costuraos-portal.vercel.app` (`apps/portal/`) | [Arquitetura](../05-arquitetura/arquitetura-sistema.md) |
 
 ### Qualidade e entrega
 

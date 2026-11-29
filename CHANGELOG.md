@@ -6,6 +6,18 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 Nada ainda.
 
+## [0.3.1] — 29/11/2026
+
+Lapidação de autenticação, layout responsivo, formatação de dados, visual unificado em `shadcn/ui` e fluxos diretos entre todas as telas do balcão.
+
+### Corrigido
+
+- **Autenticação e Login (`AuthProvider`, `LoginPage`):** eliminada a condição de corrida entre `signInWithPassword` e `onAuthStateChange`; erros de credenciais, rede e excesso de tentativas agora são diferenciados; tela de login redesenhada com identidade CosturaOS, botão mostrar/ocultar senha e opção lembrar e-mail.
+- **Responsividade (`AppLayout`):** sidebar fixa sticky no desktop (`lg+`) e menu drawer deslizante em telas compactas/mobile com fechamento por backdrop e tecla `Escape`, sem duplicação de botões acessíveis.
+- **Busca e formatação de Clientes (`ClientesPage`, `ClienteForm`, `clientesApi`, `format.ts`):** corrigida a busca numérica para encontrar telefones salvos com ou sem máscara; adicionadas máscaras progressivas de telefone e CPF/CNPJ, edição de cliente, invalidação cruzada de cache e atalhos diretos para Máquinas e Abrir OS.
+- **Bancada e RN01 (`BancadaPage`, `OrdemCartao`, `bancada.gateway.supabase.ts`):** validação de checklist de entrada na transição `Recebida → Em Diagnóstico`; removidos títulos duplicados; adicionados filtros rápidos, busca, duração sem arredondamento distorcido e links diretos para `/orcamento?os=...` e `/entrega?os=...`.
+- **Orçamento, Entrega, Máquinas, Abrir OS, Serviços e Agenda:** visual unificado em `shadcn/ui`, pré-seleção de OS por `?os=` na Entrega, filtro `?busca=` em Máquinas, auto-seleção de máquina única + debounce na sugestão de dia + impressão isolada da etiqueta térmica em Abrir OS, formatação de WhatsApp/CPF em todos os cartões e links diretos na Agenda.
+
 ## [0.3.0] — 29/11/2026
 
 Operação completa de ponta a ponta conectada ao banco real do Supabase, com todas as telas funcionais do balcão e da oficina, impressão térmica de etiquetas e rate limit no portal público.

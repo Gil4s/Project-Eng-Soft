@@ -22,8 +22,8 @@ O cronograma foi alinhado ao calendário oficial da UFERSA 2026.2, preservando f
 | **Marco `v0.3.0` e `v0.3.1` (Operação Real no Supabase)** | 29/11/2026 | Gateways reais, etiqueta térmica em Rust, rate limit no portal (`RNF04`), auth sem corrida e refinamento responsivo (`PR #12`–`#13`) | Concluído |
 | **Marco `v0.4.0` (Janela Própria, Cadastro e Instalador)** | 29/11/2026 | Instalador NSIS com marca CosturaOS, janela própria sem piscar, fluxo proprietário de atualizações/novidades e cadastro por convite (`PR #14`) | Concluído |
 | **Marco `v0.5.0` (Barra Superior e Portal na Vercel)** | 29/11/2026 | Barra operacional superior, card sintetizado de atualizações, portal mobile-first com Agenda Online publicado em `costuraos-portal.vercel.app`, SMTP customizado e OTP de 6 dígitos (`PR #15`–`#16`) | Concluído |
-| **Marco `v0.6.0` (Simplificação de Balcão e Agenda Mapa de Calor)** | 29/11 a 01/12/2026 | Onda 1 (Back end: janela travada, `1080×680`, agenda mensal, mapa de calor, fila das 3 próximas entregas e modelo de 4 colunas — `PR #17`–`#18`) concluída; Onda 2/3 (Front end: modal `Abrir Serviço`, Bancada 4 colunas, header limpo e Calendário Mapa de Calor) em andamento | Em andamento |
-| **Consolidação Final (`develop → main` · Docs v4.0)** | 01/12/2026 | Revisão final, documentação consolidada v4.0 e apresentação da Unidade III | Previsto |
+| **Marco `v0.6.0` (Simplificação de Balcão e Agenda Mapa de Calor)** | 29/11/2026 | Janela desktop travada (`1080×680`), barra superior limpa, Bancada em 4 colunas, modal `Abrir Serviço`, Agenda Mapa de Calor + 3 Próximas Entregas e release assinada `v0.6.0` (`PR #17`–`#20`) | Concluído |
+| **Consolidação Final (`develop → main` · `v1.0.0` · Docs v4.0)** | 29/11/2026 | Documentação consolidada v4.0 (Word + PDFs), promoção oficial `develop → main`, release `v1.0.0` assinada e entrega pronta para apresentação (`01/12/2026`) | Concluído |
 | **Fim das Aulas Regulares (UFERSA 2026.2)** | 07/12/2026 | Encerramento oficial do período letivo | Referência |
 | **Exames Finais / Recuperação** | 08/12 a 15/12/2026 | Período livre de entregas da equipe | Referência |
 
@@ -51,8 +51,9 @@ gantt
     section Unidade III (Kanban Contínuo)
     Base Monorepo, Trello e Supabase     :done, 2026-11-20, 2026-11-22
     Integração Equipe e Operação (v0.2-v0.5) :done, 2026-11-23, 2026-11-29
-    Simplificação Balcão e Agenda (v0.6) :active, 2026-11-29, 2026-12-01
+    Simplificação Balcão e Agenda (v0.6) :done, 2026-11-29, 2026-11-30
     section Fechamento Acadêmico
-    Release Final na main e Apresentação :milestone, 2026-12-01, 1d
+    Release v1.0.0 na main e Docs v4.0   :done, milestone, 2026-11-29, 1d
+    Apresentação Final da Unidade III    :milestone, 2026-12-01, 1d
     Margem até Fim das Aulas             :2026-12-02, 2026-12-07
 ```

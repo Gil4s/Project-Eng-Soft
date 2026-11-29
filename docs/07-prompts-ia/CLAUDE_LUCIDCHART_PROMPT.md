@@ -3,7 +3,7 @@
 
 > **Como usar:** Copie todo o conteúdo abaixo e cole diretamente na conversa com o **Claude** (que já possui a ferramenta/integração do Lucidchart ativa).
 
-```markdown
+````markdown
 Olá, Claude! Você está atuando como Arquiteto de Software e Especialista em Modelagem UML para o projeto acadêmico **CosturaOS** na disciplina de **Engenharia de Software (UFERSA 2026.2)**.
 
 O Tech Lead e Arquiteto do projeto é **Guilherme Silva Aguiar (Gil)**.
@@ -475,4 +475,4 @@ os ||..o{ pg : "gera"
 
 ### Ação Esperada:
 Por favor, gere e organize os 5 diagramas nas abas correspondentes no documento do Lucidchart, formate as cores conforme a paleta e me envie o link de visualização e edição direta do Lucidchart!
-```
+````

@@ -11,15 +11,22 @@ export interface WindowFrameProps {
   version: string;
   contextLabel?: string | null;
   titlebarActions?: ReactNode;
+  onOpenAbout?: () => void;
   children: ReactNode;
 }
 
 /**
  * Moldura desktop do CosturaOS:
  * - No Tauri (Windows): remove a barra nativa, prepara a janela sem piscar e exibe a barra própria.
- * - No navegador (desenvolvimento web): entrega o conteúdo sem controles falsos de janela.
+ * - No navegador (desenvolvimento web): entrega o conteúdo em viewport travado sem controles falsos de janela.
  */
-export function WindowFrame({ version, contextLabel, titlebarActions, children }: WindowFrameProps) {
+export function WindowFrame({
+  version,
+  contextLabel,
+  titlebarActions,
+  onOpenAbout,
+  children,
+}: WindowFrameProps) {
   const [customBar, setCustomBar] = useState(false);
   const [maximized, setMaximized] = useState(true);
   const [focused, setFocused] = useState(true);
@@ -78,16 +85,21 @@ export function WindowFrame({ version, contextLabel, titlebarActions, children }
   }, []);
 
   if (!customBar) {
-    return <div className="flex min-h-dvh flex-col bg-paper">{children}</div>;
+    return (
+      <div className="flex h-dvh w-screen flex-col overflow-hidden bg-paper print:h-auto print:w-auto print:overflow-visible">
+        {children}
+      </div>
+    );
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-clip bg-paper">
+    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-paper print:h-auto print:w-auto print:overflow-visible">
       <DesktopTitlebar
         version={version}
         contextLabel={contextLabel}
         maximized={maximized}
         focused={focused}
+        onOpenAbout={onOpenAbout}
         onMinimize={() => {
           void getCurrentWindow().minimize();
         }}
@@ -99,7 +111,7 @@ export function WindowFrame({ version, contextLabel, titlebarActions, children }
         }}
         actions={titlebarActions}
       />
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden print:overflow-visible">{children}</div>
     </div>
   );
 }

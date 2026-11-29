@@ -9,4 +9,17 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)/ },
+            { name: "supabase", test: /node_modules[\\/]@supabase/ },
+            { name: "zod", test: /node_modules[\\/]zod/ },
+          ],
+        },
+      },
+    },
+  },
 });

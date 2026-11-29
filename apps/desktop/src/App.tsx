@@ -1,15 +1,23 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { isTauri } from "@tauri-apps/api/core";
 import { LoaderCircle } from "lucide-react";
 import { useEffect } from "react";
-import { HashRouter, Navigate, Route, Routes } from "react-router";
+import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
+import { WindowFrame } from "@/components/window/WindowFrame";
 import { LoginPage } from "@/features/login/LoginPage";
+import { RegisterPage } from "@/features/login/RegisterPage";
+import { UpdateAvailableDialog } from "@/features/updates/UpdateAvailableDialog";
+import { UpdateIndicator } from "@/features/updates/UpdateIndicator";
+import { UpdateProvider } from "@/features/updates/UpdateProvider";
+import { UpdatesAndAboutDialog } from "@/features/updates/UpdatesAndAboutDialog";
+import { WhatsNewDialog } from "@/features/updates/WhatsNewDialog";
+import { useUpdates } from "@/features/updates/updateContext";
 import { AuthProvider } from "@/infrastructure/AuthProvider";
 import { useAuth } from "@/infrastructure/authContext";
 import { getSupabaseClient, isSupabaseConfigured } from "@/infrastructure/supabase";
-import { checkForUpdates } from "@/infrastructure/updater";
 import { routes } from "@/routes";
 
 const queryClient = new QueryClient({
@@ -48,9 +56,19 @@ function RealtimeOrdensSync({ ativo }: { ativo: boolean }) {
   return null;
 }
 
+function useWindowContextLabel(): string {
+  const location = useLocation();
+  if (location.pathname === "/cadastro") return "Criar conta";
+  const found = routes.find((route) => route.path === location.pathname);
+  return found?.label ?? "CosturaOS";
+}
+
 function AppShell() {
   const { status, userEmail, signOut } = useAuth();
+  const { openPanel } = useUpdates();
   const qc = useQueryClient();
+  const contextLabel = useWindowContextLabel();
+  const runningInTauri = isTauri();
 
   async function handleSignOut() {
     await signOut();
@@ -58,9 +76,11 @@ function AppShell() {
     toast.info("Sessão encerrada.");
   }
 
+  let content: React.ReactNode;
+
   if (status === "loading") {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper text-sm text-muted-foreground">
+    content = (
+      <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-3 bg-paper text-sm text-muted-foreground">
         <LoaderCircle
           className="size-6 animate-spin text-navy motion-reduce:animate-none"
           aria-hidden="true"
@@ -68,11 +88,9 @@ function AppShell() {
         <span>Verificando sessão da oficina…</span>
       </main>
     );
-  }
-
-  if (status === "unconfigured") {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-paper p-6 text-ink">
+  } else if (status === "unconfigured") {
+    content = (
+      <main className="flex min-h-full flex-1 items-center justify-center bg-paper p-6 text-ink">
         <div className="max-w-md rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950 shadow-xs">
           <p className="font-semibold">Banco de dados não configurado</p>
           <p className="mt-1">
@@ -82,58 +100,72 @@ function AppShell() {
         </div>
       </main>
     );
-  }
-
-  if (status === "unauthenticated") {
-    return (
+  } else if (status === "unauthenticated") {
+    content = (
       <AppLayout routes={routes} hideChrome>
         <Routes>
           <Route path="/login" element={<LoginPage version={__APP_VERSION__} />} />
+          <Route path="/cadastro" element={<RegisterPage version={__APP_VERSION__} />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </AppLayout>
     );
+  } else {
+    const rotasAutenticadas = routes.filter((route) => route.path !== "/login");
+    content = (
+      <>
+        <RealtimeOrdensSync ativo />
+        <AppLayout
+          routes={rotasAutenticadas}
+          version={__APP_VERSION__}
+          userEmail={userEmail}
+          onOpenUpdates={openPanel}
+          headerActions={!runningInTauri ? <UpdateIndicator variant="header" /> : undefined}
+          onSignOut={() => {
+            void handleSignOut();
+          }}
+        >
+          <Routes>
+            {rotasAutenticadas.map((route) => (
+              <Route key={route.path} path={route.path} element={route.element} />
+            ))}
+            <Route path="/login" element={<Navigate to="/bancada" replace />} />
+            <Route path="/cadastro" element={<Navigate to="/bancada" replace />} />
+            <Route path="*" element={<Navigate to="/bancada" replace />} />
+          </Routes>
+        </AppLayout>
+      </>
+    );
   }
 
-  const rotasAutenticadas = routes.filter((route) => route.path !== "/login");
+  const authenticated = status === "authenticated";
 
   return (
-    <>
-      <RealtimeOrdensSync ativo />
-      <AppLayout
-        routes={rotasAutenticadas}
-        version={__APP_VERSION__}
-        userEmail={userEmail}
-        onSignOut={() => {
-          void handleSignOut();
-        }}
-      >
-        <Routes>
-          {rotasAutenticadas.map((route) => (
-            <Route key={route.path} path={route.path} element={route.element} />
-          ))}
-          <Route path="/login" element={<Navigate to="/bancada" replace />} />
-          <Route path="*" element={<Navigate to="/bancada" replace />} />
-        </Routes>
-      </AppLayout>
-    </>
+    <WindowFrame
+      version={__APP_VERSION__}
+      contextLabel={contextLabel}
+      titlebarActions={<UpdateIndicator variant="titlebar" />}
+    >
+      {content}
+      <UpdateAvailableDialog authenticated={authenticated} />
+      <UpdatesAndAboutDialog />
+      <WhatsNewDialog version={__APP_VERSION__} authenticated={authenticated} />
+    </WindowFrame>
   );
 }
 
 // HashRouter porque o app instalado é servido pelo Tauri sem servidor de rotas.
 export default function App() {
-  useEffect(() => {
-    void checkForUpdates();
-  }, []);
-
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <HashRouter>
-          <AppShell />
-          <Toaster position="top-right" richColors closeButton />
-        </HashRouter>
-      </AuthProvider>
+      <UpdateProvider version={__APP_VERSION__}>
+        <AuthProvider>
+          <HashRouter>
+            <AppShell />
+            <Toaster position="top-right" richColors closeButton />
+          </HashRouter>
+        </AuthProvider>
+      </UpdateProvider>
     </QueryClientProvider>
   );
 }

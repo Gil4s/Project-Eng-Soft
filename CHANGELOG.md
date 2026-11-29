@@ -6,6 +6,19 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 Nada ainda.
 
+## [0.4.0] — 29/11/2026
+
+Janela desktop própria sem piscar no Windows, fluxo proprietário de atualizações com progresso por etapas, modal de novidades pós-atualização, tela de cadastro com convite + confirmação por e-mail e instalador NSIS personalizado com a identidade visual do CosturaOS.
+
+### Adicionado
+
+- **Instalador NSIS sintetizado (`apps/desktop/src-tauri/windows/nsis/`, `scripts/gerar-imagens-instalador.ps1`):** imagens BMP 24 bits próprias do CosturaOS (`lateral.bmp` 164×314 e `cabecalho.bmp` 150×57), tradução revisada `PortugueseBR.nsh`, metadados do bundle, `installMode: "currentUser"`, `compression: "lzma"`, `allowDowngrades: false` e `embedBootstrapper` do WebView2.
+- **Notas da versão integradas (`docs/release/NOVIDADES.md`, `scripts/extrair-novidades-release.mjs`):** arquivo único de novidades embutido offline no app e extraído automaticamente pelo workflow `.github/workflows/release.yml` para o `latest.json`.
+- **Janela desktop própria sem piscar (`WindowFrame`, `DesktopTitlebar`, `lib.rs`, `capabilities/default.json`):** a janela nasce oculta (`visible: false`) com rede de segurança de 15 s no Rust e exibe no Windows a barra superior integrada (logo CosturaOS, versão, data/hora, contexto da tela, indicador de atualização e controles de janela).
+- **Fluxo proprietário de atualizações e novidades (`appUpdates.ts`, `releaseNotes.ts`, `features/updates/`):** substitui o `window.confirm` por máquina de estados desacoplada, indicador com anel de progresso, modal "Nova versão disponível", painel "Atualizações e sobre" (etapas Download → Assinatura → Instalação + linha do tempo das últimas versões + detecção de atualização interrompida) e modal "Novidades da versão" exibido uma vez após atualizar.
+- **Cadastro com convite e confirmação por e-mail (`RegisterPage`, `ConviteOperadoresCard`, migração `20261129150000_cadastro_operadores_convite.sql`):** rota `/cadastro` com validação de código de convite por hash SHA-256 + rate limit no banco (`validar_convite_cadastro`), envio de e-mail via Supabase Auth, confirmação por código OTP de 6 dígitos com reenvio, template HTML pronto em `docs/04-banco-dados/email-confirmacao-cadastro.html` e rotação do convite em **Serviços**.
+- **Refinamento visual de cartões e shell (`AppLayout`, `OrdemCartao`, `BancadaColuna`):** marcador verde na rota ativa, versão clicável na sidebar abrindo "Atualizações e sobre", cartões da bancada com faixa lateral semântica por urgência/modalidade e melhor densidade visual.
+
 ## [0.3.1] — 29/11/2026
 
 Lapidação de autenticação, layout responsivo, formatação de dados, visual unificado em `shadcn/ui` e fluxos diretos entre todas as telas do balcão.

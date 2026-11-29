@@ -17,12 +17,18 @@ import {
 import { portalAuthGateway, type PortalAuthGateway } from "@/infrastructure/supabase";
 import { cn } from "@/lib/utils";
 
+export interface AvisoConfirmacaoConta {
+  tipo: "sucesso" | "erro";
+  mensagem: string;
+}
+
 export interface ContaEquipeTabProps {
   authenticated: boolean;
   userEmail: string | null;
   onAuthenticated: () => void;
   onOpenAgenda: () => void;
   authGateway?: PortalAuthGateway;
+  avisoExterno?: AvisoConfirmacaoConta | null;
 }
 
 type ModoConta = "cadastro" | "login";
@@ -35,6 +41,7 @@ export function ContaEquipeTab({
   onAuthenticated,
   onOpenAgenda,
   authGateway = portalAuthGateway,
+  avisoExterno = null,
 }: ContaEquipeTabProps) {
   const [modo, setModo] = useState<ModoConta>("cadastro");
   const [nome, setNome] = useState("");
@@ -189,6 +196,16 @@ export function ContaEquipeTab({
   if (authenticated) {
     return (
       <section className="rounded-2xl border border-navy/15 bg-white p-5 shadow-xs sm:p-6">
+        {avisoExterno && avisoExterno.tipo === "sucesso" && (
+          <div
+            role="status"
+            className="mb-4 flex items-start gap-2.5 rounded-xl border border-green/50 bg-accent/70 px-3.5 py-2.5 text-xs font-medium text-green-text"
+          >
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{avisoExterno.mensagem}</span>
+          </div>
+        )}
+
         <div className="flex items-center gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-green-text">
             <CheckCircle2 className="size-6" aria-hidden="true" />
@@ -239,6 +256,25 @@ export function ContaEquipeTab({
         </p>
       </div>
 
+      {avisoExterno && (
+        <div
+          role={avisoExterno.tipo === "erro" ? "alert" : "status"}
+          className={cn(
+            "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs font-medium",
+            avisoExterno.tipo === "erro"
+              ? "border-red-200 bg-red-50 text-red-800"
+              : "border-green/50 bg-accent/70 text-green-text",
+          )}
+        >
+          {avisoExterno.tipo === "erro" ? (
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>{avisoExterno.mensagem}</span>
+        </div>
+      )}
+
       {emailPendente ? (
         <section className="rounded-2xl border border-navy/15 bg-white p-5 shadow-xs sm:p-6">
           <div className="flex items-center gap-2.5">
@@ -246,8 +282,8 @@ export function ContaEquipeTab({
             <h2 className="text-base font-bold text-navy">Confirme seu e-mail</h2>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-ink/75">
-            Enviamos um e-mail para <strong className="text-navy">{emailPendente}</strong>. Digite o código de
-            6 dígitos recebido abaixo (ou clique no link do e-mail e entre).
+            Enviamos um código para <strong className="text-navy">{emailPendente}</strong>. Digite os 6
+            dígitos recebidos abaixo para ativar sua conta.
           </p>
 
           {avisoSucesso && (

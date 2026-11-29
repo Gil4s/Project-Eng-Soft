@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  CalendarDays,
   ClipboardPlus,
   FileText,
   Kanban,
@@ -10,6 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { AppRouteItem } from "@/components/layout/AppLayout";
+import { AgendaPage } from "@/features/agenda/AgendaPage";
 import { BancadaPage } from "@/features/bancada/BancadaPage";
 import { ClientesPage } from "@/features/clientes/ClientesPage";
 import { EntregaPage } from "@/features/entrega/EntregaPage";
@@ -56,6 +58,14 @@ export const routes: AppRoute[] = [
     section: "Oficina",
     icon: Kanban,
     element: <BancadaPage />,
+  },
+  {
+    path: "/agenda",
+    label: "Agenda da bancada",
+    description: "Ocupação diária da bancada em tempo real para o técnico",
+    section: "Oficina",
+    icon: CalendarDays,
+    element: <AgendaPage />,
   },
   {
     path: "/orcamento",

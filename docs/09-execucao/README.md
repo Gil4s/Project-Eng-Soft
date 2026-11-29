@@ -33,6 +33,7 @@ Cada etapa aponta para algo que pode ser conferido: commit, PR, card ou document
 | 20/11/2026 | Equipe no GitHub e no Trello | Branches pessoais atualizadas e proteção da `main` e da `develop`. Convites de colaborador aos quatro integrantes. Quadro único da equipe no Trello, com miniquadros internos de Back end e Front end. | [PR #2](https://github.com/Gil4s/Project-Eng-Soft/pull/2), merge `990d3c7`; Trello |
 | 21/11/2026 | Banco, catálogo, agenda e releases | Supabase (`costuraos`), migrações de tempo real e catálogo de serviços (ADR-006), logo/ícone, repositório público de releases (ADR-008) e prova da atualização automática (`v0.1.0` → `v0.1.1`). | [PR #4](https://github.com/Gil4s/Project-Eng-Soft/pull/4), merge `ced9cfc`; `costuraos-releases` `v0.1.0` e `v0.1.1` |
 | 29/11/2026 | Integração da equipe (`v0.2.0`) | Integração na `develop` dos módulos de todos os cinco integrantes (acesso a dados, bancada Kanban, laudo/orçamento, WhatsApp, login, clientes, design system, portal do cliente e entrega/pagamento/garantia) e publicação da `v0.2.0`. | [PR #5](https://github.com/Gil4s/Project-Eng-Soft/pull/5) a [PR #10](https://github.com/Gil4s/Project-Eng-Soft/pull/10), merge `70fe96e` |
+| 29/11/2026 | Sistema completo no Supabase (`v0.3.0`) | Gateways reais no Supabase (Bancada, Orçamento, Entrega), sessão autenticada e Realtime, Catálogo de Serviços e Capacidade (`CSU12`), Agenda do técnico ao vivo (`RF08`), Máquinas + Histórico (`CSU02`/`RF14`), Abrir OS com Checklist e Triagem (`CSU03`/`CSU04`), etiqueta térmica em Rust e rate limit do portal público (`RNF04`). | [PR #12](https://github.com/Gil4s/Project-Eng-Soft/pull/12); `costuraos-releases` `v0.3.0` |
 
 ## 2. Reuniões
 
@@ -86,8 +87,8 @@ O treinamento de um integrante está concluído quando ele:
 | Tailwind CSS 4, shadcn/ui e Lucide | Visual, componentes e ícones | `apps/*/src/` | ADR-001 e [guia de componentes](../08-frontend/guia-de-componentes.md) |
 | React Router, TanStack Query, Zod e React Hook Form | Navegação, dados do servidor, validação e formulários | `apps/desktop/` | Base do monorepo (20/11) |
 | Supabase (PostgreSQL, Auth e RLS) | Banco central do app e do portal | `supabase/migrations/`, `packages/shared/` | ADR-002 |
-| WhatsApp por link `wa.me` | Orçamento e aviso de máquina pronta | A implementar | ADR-004 |
-| Mercado Pago, modo Sandbox | PIX e cartão em ambiente de teste | A implementar | ADR-005 |
+| WhatsApp por link `wa.me` | Comprovante de abertura, orçamento e termo de garantia | `apps/desktop/src/application/whatsappMessage.ts` | ADR-004 |
+| Mercado Pago, modo Sandbox | PIX (QR Code SVG) e cartão em ambiente de teste | `apps/desktop/src/features/entrega/` | ADR-005 |
 | Vercel | Publicação do portal do cliente | A configurar | [Arquitetura](../05-arquitetura/arquitetura-sistema.md) |
 
 ### Qualidade e entrega

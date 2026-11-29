@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import { LogOut, type LucideIcon } from "lucide-react";
 import { NavLink, useLocation } from "react-router";
 import { cn } from "@/lib/utils";
 
@@ -18,13 +18,23 @@ interface AppLayoutProps {
   headerActions?: ReactNode;
   hideChrome?: boolean;
   version?: string;
+  userEmail?: string | null;
+  onSignOut?: () => void;
   children: ReactNode;
 }
 
 const SECTION_ORDER: AppRouteSection[] = ["Entrada", "Oficina", "Saída", "Acesso"];
 
 // Layout base do app do balcão: menu lateral + cabeçalho com a paleta da UFERSA.
-export function AppLayout({ routes, headerActions, hideChrome = false, version, children }: AppLayoutProps) {
+export function AppLayout({
+  routes,
+  headerActions,
+  hideChrome = false,
+  version,
+  userEmail,
+  onSignOut,
+  children,
+}: AppLayoutProps) {
   const location = useLocation();
   const activeRoute = routes.find((route) => location.pathname === route.path);
 
@@ -81,8 +91,26 @@ export function AppLayout({ routes, headerActions, hideChrome = false, version, 
           ))}
         </nav>
 
-        <div className="border-t border-white/10 px-5 py-3 text-xs text-paper/60">
-          Balcão · Desktop{version ? ` · v${version}` : ""}
+        <div className="flex flex-col gap-2 border-t border-white/10 px-4 py-3 text-xs text-paper/70">
+          {userEmail && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-paper/90" title={userEmail}>
+                {userEmail}
+              </span>
+              {onSignOut && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium text-paper/80 transition-colors hover:bg-white/10 hover:text-paper focus-visible:ring-2 focus-visible:ring-green focus-visible:outline-none"
+                  aria-label="Sair da conta"
+                >
+                  <LogOut aria-hidden="true" className="size-3.5" />
+                  <span>Sair</span>
+                </button>
+              )}
+            </div>
+          )}
+          <div className="px-1 text-paper/60">Balcão · Desktop{version ? ` · v${version}` : ""}</div>
         </div>
       </aside>
 

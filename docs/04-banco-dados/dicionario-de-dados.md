@@ -192,6 +192,7 @@ Todas exigem usuário autenticado, menos `consultar_os_publica` e `validar_convi
 | Função | Retorno | O que faz |
 |---|---|---|
 | `consultar_os_publica(p_numero_os, p_ultimos4)` | linhas | Portal do cliente (RN07 / RNF04): status, máquina, laudo e previsão, sem dados pessoais, limitando a 5 tentativas inválidas por IP a cada 15 minutos. |
+| `disponibilidade_publica_bancada(p_dias)` | linhas por dia | Agenda online pública (RF08 / RNF04): nível de lotação por dia (`livre`, `parcial`, `lotado`, `fechado`) e disponibilidade para serviços rápido/complexo, sem dados pessoais. |
 | `validar_convite_cadastro(p_codigo)` | `BOOLEAN` | Valida o código de convite da oficina antes do cadastro no Supabase Auth, com limite de 5 tentativas inválidas por IP a cada 15 minutos. |
 | `status_convite_cadastro()` | 1 linha | Retorna metadados do convite ativo (`ativo`, `rotulo`, `atualizado_em`) para operadores autenticados sem expor o segredo. |
 | `definir_convite_cadastro(p_novo_codigo, p_rotulo)` | `TIMESTAMPTZ` | Redefine o código de convite da oficina (mínimo 6 caracteres) pela tela Serviços > Configurações. |

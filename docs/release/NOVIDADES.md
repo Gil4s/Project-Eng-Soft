@@ -7,6 +7,17 @@ Uma seção por versão, a mais nova no topo, com título exatamente `# X.Y.Z`.
 Frases diretas e claras para quem opera o balcão da oficina.
 -->
 
+# 0.6.0
+
+Bancada simplificada em 4 colunas sem scroll horizontal, botão grande Abrir Serviço em modal, Agenda com Calendário Mapa de Calor + 3 Próximas Entregas e janela fixa de aplicativo.
+
+O que muda:
+- Janela fixa de aplicativo nativo: eliminada a puxada externa no topo da janela e definida a resolução mínima ideal (1080×680) para manter todas as telas legíveis e acessíveis.
+- Barra superior mais limpa: removida a opção redundante Abrir OS, o selo duplicado de versão e a faixa de descrição no topo das telas; a versão clicável fica na própria barra da janela.
+- Bancada em 4 colunas espaçosas: Entrada e Orçamento, Em Conserto, Aguardando Peça e Pronta ocupam 100% da largura sem scroll horizontal, com scroll vertical independente em cada coluna e botão discreto Finalizadas para consultar entregas e recusas.
+- Abrir Serviço em modal sobreposto: botão grande na Bancada (e atalhos em Clientes, Máquinas e Agenda) abre o formulário direto por cima da tela atual, com linguagem simples e sem siglas técnicas.
+- Agenda com Calendário Mapa de Calor e 3 Próximas Entregas: calendário mensal grande ficando progressivamente mais vermelho conforme a demanda do dia, modal sobreposto ao clicar em qualquer dia e painel lateral ao vivo com as 3 próximas entregas a partir de hoje.
+
 # 0.5.0
 
 Barra superior operacional no balcão, card sintetizado de atualizações e plataforma web mobile-first com agenda online.

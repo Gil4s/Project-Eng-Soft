@@ -4,14 +4,22 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
+Nada ainda.
+
+## [0.6.0] — 29/11/2026
+
+Experiência nativa de balcão com janela fixa (`1080×680`), barra superior limpa, Bancada simplificada em 4 colunas sem scroll horizontal, modal sobreposto **Abrir Serviço**, Agenda em **Calendário Mapa de Calor grande + 3 Próximas Entregas** e remoção de jargão técnico das telas.
+
 ### Adicionado
 
-- **Base Back end da `v0.6.0` (`agenda.gateway`, `agenda.model`, `useAgendaMensal`, `bancada.model`):** consulta mensal via `ocupacao_bancada(p_inicio, p_dias)`, cálculo de níveis de calor por dia, fila automática das 3 próximas entregas a partir de hoje, listagem de atrasadas respeitando `RN04` e agrupamento simplificado de 4 colunas da Bancada (`PR #18`).
-- **Alinhamento da equipe (`docs/09-execucao/alinhamento-v0.6.0.md` e `docs/06-metodologia-cronograma/cronograma-ufersa.md`):** plano por integrante da `v0.6.0` e cronograma atualizado para marcos contínuos do Kanban (`PR #17`).
+- **Agenda Mapa de Calor e 3 Próximas Entregas (`AgendaPage`, `AgendaDiaDialog`, `agenda.gateway`, `agenda.model`, `useAgendaMensal`):** consulta mensal via `ocupacao_bancada(p_inicio, p_dias)`, grade mensal grande sem scroll externo com intensidade progressiva até vermelho, modal sobreposto com as demandas do dia + atalho "Abrir Serviço para este dia", painel lateral ao vivo com as 3 entregas mais próximas a partir de hoje (reordenadas automaticamente) e modal de entregas em atraso (`PR #18`, `PR #20`).
+- **Modal sobreposto `Abrir Serviço` (`AbrirServicoDialog`, `AbrirServicoForm`):** substitui a opção redundante `Abrir OS` do header, abre por cima de Bancada, Agenda, Clientes e Máquinas com pré-preenchimento de cliente, máquina e data, mantendo triagem, checklist obrigatório, etiqueta térmica e WhatsApp.
+- **Bancada simplificada em 4 colunas (`BancadaPage`, `BancadaColuna`, `OrdemCartao`, `AvisoCapacidade`, `bancada.model`):** agrupa os 8 status internos em 4 colunas espaçosas (`Entrada e Orçamento`, `Em Conserto`, `Aguardando Peça`, `Pronta`) com scroll vertical independente por coluna, avanço em 1 clique `Recebida → Em Diagnóstico` ao abrir orçamento, modal `Finalizadas` para `Entregue`/`Recusada` e botão grande `+ Abrir Serviço`.
+- **Alinhamento da equipe e cronograma Kanban (`docs/09-execucao/alinhamento-v0.6.0.md`, `docs/06-metodologia-cronograma/cronograma-ufersa.md`):** plano por integrante da `v0.6.0` e cronograma atualizado para marcos contínuos do Kanban (`PR #17`, `PR #19`).
 
 ### Corrigido
 
-- **Janela desktop fixa e resolução mínima (`index.css`, `WindowFrame`, `DesktopTitlebar`, `AppLayout`, `tauri.conf.json`):** travamento do viewport com `overflow: hidden` e `overscroll-behavior: none` (preservando `@media print`), resolução mínima `1080×680`, versão clicável na barra da janela (`PR #18`).
+- **Janela desktop fixa e barra superior limpa (`index.css`, `WindowFrame`, `DesktopTitlebar`, `AppLayout`, `tauri.conf.json`):** travamento do viewport com `overflow: hidden` e `overscroll-behavior: none` (preservando `@media print`), resolução mínima `1080×680`, versão clicável na barra da janela, remoção do selo duplicado de versão, remoção da faixa redundante de descrição no topo das telas e limpeza de siglas técnicas visíveis ao balconista (`PR #18`, `PR #20`).
 - **Confirmação de cadastro por OTP (`email-confirmacao-cadastro.html`, `RegisterPage`, `apps/portal`):** template simplificado para exibir apenas o código OTP de 6 dígitos (`{{ .Token }}`) e tratamento de callbacks de confirmação no portal web (`PR #16`).
 
 ## [0.5.0] — 29/11/2026

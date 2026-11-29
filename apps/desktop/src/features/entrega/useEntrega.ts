@@ -7,6 +7,7 @@ import type {
 } from "./entrega.gateway";
 
 const CHAVE_FILA_ENTREGA = ["entrega", "ordens"] as const;
+const CHAVE_BANCADA = ["bancada"] as const;
 
 export function useOrdensParaEntrega() {
   const gateway = useEntregaGateway();
@@ -24,6 +25,7 @@ export function useConfirmarDevolucao() {
     mutationFn: (input: ConfirmarDevolucaoInput) => gateway.confirmarDevolucao(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CHAVE_FILA_ENTREGA });
+      void queryClient.invalidateQueries({ queryKey: CHAVE_BANCADA });
     },
   });
 }
@@ -44,6 +46,7 @@ export function useConfirmarPagamento() {
     mutationFn: (input: ConfirmarPagamentoInput) => gateway.confirmarPagamento(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CHAVE_FILA_ENTREGA });
+      void queryClient.invalidateQueries({ queryKey: CHAVE_BANCADA });
     },
   });
 }

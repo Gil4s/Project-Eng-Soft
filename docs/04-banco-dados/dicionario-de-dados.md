@@ -165,13 +165,24 @@ Linha única (`id = 1`) com a capacidade da bancada (RN05). Pode ser lida e alte
 
 ---
 
+## 10. Tabela: `portal_tentativas_consulta`
+Controle interno de tentativas inválidas no portal público (RNF04). Possui RLS ativo sem políticas públicas e acesso revogado para `anon` e `authenticated`: apenas a função `SECURITY DEFINER` `consultar_os_publica` lê e grava registros.
+
+| Coluna | Tipo | Nulo? | Padrão | Descrição |
+|---|---|---|---|---|
+| `id` | `BIGSERIAL` | NÃO | sequência | Chave primária. |
+| `ip_hash` | `TEXT` | NÃO | — | Hash MD5 do IP de origem da requisição (sem armazenar o IP em texto claro). |
+| `criado_em` | `TIMESTAMPTZ` | NÃO | agora | Momento da tentativa inválida (limpeza automática após 1 hora). |
+
+---
+
 ## Funções do banco
 
 Todas exigem usuário autenticado, menos `consultar_os_publica`, que é a do portal.
 
 | Função | Retorno | O que faz |
 |---|---|---|
-| `consultar_os_publica(p_numero_os, p_ultimos4)` | linhas | Portal do cliente (RN07): status, máquina, laudo e previsão, sem dados pessoais. |
+| `consultar_os_publica(p_numero_os, p_ultimos4)` | linhas | Portal do cliente (RN07 / RNF04): status, máquina, laudo e previsão, sem dados pessoais, limitando a 5 tentativas inválidas por IP a cada 15 minutos. |
 | `ocupacao_bancada(p_inicio, p_dias)` | linhas por dia | Agenda (RF08): OS agendadas, minutos ocupados, capacidade, minutos livres e se o dia lotou. Padrão: hoje e os próximos 14 dias. |
 | `sugerir_dia_bancada(p_duracao_min, p_a_partir)` | `DATE` | Primeiro dia de funcionamento, nos próximos 60, com espaço para a duração pedida. |
 | `lotacao_oficina()` | 1 linha | Espaço físico (RN05): máquinas ainda na oficina, limite e se passou do limite. |

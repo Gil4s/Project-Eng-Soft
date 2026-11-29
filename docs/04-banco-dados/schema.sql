@@ -205,9 +205,21 @@ DROP POLICY IF EXISTS operadores_alteracao ON configuracao_oficina;
 CREATE POLICY operadores_leitura ON configuracao_oficina FOR SELECT TO authenticated USING (true);
 CREATE POLICY operadores_alteracao ON configuracao_oficina FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
 
--- 9. PORTAL PÚBLICO (RN07): consulta por número da OS + 4 últimos dígitos do celular (WhatsApp).
+-- 9. PORTAL PÚBLICO (RN07 / RNF04): consulta por número da OS + 4 últimos dígitos do celular (WhatsApp),
+-- com limite de 5 tentativas inválidas por IP a cada 15 minutos e resposta genérica (vazia).
+CREATE TABLE IF NOT EXISTS portal_tentativas_consulta (
+    id BIGSERIAL PRIMARY KEY,
+    ip_hash TEXT NOT NULL,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT TIMEZONE('utc', NOW())
+);
+
+CREATE INDEX IF NOT EXISTS idx_portal_tentativas_ip_tempo
+    ON portal_tentativas_consulta (ip_hash, criado_em DESC);
+
+ALTER TABLE portal_tentativas_consulta ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE portal_tentativas_consulta FROM PUBLIC, anon, authenticated;
+
 -- SECURITY DEFINER contorna o RLS e devolve só campos não sensíveis (sem nome, telefone ou CPF).
--- O limite de tentativas (RNF04) fica na API, antes de chamar esta função.
 CREATE OR REPLACE FUNCTION consultar_os_publica(p_numero_os TEXT, p_ultimos4 TEXT)
 RETURNS TABLE (
     numero_os VARCHAR,
@@ -217,11 +229,50 @@ RETURNS TABLE (
     laudo_tecnico TEXT,
     previsao_entrega TIMESTAMPTZ
 )
-LANGUAGE sql
-STABLE
+LANGUAGE plpgsql
+VOLATILE
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+    v_agora TIMESTAMPTZ := TIMEZONE('utc', NOW());
+    v_headers_raw TEXT;
+    v_headers JSONB := '{}'::JSONB;
+    v_ip TEXT;
+    v_ip_hash TEXT;
+    v_tentativas INTEGER;
+    v_encontradas INTEGER := 0;
+BEGIN
+    v_headers_raw := current_setting('request.headers', true);
+    IF v_headers_raw IS NOT NULL AND length(trim(v_headers_raw)) > 0 THEN
+        BEGIN
+            v_headers := v_headers_raw::JSONB;
+        EXCEPTION WHEN OTHERS THEN
+            v_headers := '{}'::JSONB;
+        END;
+    END IF;
+
+    v_ip := COALESCE(
+        NULLIF(trim(v_headers ->> 'cf-connecting-ip'), ''),
+        NULLIF(trim(split_part(COALESCE(v_headers ->> 'x-forwarded-for', ''), ',', 1)), ''),
+        NULLIF(trim(v_headers ->> 'x-real-ip'), ''),
+        'desconhecido'
+    );
+    v_ip_hash := md5(v_ip);
+
+    DELETE FROM portal_tentativas_consulta
+    WHERE criado_em < v_agora - INTERVAL '1 hour';
+
+    SELECT count(*)::INTEGER INTO v_tentativas
+    FROM portal_tentativas_consulta
+    WHERE ip_hash = v_ip_hash
+      AND criado_em >= v_agora - INTERVAL '15 minutes';
+
+    IF v_tentativas >= 5 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
     SELECT os.numero_os, os.status, eq.marca, eq.modelo, os.laudo_tecnico, os.previsao_entrega
     FROM ordens_servico os
     JOIN equipamentos eq ON eq.id = os.equipamento_id
@@ -229,6 +280,14 @@ AS $$
     WHERE os.numero_os = p_numero_os
       AND p_ultimos4 ~ '^[0-9]{4}$'
       AND right(regexp_replace(c.whatsapp, '[^0-9]', '', 'g'), 4) = p_ultimos4;
+
+    GET DIAGNOSTICS v_encontradas = ROW_COUNT;
+
+    IF v_encontradas = 0 THEN
+        INSERT INTO portal_tentativas_consulta (ip_hash, criado_em)
+        VALUES (v_ip_hash, v_agora);
+    END IF;
+END;
 $$;
 
 REVOKE ALL ON FUNCTION consultar_os_publica(TEXT, TEXT) FROM PUBLIC;

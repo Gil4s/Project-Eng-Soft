@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatarMinutos } from "@/features/bancada/bancada.model";
 import { extrairItensChecklistEntrada, formatarData, formatarMoeda } from "@/features/entrega/entrega.model";
 import { abrirLinkExterno } from "@/lib/abrirLinkExterno";
+import { EtiquetaBalcaoDialog } from "./components/EtiquetaBalcaoDialog";
 import type { ChecklistEntradaInput, OrdemAbertaResumo } from "./ordens.gateway";
 import {
   useAbrirOrdem,
@@ -84,6 +85,7 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
   const [checklist, setChecklist] = useState<ChecklistEntradaInput>(CHECKLIST_INICIAL);
   const [checklistConfirmado, setChecklistConfirmado] = useState(false);
   const [ordemCriada, setOrdemCriada] = useState<OrdemAbertaResumo | null>(null);
+  const [etiquetaAberta, setEtiquetaAberta] = useState(false);
 
   const { data: clientes = [], isLoading: carregandoClientes } = useClientesAberturaOs();
   const { data: equipamentos = [], isLoading: carregandoEquipamentos } = useEquipamentosCliente(clienteId);
@@ -227,7 +229,7 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
                 if (onImprimirEtiqueta) {
                   void onImprimirEtiqueta(ordemCriada);
                 } else {
-                  window.print();
+                  setEtiquetaAberta(true);
                 }
               }}
             >
@@ -260,6 +262,8 @@ export function OrdensPage({ onAbrirWhatsApp = abrirLinkExterno, onImprimirEtiqu
             </Button>
           </div>
         </CardContent>
+
+        <EtiquetaBalcaoDialog resumo={ordemCriada} open={etiquetaAberta} onOpenChange={setEtiquetaAberta} />
       </Card>
     );
   }

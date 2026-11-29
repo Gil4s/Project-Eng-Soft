@@ -41,18 +41,35 @@ afterEach(() => {
 });
 
 describe("AppLayout (barra superior operacional)", () => {
-  it("renderiza barra superior, dropdown Cadastros, resumo central e título da rota ativa", () => {
+  it("renderiza barra superior limpa sem Abrir OS nem selo de versão duplicado nem descrição redundante", () => {
     render(
       <MemoryRouter initialEntries={["/bancada"]}>
-        <AppLayout routes={sampleRoutes} summarySlot={<span>3/8 máq.</span>}>
+        <AppLayout
+          routes={[
+            ...sampleRoutes,
+            {
+              path: "/ordens",
+              label: "Abrir Serviço",
+              description: "Abertura de serviço",
+              section: "Entrada",
+              icon: Kanban,
+            },
+          ]}
+          version="0.6.0"
+          onOpenUpdates={vi.fn()}
+          summarySlot={<span>3/8 máq.</span>}
+        >
           <p>Conteúdo da bancada</p>
         </AppLayout>
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeTruthy();
+    const nav = screen.getByRole("navigation", { name: "Navegação principal" });
+    expect(nav).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Bancada" })).toBeTruthy();
-    expect(screen.getByText("Painel das ordens de serviço")).toBeTruthy();
+    expect(screen.queryByText("Painel das ordens de serviço")).toBeNull();
+    expect(screen.queryByText("Abrir Serviço")).toBeNull();
+    expect(screen.queryByText("v0.6.0")).toBeNull();
     expect(screen.getByText("3/8 máq.")).toBeTruthy();
     expect(screen.getByText("Conteúdo da bancada")).toBeTruthy();
 

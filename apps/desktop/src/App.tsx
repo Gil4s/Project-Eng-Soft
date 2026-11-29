@@ -17,7 +17,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <HashRouter>
-        <AppLayout routes={routes}>
+        <AppLayout routes={routes} version={__APP_VERSION__}>
           <Routes>
             {routes.map((route) => (
               <Route key={route.path} path={route.path} element={route.element} />

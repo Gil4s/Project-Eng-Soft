@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AuthProvider, type SignInResult } from "@/infrastructure/AuthProvider";
+import { AuthProvider } from "@/infrastructure/AuthProvider";
+import type { SignInResult } from "@/infrastructure/authContext";
 import { LoginPage } from "./LoginPage";
 
 afterEach(() => {

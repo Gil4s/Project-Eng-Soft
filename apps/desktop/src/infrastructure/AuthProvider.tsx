@@ -1,19 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { AuthContext, type AuthStatus, type SignInResult } from "./authContext";
 import { getSupabaseClient, isSupabaseConfigured } from "./supabase";
-
-export type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "unconfigured";
-
-export type SignInResult =
-  { ok: true } | { ok: false; kind: "credentials" | "network" | "rate_limit" | "unknown"; message: string };
-
-export interface AuthContextValue {
-  status: AuthStatus;
-  userEmail: string | null;
-  signIn: (email: string, password: string) => Promise<SignInResult>;
-  signOut: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 function classificarErroLogin(erro: { message?: string; status?: number; code?: string }): SignInResult {
   const msg = (erro.message ?? "").toLowerCase();
@@ -133,7 +120,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           };
         }
 
-        // Atualiza o estado imediatamente antes de resolver para a rota protegida liberar sem flicker.
         setUserEmail(user.email ?? null);
         setStatus("authenticated");
         return { ok: true };
@@ -158,12 +144,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{ status, userEmail, signIn, signOut }}>{children}</AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error("useAuth deve ser usado dentro de AuthProvider.");
-  }
-  return ctx;
 }

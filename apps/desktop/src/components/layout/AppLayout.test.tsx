@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Kanban, Users } from "lucide-react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppLayout, type AppRouteItem } from "./AppLayout";
 
 const sampleRoutes: AppRouteItem[] = [
@@ -53,5 +53,20 @@ describe("AppLayout", () => {
 
     expect(screen.queryByRole("navigation", { name: "Navegação principal" })).toBeNull();
     expect(screen.getByText("Tela de login")).toBeTruthy();
+  });
+
+  it("exibe o e-mail do usuário autenticado e aciona o botão Sair", () => {
+    const onSignOut = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/bancada"]}>
+        <AppLayout routes={sampleRoutes} userEmail="balcao@costuraos.test" onSignOut={onSignOut}>
+          <p>Conteúdo</p>
+        </AppLayout>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("balcao@costuraos.test")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sair da conta" }));
+    expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 });

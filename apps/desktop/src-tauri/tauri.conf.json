@@ -12,11 +12,16 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "CosturaOS — Balcão",
         "width": 1280,
         "height": 800,
         "minWidth": 1024,
-        "minHeight": 700
+        "minHeight": 620,
+        "center": true,
+        "resizable": true,
+        "visible": false,
+        "backgroundColor": "#fbfcf8"
       }
     ],
     "security": {
@@ -25,14 +30,41 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis"],
+    "publisher": "Equipe CosturaOS",
+    "copyright": "Direitos autorais © 2026 Equipe CosturaOS",
+    "category": "Business",
+    "shortDescription": "Gestão de oficina de manutenção de máquinas de costura e bordar.",
+    "longDescription": "Aplicativo desktop de balcão para cadastro de clientes e máquinas, abertura de ordens de serviço com checklist e triagem, bancada Kanban, laudos, orçamentos, entregas e garantia.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "allowDowngrades": false,
+      "minimumWebview2Version": "111.0.0.0",
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["PortugueseBR"],
+        "displayLanguageSelector": false,
+        "customLanguageFiles": {
+          "PortugueseBR": "windows/nsis/PortugueseBR.nsh"
+        },
+        "compression": "lzma",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "windows/nsis/lateral.bmp",
+        "headerImage": "windows/nsis/cabecalho.bmp",
+        "uninstallerHeaderImage": "windows/nsis/cabecalho.bmp"
+      }
+    }
   },
   "plugins": {
     "updater": {

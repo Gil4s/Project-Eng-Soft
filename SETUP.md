@@ -91,7 +91,15 @@ Tudo precisa aparecer como `OK`. Se algo aparecer como `FALTA`, a própria saíd
 Quem só quer usar o app, sem programar, instala a última versão publicada em https://github.com/Gil4s/costuraos-releases/releases/latest (arquivo `CosturaOS_<versão>_x64-setup.exe`).
 
 - Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais informações" e depois em "Executar assim mesmo". O aviso aparece porque o instalador ainda não tem certificado de editor pago.
-- Ao abrir, o app procura uma versão nova. Se houver, ele pergunta se pode atualizar e reinicia sozinho já na versão nova.
+- Ao abrir, o app procura uma versão nova. Se houver, exibe o aviso próprio com as novidades e barra de progresso de download, assinatura e instalação.
+
+### Cadastro de operadores e e-mail de confirmação
+
+O app possui tela de cadastro (`/cadastro`) protegida pelo **código de convite da oficina** (inicialmente `COSTURA-2026`, alterável em **Serviços → Convite para novos operadores**). Para ativar o envio real de e-mail no Supabase:
+
+1. No painel do Supabase (`Authentication → Sign In / Providers`), habilite **Allow new users to sign up** mantendo **Confirm email** ativo.
+2. Em `Authentication → Email Templates → Confirm signup`, cole o template pronto em `docs/04-banco-dados/email-confirmacao-cadastro.html` (que exibe o código de 6 dígitos `{{ .Token }}` para confirmar direto no app desktop).
+3. Para uso com toda a equipe sem esbarrar no limite do SMTP padrão do Supabase (2 e-mails/hora), configure um SMTP gratuito (ex.: Resend ou Brevo) em `Authentication → SMTP Settings`.
 
 ## Problemas comuns
 

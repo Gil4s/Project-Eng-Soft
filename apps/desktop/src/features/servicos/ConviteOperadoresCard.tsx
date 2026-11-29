@@ -94,8 +94,8 @@ export function ConviteOperadoresCard() {
           )}
         </div>
         <CardDescription>
-          Quem cria conta pela tela de cadastro precisa informar este código (RNF04). O código é guardado com
-          hash no banco e nunca é exibido em texto aberto.
+          Quem cria conta pela tela de cadastro precisa informar este código. O código é guardado com hash no
+          banco e nunca é exibido em texto aberto.
         </CardDescription>
       </CardHeader>
 

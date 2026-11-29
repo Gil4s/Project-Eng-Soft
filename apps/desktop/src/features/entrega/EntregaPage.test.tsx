@@ -90,7 +90,7 @@ describe("EntregaPage (CSU11, CSU09, CSU10)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Marcar todos" }));
     fireEvent.click(screen.getByRole("button", { name: /Confirmar devolução e seguir para pagamento/i }));
 
-    await screen.findByText(/Forma de pagamento \(RN08\)/i);
+    await screen.findByText(/^Forma de pagamento$/i);
 
     fireEvent.click(screen.getByRole("radio", { name: /Cartão de crédito/i }));
     fireEvent.click(screen.getByRole("button", { name: /Iniciar pagamento no Sandbox/i }));

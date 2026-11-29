@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { MENSAGEM_ERRO_GENERICA } from "@/application/consultarOs";
-import type { ExecutorRpcConsultaOS } from "@/infrastructure/supabase";
+import type { ExecutorRpcConsultaOS, PortalAuthGateway } from "@/infrastructure/supabase";
 
 afterEach(() => {
   cleanup();
@@ -202,5 +202,34 @@ describe("Portal do Cliente (App)", () => {
     await waitFor(() => {
       expect(verifyOtp).toHaveBeenCalledWith("carlos@oficina.com", "654321");
     });
+  });
+
+  it("abre direto na aba Conta com aviso claro quando chega de um link de confirmação de e-mail", async () => {
+    render(
+      <App
+        initialSearch=""
+        initialHash="#access_token=abc123&type=signup"
+        authGateway={{
+          getSession: vi.fn(
+            async () =>
+              ({
+                user: { email: "operador@oficina.com" },
+              }) as Awaited<ReturnType<PortalAuthGateway["getSession"]>>,
+          ),
+          onAuthChange: vi.fn(() => () => undefined),
+          signIn: vi.fn(async () => ({ ok: true as const })),
+          signUp: vi.fn(async () => ({ ok: true as const, needsEmailConfirmation: true })),
+          verifyOtp: vi.fn(async () => ({ ok: true as const })),
+          resendOtp: vi.fn(async () => ({ ok: true as const })),
+          signOut: vi.fn(async () => undefined),
+        }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/E-mail confirmado com sucesso/i)).toBeTruthy();
+      expect(screen.getByText("operador@oficina.com")).toBeTruthy();
+    });
+    expect(screen.queryByRole("heading", { name: "Consulte sua OS" })).toBeNull();
   });
 });

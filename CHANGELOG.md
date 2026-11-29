@@ -6,6 +6,20 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 Nada ainda.
 
+## [0.2.0] — 29/11/2026
+
+Primeira integração completa dos módulos entregues pelos cinco integrantes na `develop`, publicada em `Gil4s/costuraos-releases` para atualização automática da equipe.
+
+### Adicionado
+
+- **Design system e layout do balcão (`apps/desktop`):** `shadcn/ui`, `AppLayout` com menu lateral por seção (Entrada, Oficina, Saída e Acesso), rodapé com a versão instalada, `StatusOSBadge` e notificações com `sonner` (PR #10).
+- **Login e clientes (`RF01`, `CSU01`):** tela de autenticação com Supabase Auth e módulo de busca e cadastro de clientes ligado ao banco real, com utilitários de formatação e testes (PR #9).
+- **Camada de dados (`service-data.ts`):** acesso ao Supabase para clientes, equipamentos e ordens de serviço com 17 testes unitários (PR #8).
+- **Bancada Kanban (`CSU05`):** painel por status da OS, transições permitidas e aviso de lotação da bancada (PR #5).
+- **Laudo, orçamento e WhatsApp (`CSU06`, `CSU07`):** formulário de laudo técnico e itens, cálculo de totais, registro da decisão do cliente e disparo pelo link `wa.me` (PR #6 e PR #7).
+- **Entrega, pagamento Sandbox e garantia (`CSU09`, `CSU10`, `CSU11`):** conferência de devolução de acessórios, simulação PIX (QR Code SVG), cartão e dinheiro, e emissão de termo de garantia de 90 dias (PR #10).
+- **Portal do cliente (`apps/portal`, `CSU08`):** consulta pública da OS via RPC `consultar_os_publica` do Supabase com linha do tempo de status (PR #10).
+
 ## [0.1.1] — 21/11/2026
 
 ### Adicionado

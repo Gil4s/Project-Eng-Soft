@@ -220,7 +220,7 @@ export function LoginPage({ version, onSignIn }: LoginPageProps = {}) {
           <CardFooter className="justify-between text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="size-3.5 text-green-text" aria-hidden="true" />
-              Acesso restrito à equipe (RF01)
+              Acesso restrito à equipe da oficina
             </span>
             {version && <span>v{version}</span>}
           </CardFooter>

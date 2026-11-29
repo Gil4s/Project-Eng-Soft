@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TIPO_MAQUINA, TIPO_MAQUINA_LABEL, type TipoMaquina } from "@costuraos/shared";
 import { ClipboardPlus, History, Pencil, Plus, RefreshCw, Search } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { StatusOSBadge } from "@/components/StatusOSBadge";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { formatarData, formatarMoeda } from "@/features/entrega/entrega.model";
+import { AbrirServicoDialog } from "@/features/ordens/components/AbrirServicoDialog";
 import type { MaquinaComCliente } from "./maquinas.gateway";
 import {
   useAtualizarMaquina,
@@ -51,12 +52,12 @@ const FORM_VAZIO: MaquinaFormState = {
 
 // Tela de Máquinas e Histórico por Número de Série (CSU02, RF03, RF14).
 export function MaquinasPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [termo, setTermo] = useState(() => searchParams.get("busca") ?? "");
   const [modalFormAberto, setModalFormAberto] = useState(false);
   const [form, setForm] = useState<MaquinaFormState>(FORM_VAZIO);
   const [maquinaHistorico, setMaquinaHistorico] = useState<MaquinaComCliente | null>(null);
+  const [servicoAlvo, setServicoAlvo] = useState<{ clienteId: string; equipamentoId: string } | null>(null);
 
   const { data: maquinas = [], isLoading, isError, isFetching, refetch } = useMaquinas(termo);
   const { data: clientes = [] } = useClientesOpcoesMaquina();
@@ -116,10 +117,9 @@ export function MaquinasPage() {
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Máquinas cadastradas (RF03 / RF14)</CardTitle>
+            <CardTitle>Máquinas cadastradas</CardTitle>
             <CardDescription>
-              Pesquise pelo número de série, marca, modelo ou cliente para consultar manutenções anteriores ou
-              abrir nova OS.
+              Pesquise por número de série, marca, modelo ou cliente para ver o histórico ou abrir um serviço.
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -235,13 +235,14 @@ export function MaquinasPage() {
                           variant="secondary"
                           size="sm"
                           onClick={() =>
-                            navigate(
-                              `/ordens?clienteId=${encodeURIComponent(maquina.cliente_id)}&equipamentoId=${encodeURIComponent(maquina.id)}`,
-                            )
+                            setServicoAlvo({
+                              clienteId: maquina.cliente_id,
+                              equipamentoId: maquina.id,
+                            })
                           }
                         >
                           <ClipboardPlus aria-hidden="true" className="size-3.5" />
-                          Abrir OS
+                          Abrir Serviço
                         </Button>
                       </div>
                     </TableCell>
@@ -257,7 +258,7 @@ export function MaquinasPage() {
       <Dialog open={modalFormAberto} onOpenChange={setModalFormAberto}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{form.id ? "Editar máquina" : "Cadastrar máquina (CSU02)"}</DialogTitle>
+            <DialogTitle>{form.id ? "Editar máquina" : "Cadastrar máquina"}</DialogTitle>
             <DialogDescription>
               Vincule o equipamento ao cliente. O número de série permite rastrear todo o histórico de
               consertos.
@@ -445,6 +446,15 @@ export function MaquinasPage() {
           <DialogFooter showCloseButton />
         </DialogContent>
       </Dialog>
+
+      <AbrirServicoDialog
+        open={servicoAlvo !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto) setServicoAlvo(null);
+        }}
+        clienteIdInicial={servicoAlvo?.clienteId}
+        equipamentoIdInicial={servicoAlvo?.equipamentoId}
+      />
     </div>
   );
 }

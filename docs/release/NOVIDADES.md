@@ -7,6 +7,15 @@ Uma seção por versão, a mais nova no topo, com título exatamente `# X.Y.Z`.
 Frases diretas e claras para quem opera o balcão da oficina.
 -->
 
+# 1.0.0
+
+Primeira versão oficial de produção do CosturaOS na branch `main` (Unidade III — UFERSA 2026.2), reunindo todas as entregas da equipe e a documentação consolidada v4.0.
+
+O que muda:
+- Lançamento oficial `v1.0.0`: consolida a operação completa do balcão (Clientes, Máquinas com histórico, Abrir Serviço em modal com checklist obrigatório e etiqueta térmica, Bancada simplificada em 4 colunas, Orçamento + WhatsApp, Entrega + Pagamento Sandbox + Garantia de 90 dias, Catálogo de Serviços e Agenda Mapa de Calor com as 3 próximas entregas).
+- Aplicativo desktop estável e leve (Tauri v2): janela própria sem piscar, viewport travado em 1080×680 mínimo, instalador NSIS personalizado e atualizações automáticas assinadas com Ed25519.
+- Portal web e agenda online integrados: acompanhamento da OS pelo cliente, disponibilidade pública sem dados pessoais, fila em tempo real para operários autenticados e cadastro protegido por convite com código OTP de 6 dígitos por e-mail.
+
 # 0.6.0
 
 Bancada simplificada em 4 colunas sem scroll horizontal, botão grande Abrir Serviço em modal, Agenda com Calendário Mapa de Calor + 3 Próximas Entregas e janela fixa de aplicativo.

@@ -69,4 +69,24 @@ describe("AppLayout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sair da conta" }));
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
+
+  it("abre e fecha o menu lateral responsivo pelo botão de menu e tecla Escape", () => {
+    render(
+      <MemoryRouter initialEntries={["/bancada"]}>
+        <AppLayout routes={sampleRoutes}>
+          <p>Conteúdo</p>
+        </AppLayout>
+      </MemoryRouter>,
+    );
+
+    const botaoMenu = screen.getByRole("button", { name: "Abrir menu de navegação" });
+    expect(botaoMenu.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(botaoMenu);
+    expect(botaoMenu.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "Fechar menu" })).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(botaoMenu.getAttribute("aria-expanded")).toBe("false");
+  });
 });

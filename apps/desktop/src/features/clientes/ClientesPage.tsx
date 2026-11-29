@@ -1,89 +1,231 @@
+import type { Cliente } from "@costuraos/shared";
 import { useQuery } from "@tanstack/react-query";
+import { ClipboardPlus, MapPin, Pencil, Plus, RefreshCw, Search, Wrench } from "lucide-react";
 import { useEffect, useState } from "react";
-import { formatPhone } from "@/lib/format";
+import { useNavigate } from "react-router";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatCpfCnpj, formatPhone } from "@/lib/format";
 import { ClienteForm } from "./ClienteForm";
 import { searchClientes } from "./clientesApi";
 
-// Espera o usuário parar de digitar antes de devolver o valor, para não consultar o banco a cada tecla.
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(value), delayMs);
-    // Limpeza: se o valor mudar de novo antes do prazo, cancela o timer anterior.
     return () => clearTimeout(timer);
   }, [value, delayMs]);
 
   return debounced;
 }
 
+// Tela de Clientes (CSU01, RF02): busca sem duplicidade, cadastro/edição e atalhos para Máquinas e Abrir OS.
 export function ClientesPage() {
+  const navigate = useNavigate();
   const [term, setTerm] = useState("");
-  const [showForm, setShowForm] = useState(false);
-  const debouncedTerm = useDebouncedValue(term, 300);
+  const [modalAberto, setModalAberto] = useState(false);
+  const [clienteEditando, setClienteEditando] = useState<Cliente | null>(null);
+  const debouncedTerm = useDebouncedValue(term, 250);
 
-  // useQuery: para buscar dados. A chave identifica a consulta; mudou o termo, busca de novo.
   const {
-    data: clientes,
+    data: clientes = [],
     isPending,
     isError,
+    isFetching,
+    refetch,
   } = useQuery({
     queryKey: ["clientes", debouncedTerm],
     queryFn: () => searchClientes(debouncedTerm),
   });
 
+  function abrirNovo() {
+    setClienteEditando(null);
+    setModalAberto(true);
+  }
+
+  function abrirEdicao(cliente: Cliente) {
+    setClienteEditando(cliente);
+    setModalAberto(true);
+  }
+
   return (
-    <section className="flex max-w-3xl flex-col gap-6">
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold text-navy">Clientes</h1>
-          <p className="text-ink/80">
-            Busque por nome, telefone ou CPF/CNPJ antes de cadastrar, para não duplicar.
-          </p>
-        </div>
-        {!showForm && (
-          <button
-            className="rounded bg-navy px-4 py-2 font-semibold text-paper"
-            type="button"
-            onClick={() => setShowForm(true)}
-          >
-            Novo cliente
-          </button>
-        )}
-      </header>
+    <div className="flex flex-col gap-5">
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle>Cadastro de clientes (RF02)</CardTitle>
+            <CardDescription>
+              Busque por nome, WhatsApp, telefone ou CPF/CNPJ antes de cadastrar para evitar duplicidade.
+            </CardDescription>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+            >
+              <RefreshCw aria-hidden="true" className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
+              Atualizar
+            </Button>
+            <Button type="button" onClick={abrirNovo}>
+              <Plus aria-hidden="true" className="size-4" />
+              Novo cliente
+            </Button>
+          </div>
+        </CardHeader>
 
-      {showForm && <ClienteForm onCreated={() => setShowForm(false)} onCancel={() => setShowForm(false)} />}
+        <CardContent className="flex flex-col gap-4">
+          <div className="relative">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              placeholder="Buscar por nome, celular/WhatsApp ou CPF/CNPJ…"
+              aria-label="Buscar cliente"
+              value={term}
+              onChange={(event) => setTerm(event.target.value)}
+              className="pl-9"
+            />
+          </div>
 
-      <input
-        className="rounded border border-navy/30 bg-white px-3 py-2"
-        type="search"
-        placeholder="Buscar cliente..."
-        aria-label="Buscar cliente"
-        value={term}
-        onChange={(event) => setTerm(event.target.value)}
-      />
+          {isPending && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Carregando clientes…
+            </p>
+          )}
 
-      {isPending && <p className="text-ink/70">Carregando...</p>}
-      {isError && (
-        <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
-          Não foi possível carregar os clientes. Confira se você está logado.
-        </p>
-      )}
-      {clientes && clientes.length === 0 && <p className="text-ink/70">Nenhum cliente encontrado.</p>}
+          {isError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
+            >
+              <span>Não foi possível carregar os clientes. Confira sua conexão e sessão.</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>
+                Tentar novamente
+              </Button>
+            </div>
+          )}
 
-      {clientes && clientes.length > 0 && (
-        <ul className="flex flex-col divide-y divide-navy/10 rounded border border-navy/20 bg-white">
-          {clientes.map((cliente) => (
-            <li key={cliente.id} className="flex flex-col gap-0.5 px-4 py-3">
-              <span className="font-semibold">{cliente.nome}</span>
-              <span className="text-sm text-ink/70">
-                WhatsApp {formatPhone(cliente.whatsapp)}
-                {cliente.cpf_cnpj ? ` · ${cliente.cpf_cnpj}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+          {!isPending && !isError && clientes.length === 0 && (
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border py-10 text-center">
+              <p className="text-sm font-medium text-navy">Nenhum cliente encontrado.</p>
+              <p className="text-xs text-muted-foreground">
+                {term.trim()
+                  ? "Tente outro termo ou cadastre este cliente agora."
+                  : "Cadastre o primeiro cliente para vincular máquinas e abrir ordens de serviço."}
+              </p>
+              <Button type="button" size="sm" variant="secondary" onClick={abrirNovo} className="mt-1">
+                <Plus aria-hidden="true" className="size-3.5" />
+                Cadastrar cliente
+              </Button>
+            </div>
+          )}
+
+          {!isPending && !isError && clientes.length > 0 && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Cliente</TableHead>
+                  <TableHead>WhatsApp</TableHead>
+                  <TableHead>CPF / CNPJ</TableHead>
+                  <TableHead className="text-right">Ações</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {clientes.map((cliente) => (
+                  <TableRow key={cliente.id}>
+                    <TableCell className="whitespace-normal">
+                      <div className="flex flex-col">
+                        <span className="font-medium text-ink">{cliente.nome}</span>
+                        {cliente.endereco && (
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <MapPin aria-hidden="true" className="size-3 shrink-0" />
+                            <span className="max-w-xs truncate">{cliente.endereco}</span>
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="font-mono text-xs font-normal">
+                        {formatPhone(cliente.whatsapp || cliente.telefone)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {cliente.cpf_cnpj ? formatCpfCnpj(cliente.cpf_cnpj) : "—"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Button type="button" variant="ghost" size="sm" onClick={() => abrirEdicao(cliente)}>
+                          <Pencil aria-hidden="true" className="size-3.5" />
+                          Editar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => navigate(`/maquinas?busca=${encodeURIComponent(cliente.nome)}`)}
+                        >
+                          <Wrench aria-hidden="true" className="size-3.5" />
+                          Máquinas
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => navigate(`/ordens?clienteId=${encodeURIComponent(cliente.id)}`)}
+                        >
+                          <ClipboardPlus aria-hidden="true" className="size-3.5" />
+                          Abrir OS
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog
+        open={modalAberto}
+        onOpenChange={(aberto) => {
+          setModalAberto(aberto);
+          if (!aberto) setClienteEditando(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{clienteEditando ? "Editar cliente" : "Novo cliente (CSU01)"}</DialogTitle>
+            <DialogDescription>
+              Os 4 últimos dígitos do WhatsApp permitem que o cliente acompanhe o conserto no portal público
+              (RN07).
+            </DialogDescription>
+          </DialogHeader>
+
+          <ClienteForm
+            key={clienteEditando?.id ?? "novo"}
+            clienteInicial={clienteEditando}
+            onSaved={() => {
+              setModalAberto(false);
+              setClienteEditando(null);
+            }}
+            onCancel={() => {
+              setModalAberto(false);
+              setClienteEditando(null);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

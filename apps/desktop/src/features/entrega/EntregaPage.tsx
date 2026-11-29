@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { MetodoPagamento } from "@costuraos/shared";
-import { CheckCircle2, PackageCheck } from "lucide-react";
+import { CheckCircle2, PackageCheck, RefreshCw } from "lucide-react";
+import { useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChecklistDevolucaoCard } from "./components/ChecklistDevolucaoCard";
 import { ListaOrdensEntrega, type FiltroEntrega } from "./components/ListaOrdensEntrega";
@@ -21,13 +23,14 @@ export interface EntregaPageProps {
 
 // Tela de Entrega (CSU11, CSU09, CSU10): fila de retirada, conferência de devolução, pagamento e garantia.
 export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = {}) {
-  const { data: ordens = [], isLoading, isError, error } = useOrdensParaEntrega();
+  const { data: ordens = [], isLoading, isError, error, refetch } = useOrdensParaEntrega();
   const confirmarDevolucao = useConfirmarDevolucao();
   const iniciarSandbox = useIniciarPagamentoSandbox();
   const confirmarPagamento = useConfirmarPagamento();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [filtro, setFiltro] = useState<FiltroEntrega>("todas");
-  const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
+  const [selecionadaId, setSelecionadaId] = useState<string | null>(() => searchParams.get("os"));
   const [cobrancaPendente, setCobrancaPendente] = useState<CobrancaSandboxPendente | null>(null);
   const [termoEmitido, setTermoEmitido] = useState<TermoGarantia | null>(null);
   const [ultimaEntregueSemCobranca, setUltimaEntregueSemCobranca] = useState<string | null>(null);
@@ -130,9 +133,18 @@ export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = 
 
   if (isError) {
     return (
-      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-        Não foi possível carregar a fila de entrega.{" "}
-        {error instanceof Error ? error.message : "Tente novamente."}
+      <div
+        role="alert"
+        className="flex flex-col items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+      >
+        <p>
+          Não foi possível carregar a fila de entrega.{" "}
+          {error instanceof Error ? error.message : "Tente novamente."}
+        </p>
+        <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>
+          <RefreshCw className="size-3.5" aria-hidden="true" />
+          Tentar novamente
+        </Button>
       </div>
     );
   }
@@ -196,6 +208,7 @@ export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = 
             ordemSelecionadaId={ordemSelecionada?.id ?? null}
             onSelecionar={(id) => {
               setSelecionadaId(id);
+              setSearchParams({ os: id }, { replace: true });
               limparEstadoTransacao();
             }}
           />

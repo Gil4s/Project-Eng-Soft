@@ -3,6 +3,8 @@ import { TIPO_ITEM, type TipoItem } from "@costuraos/shared";
 import { Plus, Trash2 } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { useFieldArray, useForm, useWatch, type FieldError } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { useOrcamentoGateway } from "../orcamento.context";
 import {
   formatarReais,
@@ -28,7 +30,7 @@ interface OrcamentoFormProps {
 }
 
 const campo =
-  "w-full rounded border border-ink/20 bg-white px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy aria-[invalid=true]:border-red-500";
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-[invalid=true]:border-destructive";
 
 export function OrcamentoForm({
   ordem,
@@ -54,7 +56,6 @@ export function OrcamentoForm({
   });
   const { fields, append, remove } = useFieldArray({ control, name: "itens" });
 
-  // Totais ao vivo: campo numérico vazio vale 0 até ser preenchido.
   const itens = useWatch({ control, name: "itens" });
   const desconto = useWatch({ control, name: "valor_desconto" });
   const totais = gateway.calcularTotais(
@@ -70,10 +71,10 @@ export function OrcamentoForm({
 
   return (
     <form onSubmit={handleSubmit(onSalvar)} noValidate className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="laudo_tecnico" className="font-semibold text-navy">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="laudo_tecnico" className="font-semibold text-navy">
           Laudo técnico
-        </label>
+        </Label>
         <textarea
           id="laudo_tecnico"
           rows={4}
@@ -87,44 +88,44 @@ export function OrcamentoForm({
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 font-semibold text-navy">Serviços e peças</legend>
+        <legend className="mb-2 text-sm font-semibold text-navy">Serviços e peças</legend>
 
         {fields.length === 0 ? (
-          <p className="rounded-md border border-dashed border-ink/20 p-4 text-sm text-ink/70">
+          <p className="rounded-xl border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground">
             Nenhum item. Adicione a mão de obra e as peças do conserto.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="text-left text-ink/70">
-                  <th scope="col" className="w-32 pb-2 font-medium">
+                <tr className="border-b border-border bg-muted/40 text-left text-xs font-semibold text-navy">
+                  <th scope="col" className="w-32 px-3 py-2.5">
                     Tipo
                   </th>
-                  <th scope="col" className="pb-2 font-medium">
+                  <th scope="col" className="px-3 py-2.5">
                     Descrição
                   </th>
-                  <th scope="col" className="w-24 pb-2 font-medium">
+                  <th scope="col" className="w-24 px-3 py-2.5">
                     Qtd.
                   </th>
-                  <th scope="col" className="w-32 pb-2 font-medium">
+                  <th scope="col" className="w-36 px-3 py-2.5">
                     Valor unit. (R$)
                   </th>
-                  <th scope="col" className="w-28 pb-2 text-right font-medium">
+                  <th scope="col" className="w-28 px-3 py-2.5 text-right">
                     Subtotal
                   </th>
-                  <th scope="col" className="w-12 pb-2">
+                  <th scope="col" className="w-12 px-2 py-2.5">
                     <span className="sr-only">Remover</span>
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border">
                 {fields.map((field, index) => {
                   const erro = errors.itens?.[index];
                   const n = index + 1;
                   return (
                     <tr key={field.id} className="align-top">
-                      <td className="py-1 pr-2">
+                      <td className="p-2">
                         <select
                           aria-label={`Tipo do item ${n}`}
                           className={campo}
@@ -137,9 +138,10 @@ export function OrcamentoForm({
                           ))}
                         </select>
                       </td>
-                      <td className="py-1 pr-2">
+                      <td className="p-2">
                         <input
                           aria-label={`Descrição do item ${n}`}
+                          placeholder="Ex.: Regulagem ou peça trocada"
                           aria-invalid={erro?.descricao ? true : undefined}
                           aria-describedby={erro?.descricao ? `item-${n}-descricao-erro` : undefined}
                           className={campo}
@@ -147,7 +149,7 @@ export function OrcamentoForm({
                         />
                         <MensagemErro id={`item-${n}-descricao-erro`} erro={erro?.descricao} />
                       </td>
-                      <td className="py-1 pr-2">
+                      <td className="p-2">
                         <input
                           type="number"
                           inputMode="numeric"
@@ -161,7 +163,7 @@ export function OrcamentoForm({
                         />
                         <MensagemErro id={`item-${n}-quantidade-erro`} erro={erro?.quantidade} />
                       </td>
-                      <td className="py-1 pr-2">
+                      <td className="p-2">
                         <input
                           type="number"
                           inputMode="decimal"
@@ -175,15 +177,15 @@ export function OrcamentoForm({
                         />
                         <MensagemErro id={`item-${n}-valor-erro`} erro={erro?.valor_unitario} />
                       </td>
-                      <td className="py-2.5 pr-2 text-right tabular-nums">
+                      <td className="px-3 py-3 text-right font-medium tabular-nums text-ink">
                         {formatarReais(totais.subtotais[index] ?? 0)}
                       </td>
-                      <td className="py-1">
+                      <td className="p-2">
                         <button
                           type="button"
                           onClick={() => remove(index)}
                           aria-label={`Remover o item ${n}`}
-                          className="rounded p-2 text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700"
+                          className="cursor-pointer rounded-lg p-2 text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-destructive"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -198,24 +200,25 @@ export function OrcamentoForm({
 
         <div className="flex flex-wrap gap-2">
           {TIPO_ITEM.map((tipo) => (
-            <button
+            <Button
               key={tipo}
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => append({ tipo, descricao: "", quantidade: 1, valor_unitario: 0 })}
-              className="flex items-center gap-1 rounded border border-navy/30 px-3 py-1.5 text-sm text-navy hover:bg-navy/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <Plus className="size-4" aria-hidden="true" />
               Adicionar {ROTULO_TIPO[tipo].toLowerCase()}
-            </button>
+            </Button>
           ))}
         </div>
       </fieldset>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-start">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="valor_desconto" className="font-semibold text-navy">
+      <div className="grid gap-5 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:items-start">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="valor_desconto" className="font-semibold text-navy">
             Desconto (R$)
-          </label>
+          </Label>
           <input
             id="valor_desconto"
             type="number"
@@ -233,14 +236,12 @@ export function OrcamentoForm({
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={salvando || (!emDiagnostico && !isDirty)}
-          className="rounded bg-navy px-4 py-2 font-semibold text-paper hover:bg-navy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50"
-        >
+        <Button type="submit" disabled={salvando || (!emDiagnostico && !isDirty)}>
           {salvando ? "Salvando…" : emDiagnostico ? "Salvar e aguardar aprovação" : "Salvar alterações"}
-        </button>
-        {emDiagnostico && <p className="text-sm text-ink/70">A OS vai para Aguardando Aprovação.</p>}
+        </Button>
+        {emDiagnostico && (
+          <p className="text-xs text-muted-foreground">A OS vai para Aguardando Aprovação.</p>
+        )}
       </div>
 
       {!emDiagnostico && renderEnvio?.(isDirty)}
@@ -255,7 +256,7 @@ export function OrcamentoForm({
 function MensagemErro({ id, erro }: { id: string; erro: FieldError | undefined }) {
   if (!erro?.message) return null;
   return (
-    <p id={id} className="text-sm text-red-700">
+    <p id={id} className="mt-1 text-xs font-medium text-destructive">
       {erro.message}
     </p>
   );

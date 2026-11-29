@@ -4,6 +4,18 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
+Nada ainda.
+
+## [0.1.1] — 21/11/2026
+
+### Adicionado
+
+- O número da versão aparece no rodapé do menu do app. Esta versão serve para testar a atualização automática: quem tem a 0.1.0 instalada recebe a 0.1.1 ao abrir o app.
+
+## [0.1.0] — 21/11/2026
+
+Primeira versão publicada em `Gil4s/costuraos-releases`, gerada pelo workflow de release a partir da `dev/guilherme`, para a equipe testar a instalação.
+
 ### Adicionado
 
 - Base do monorepo: app desktop (Tauri v2 + React + TypeScript), portal do cliente (React), pacote compartilhado com os tipos do domínio e a migração inicial do Supabase.

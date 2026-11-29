@@ -1,7 +1,20 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissões da janela principal",
+  "description": "Permissões da janela principal do CosturaOS (barra própria, abertura sem piscar, impressão e atualização automática).",
   "windows": ["main"],
-  "permissions": ["core:default", "opener:default", "process:default", "updater:default"]
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-set-decorations",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close",
+    "core:window:allow-destroy",
+    "opener:default",
+    "process:default",
+    "updater:default"
+  ]
 }

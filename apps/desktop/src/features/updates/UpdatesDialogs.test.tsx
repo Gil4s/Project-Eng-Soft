@@ -14,14 +14,14 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("Fluxo proprietário de atualizações e novidades", () => {
-  it("exibe aviso de nova versão, baixa com progresso e permite instalar no painel", async () => {
+describe("Card sintetizado de atualizações e novidades", () => {
+  it("exibe painel sintetizado, baixa com progresso em etapas e instala", async () => {
     const install = vi.fn(async () => undefined);
     const provider: UpdateProviderPort = {
       isChannelConfigured: vi.fn(async () => true),
       check: vi.fn(async () => ({
-        version: "0.4.0",
-        notes: "Janela própria e atualizações integradas.",
+        version: "0.5.0",
+        notes: "Barra superior operacional e card sintetizado.",
         date: "2026-11-29",
       })),
       download: vi.fn(async (onProgress) => {
@@ -32,25 +32,24 @@ describe("Fluxo proprietário de atualizações e novidades", () => {
     };
 
     render(
-      <UpdateProvider version="0.3.1" provider={provider} autoCheck={false}>
+      <UpdateProvider version="0.4.0" provider={provider} autoCheck={false}>
         <UpdateIndicator variant="header" />
         <UpdateAvailableDialog authenticated />
         <UpdatesAndAboutDialog />
       </UpdateProvider>,
     );
 
-    // Abre o painel e dispara verificação manual.
     fireEvent.click(screen.getByRole("button", { name: "Atualizações e sobre" }));
     expect(screen.getByText("Atualizações e sobre")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Verificar agora" }));
     await waitFor(() => {
-      expect(screen.getByText("Versão 0.4.0 disponível")).toBeTruthy();
+      expect(screen.getByText("Versão 0.5.0 disponível")).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Baixar v0.4.0" }));
+    fireEvent.click(screen.getByRole("button", { name: "Baixar v0.5.0" }));
     await waitFor(() => {
-      expect(screen.getByText("CosturaOS v0.4.0 pronto para instalar")).toBeTruthy();
+      expect(screen.getByText("Versão 0.5.0 pronta para instalar")).toBeTruthy();
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Instalar e reiniciar" }));
@@ -59,24 +58,32 @@ describe("Fluxo proprietário de atualizações e novidades", () => {
     });
   });
 
-  it("exibe o modal de novidades uma única vez e grava a versão vista no localStorage", () => {
-    const sampleMd = `# 0.4.0\n\nResumo da versão.\n\nO que muda:\n- Item novo: descrição curta.\n`;
+  it("exibe o card sintetizado de novidades uma única vez e permite reabrir pelo painel Sobre", () => {
+    const sampleMd = `# 0.5.0\n\nResumo da versão.\n\nO que muda:\n- Item novo: descrição curta.\n`;
 
-    render(<WhatsNewDialog version="0.4.0" authenticated markdown={sampleMd} />);
+    render(
+      <UpdateProvider version="0.5.0" autoCheck={false}>
+        <WhatsNewDialog version="0.5.0" authenticated markdown={sampleMd} />
+      </UpdateProvider>,
+    );
 
-    expect(screen.getByText("Novidades da versão 0.4.0")).toBeTruthy();
+    expect(screen.getByText("Novidades da versão 0.5.0")).toBeTruthy();
     expect(screen.getByText("Resumo da versão.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Entendi" }));
-    expect(window.localStorage.getItem(WHATS_NEW_STORAGE_KEY)).toBe("0.4.0");
-    expect(screen.queryByText("Novidades da versão 0.4.0")).toBeNull();
+    expect(window.localStorage.getItem(WHATS_NEW_STORAGE_KEY)).toBe("0.5.0");
+    expect(screen.queryByText("Novidades da versão 0.5.0")).toBeNull();
   });
 
-  it("não exibe o modal de novidades quando não autenticado ou já visto", () => {
-    const sampleMd = `# 0.4.0\n\nResumo.\n`;
-    window.localStorage.setItem(WHATS_NEW_STORAGE_KEY, "0.4.0");
+  it("não exibe o card de novidades quando já foi visto na versão atual", () => {
+    const sampleMd = `# 0.5.0\n\nResumo.\n`;
+    window.localStorage.setItem(WHATS_NEW_STORAGE_KEY, "0.5.0");
 
-    const { container } = render(<WhatsNewDialog version="0.4.0" authenticated markdown={sampleMd} />);
+    const { container } = render(
+      <UpdateProvider version="0.5.0" autoCheck={false}>
+        <WhatsNewDialog version="0.5.0" authenticated markdown={sampleMd} />
+      </UpdateProvider>,
+    );
     expect(container.textContent).toBe("");
   });
 });

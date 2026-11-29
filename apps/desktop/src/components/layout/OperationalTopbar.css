@@ -1,0 +1,85 @@
+/* Barra superior operacional do CosturaOS:
+ * faixa escura da marca ancorada no topo com cantos inferiores arredondados e encaixe côncavo suave,
+ * liberando 100% da largura horizontal para a bancada e as telas do balcão. */
+
+.costura-topbar-wrap {
+  --topbar-edge: 14px;
+  --topbar-h: 64px;
+  --topbar-fillet: 14px;
+  --topbar-bg: #1e355d;
+  position: relative;
+  min-height: calc(var(--topbar-h) + 8px);
+}
+
+.costura-topbar-surface {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: var(--topbar-edge);
+  left: var(--topbar-edge);
+  height: var(--topbar-h);
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, #1a2e50 0%, var(--topbar-bg) 100%);
+  filter: drop-shadow(0 1px 0 rgba(153, 204, 51, 0.28)) drop-shadow(0 8px 16px rgba(15, 29, 54, 0.18));
+  pointer-events: none;
+}
+
+.costura-topbar-surface::before,
+.costura-topbar-surface::after {
+  position: absolute;
+  top: 0;
+  width: var(--topbar-fillet);
+  height: var(--topbar-fillet);
+  content: "";
+}
+
+.costura-topbar-surface::before {
+  left: calc(-1 * var(--topbar-fillet));
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent calc(var(--topbar-fillet) - 0.5px),
+    #1a2e50 calc(var(--topbar-fillet) + 0.5px)
+  );
+}
+
+.costura-topbar-surface::after {
+  right: calc(-1 * var(--topbar-fillet));
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--topbar-fillet) - 0.5px),
+    #1a2e50 calc(var(--topbar-fillet) + 0.5px)
+  );
+}
+
+.costura-topbar-rail {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  height: var(--topbar-h);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 calc(var(--topbar-edge) + 12px);
+}
+
+@media (max-width: 1023px) {
+  .costura-topbar-wrap {
+    --topbar-edge: 0px;
+    --topbar-h: 58px;
+  }
+
+  .costura-topbar-surface {
+    border-radius: 0;
+  }
+
+  .costura-topbar-surface::before,
+  .costura-topbar-surface::after {
+    display: none;
+  }
+
+  .costura-topbar-rail {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+}

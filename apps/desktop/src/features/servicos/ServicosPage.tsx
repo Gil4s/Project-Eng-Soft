@@ -100,7 +100,7 @@ function ConfiguracaoCapacidadeCard({ config }: { config: ConfiguracaoOficina })
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <SlidersHorizontal className="size-4 text-navy" aria-hidden="true" />
-          Capacidade da bancada e funcionamento (RN05)
+          Capacidade da bancada e funcionamento
         </CardTitle>
         <CardDescription>
           Define o tempo diário da bancada e o limite físico de máquinas para os avisos e a sugestão de
@@ -291,10 +291,10 @@ export function ServicosPage() {
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Catálogo de serviços (RN02)</CardTitle>
+            <CardTitle>Catálogo de serviços</CardTitle>
             <CardDescription>
-              Cada serviço define a modalidade de triagem e a duração usada na agenda. Serviços já usados não
-              são excluídos, apenas desativados.
+              Cada serviço define o tipo e a duração usada na agenda. Serviços já utilizados são apenas
+              desativados para manter o histórico.
             </CardDescription>
           </div>
           <Button type="button" onClick={abrirCriacao}>
@@ -347,7 +347,7 @@ export function ServicosPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Serviço</TableHead>
-                  <TableHead>Modalidade (RN02)</TableHead>
+                  <TableHead>Tipo</TableHead>
                   <TableHead>Duração</TableHead>
                   <TableHead>Preço base</TableHead>
                   <TableHead>Situação</TableHead>
@@ -429,8 +429,7 @@ export function ServicosPage() {
           <DialogHeader>
             <DialogTitle>{form.id ? "Editar serviço" : "Novo serviço do catálogo"}</DialogTitle>
             <DialogDescription>
-              A modalidade define a triagem obrigatória (RN02) e a duração estima a ocupação diária da
-              bancada.
+              A modalidade e a duração estimam automaticamente a ocupação diária da bancada.
             </DialogDescription>
           </DialogHeader>
 

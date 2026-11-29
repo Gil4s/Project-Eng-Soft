@@ -102,15 +102,13 @@ export function ChecklistDevolucaoCard({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
               <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Conferência de devolução · CSU11
+                Conferência de devolução
               </span>
               <CardTitle className="text-lg">{ordem.numero_os}</CardTitle>
             </div>
             <StatusOSBadge status={ordem.status} />
           </div>
-          <CardDescription>
-            Reexiba e confira cada acessório registrado na entrada junto com o cliente (RN01).
-          </CardDescription>
+          <CardDescription>Confira cada acessório registrado na entrada junto com o cliente.</CardDescription>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-5">
@@ -249,12 +247,12 @@ export function ChecklistDevolucaoCard({
               {ordem.status === "pronta" ? (
                 <p>
                   OS reparada: após confirmar a devolução dos acessórios, a OS seguirá para o{" "}
-                  <strong>pagamento e emissão do termo de garantia de 90 dias</strong> (CSU09, CSU10).
+                  <strong>pagamento e emissão do termo de garantia de 90 dias</strong>.
                 </p>
               ) : (
                 <p>
                   OS com orçamento recusado: ao confirmar a devolução dos acessórios, a OS passa{" "}
-                  <strong>direto para Entregue, sem cobrança e sem termo de garantia</strong> (RN06).
+                  <strong>direto para Entregue, sem cobrança e sem termo de garantia</strong>.
                 </p>
               )}
             </div>
@@ -275,7 +273,7 @@ export function ChecklistDevolucaoCard({
             <p className="text-xs text-muted-foreground">
               {todosMarcados
                 ? "Todos os acessórios foram conferidos. Pronto para prosseguir."
-                : "Marque todos os acessórios acima para liberar a confirmação (RN01)."}
+                : "Marque todos os acessórios acima para liberar a confirmação."}
             </p>
             <Button
               type="button"

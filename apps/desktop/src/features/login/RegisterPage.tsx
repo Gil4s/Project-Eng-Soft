@@ -450,7 +450,7 @@ export function RegisterPage({ version, onSignUp, onVerifyCode, onResendCode }: 
           <CardFooter className="justify-between text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="size-3.5 text-green-text" aria-hidden="true" />
-              Cadastro protegido por convite (RNF04)
+              Cadastro protegido por convite da oficina
             </span>
             {version && <span className="font-mono">v{version}</span>}
           </CardFooter>

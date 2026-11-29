@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCpfCnpj, formatPhone } from "@/lib/format";
+import { AbrirServicoDialog } from "@/features/ordens/components/AbrirServicoDialog";
 import { ClienteForm } from "./ClienteForm";
 import { searchClientes } from "./clientesApi";
 
@@ -30,6 +31,7 @@ export function ClientesPage() {
   const [term, setTerm] = useState("");
   const [modalAberto, setModalAberto] = useState(false);
   const [clienteEditando, setClienteEditando] = useState<Cliente | null>(null);
+  const [clienteParaServico, setClienteParaServico] = useState<string | null>(null);
   const debouncedTerm = useDebouncedValue(term, 250);
 
   const {
@@ -58,9 +60,9 @@ export function ClientesPage() {
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Cadastro de clientes (RF02)</CardTitle>
+            <CardTitle>Clientes</CardTitle>
             <CardDescription>
-              Busque por nome, WhatsApp, telefone ou CPF/CNPJ antes de cadastrar para evitar duplicidade.
+              Busque por nome, WhatsApp, telefone ou CPF/CNPJ antes de cadastrar.
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -181,10 +183,10 @@ export function ClientesPage() {
                           type="button"
                           variant="secondary"
                           size="sm"
-                          onClick={() => navigate(`/ordens?clienteId=${encodeURIComponent(cliente.id)}`)}
+                          onClick={() => setClienteParaServico(cliente.id)}
                         >
                           <ClipboardPlus aria-hidden="true" className="size-3.5" />
-                          Abrir OS
+                          Abrir Serviço
                         </Button>
                       </div>
                     </TableCell>
@@ -205,10 +207,9 @@ export function ClientesPage() {
       >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{clienteEditando ? "Editar cliente" : "Novo cliente (CSU01)"}</DialogTitle>
+            <DialogTitle>{clienteEditando ? "Editar cliente" : "Novo cliente"}</DialogTitle>
             <DialogDescription>
-              Os 4 últimos dígitos do WhatsApp permitem que o cliente acompanhe o conserto no portal público
-              (RN07).
+              Os 4 últimos dígitos do WhatsApp permitem ao cliente acompanhar o conserto pelo portal online.
             </DialogDescription>
           </DialogHeader>
 
@@ -226,6 +227,14 @@ export function ClientesPage() {
           />
         </DialogContent>
       </Dialog>
+
+      <AbrirServicoDialog
+        open={clienteParaServico !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto) setClienteParaServico(null);
+        }}
+        clienteIdInicial={clienteParaServico ?? undefined}
+      />
     </div>
   );
 }

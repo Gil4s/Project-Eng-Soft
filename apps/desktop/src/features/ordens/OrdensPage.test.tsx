@@ -105,9 +105,9 @@ describe("OrdensPage (CSU03 / CSU04 / RN01 / RN02 / RN05)", () => {
     const gateway = criarGatewayFake();
     renderizar(gateway);
 
-    await screen.findByText(/Oficina atingiu o limite físico/);
+    await screen.findByText(/Oficina no limite físico/);
 
-    const botaoAbrir = screen.getByRole("button", { name: "Abrir Ordem de Serviço" });
+    const botaoAbrir = screen.getByRole("button", { name: "Abrir Serviço" });
     expect((botaoAbrir as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.change(screen.getByLabelText("Cliente"), { target: { value: "cli-1" } });
@@ -117,7 +117,7 @@ describe("OrdensPage (CSU03 / CSU04 / RN01 / RN02 / RN05)", () => {
 
     await screen.findByText(/Singer Facilita Pro 2968/);
     fireEvent.change(screen.getByLabelText("Máquina do cliente"), { target: { value: "eq-1" } });
-    fireEvent.change(screen.getByLabelText("Serviço do catálogo (obrigatório)"), {
+    fireEvent.change(screen.getByLabelText("Serviço do catálogo"), {
       target: { value: "srv-1" },
     });
 

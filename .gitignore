@@ -26,7 +26,12 @@ pnpm-debug.log*
 *.sw?
 
 # Tauri / Rust
-src-tauri/target/
+**/src-tauri/target/
+**/src-tauri/gen/schemas/
+
+# Testes e cache de build do TypeScript
+coverage/
+*.tsbuildinfo
 
 # OS files
 .DS_Store

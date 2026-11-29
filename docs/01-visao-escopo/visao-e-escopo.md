@@ -13,7 +13,7 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
 | Problema Operacional | Impacto no Negócio | Solução no CosturaOS |
 |---|---|---|
 | **Perda e extravio de acessórios** | Clientes deixam pedal, cabos, calcadores e bastidores. Na devolução, ocorrem desconfianças e prejuízos. | **Checklist Digital Obrigatório** de conferência na entrada e na devolução. |
-| **Invisibilidade da capacidade de bancada** | Aceite de máquinas sem controle de ocupação física, entulhando a oficina. | **Painel Kanban de Bancada** com limite de capacidade física. |
+| **Invisibilidade da capacidade de bancada** | Aceite de máquinas sem controle de ocupação física, entulhando a oficina. | **Painel Kanban de Bancada** com limite de capacidade física e **agenda por horas de bancada**, calculada pela duração de cada serviço do catálogo. |
 | **Mistura de complexidade mecânica** | Reparos simples de 40 min travam atrás de máquinas eletrônicas de 4 horas. | **Triagem de Tempo** explícita na abertura da OS (`~40min` vs `~4h`). |
 | **Sobrecarga de interrupções no balcão** | Clientes ligam ou vão ao balcão perguntar se ficou pronta, tirando o técnico do conserto. | **Portal Público Web** para consulta no celular e aviso no WhatsApp. |
 | **Falta de histórico por máquina** | Retornos repetidos sem rastreabilidade de peças trocadas anteriormente. | **Histórico por Número de Série** do chassi. |

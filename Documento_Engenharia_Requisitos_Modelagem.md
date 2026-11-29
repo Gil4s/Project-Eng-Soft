@@ -43,7 +43,7 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
 1. Módulo de Autenticação e Gestão de Operadores da Oficina.
 2. Cadastro Rápido e Busca Preditiva de Clientes por Telefone/WhatsApp.
 3. Catálogo de Máquinas de Costura e Bordar com especificações de tipo, marca, modelo e número de série.
-4. Checklist Digital Obrigatório de Acessórios no ato da recepção.
+4. Checklist Digital Obrigatório de Acessórios na recepção e na devolução.
 5. Triagem e Fila Visual de Bancada com classificação de tempo (~40 min vs ~4 horas).
 6. Elaboração de Laudo Técnico Preliminar e Orçamento discriminado (Mão de Obra + Peças).
 7. Disparo padronizado de Orçamento e Notificação de Conclusão via WhatsApp.
@@ -69,14 +69,14 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
 | **RF01** | Autenticação de Operadores | O sistema deve permitir que operadores da oficina efetuem login seguro com e-mail/senha. | Essencial |
 | **RF02** | Cadastro Rápido de Clientes | O sistema deve permitir cadastrar e buscar clientes por telefone/WhatsApp, nome e CPF. | Essencial |
 | **RF03** | Cadastro de Equipamentos | O sistema deve cadastrar máquinas vinculadas ao cliente, registrando tipo (doméstica, industrial, overlock, bordar), marca, modelo e número de série. | Essencial |
-| **RF04** | Checklist de Acessórios | Na entrada do equipamento, o sistema deve registrar a conferência obrigatória de acessórios deixados (pedal, cabos, calcadores, bobinas, bastidores). | Essencial |
+| **RF04** | Checklist de Acessórios | Na entrada e na devolução do equipamento, o sistema deve registrar a conferência obrigatória de acessórios deixados (pedal, cabos, calcadores, bobinas, bastidores). | Essencial |
 | **RF05** | Abertura de Ordem de Serviço | O sistema deve gerar um número sequencial único de OS (ex: OS-2026-0042) associando cliente, máquina e defeito relatado. | Essencial |
 | **RF06** | Triagem e Classificação de Tempo | O sistema deve permitir classificar a OS em duas modalidades de vazão: *Serviço Rápido (~40 min)* ou *Serviço Complexo (~4 horas)*. | Essencial |
 | **RF07** | Gestão de Estados da OS | O sistema deve atualizar o status da OS conforme o fluxo: Recebida ➔ Em Diagnóstico ➔ Aguardando Aprovação ➔ Em Bancada ➔ Pronta ➔ Entregue. | Essencial |
 | **RF08** | Painel de Capacidade de Bancada | O sistema deve exibir painel Kanban da oficina e emitir alerta visual quando a quantidade de máquinas atingir o limite físico da oficina. | Importante |
 | **RF09** | Emissão de Laudo e Orçamento | O sistema deve permitir discriminar itens de mão de obra técnica e peças substituídas, totalizando valores com descontos opcionais. | Essencial |
 | **RF10** | Integração com WhatsApp | O sistema deve gerar links e mensagens pré-formatadas para envio do orçamento e aviso de máquina pronta diretamente ao WhatsApp do cliente. | Importante |
-| **RF11** | Portal Público de Consulta | O sistema deve disponibilizar página pública responsiva onde o cliente visualiza o status e laudo da sua OS mediante Número da OS + Telefone. | Essencial |
+| **RF11** | Portal Público de Consulta | O sistema deve disponibilizar página pública responsiva onde o cliente visualiza o status e laudo da sua OS mediante Número da OS + 4 últimos dígitos do celular cadastrado. | Essencial |
 | **RF12** | Checkout Sandbox de Pagamento | O sistema deve simular recebimentos via PIX dinâmico (QR Code) e cartão de crédito via API Sandbox do Mercado Pago. | Desejável |
 | **RF13** | Emissão de Termo de Garantia | O sistema deve gerar comprovante digital de entrega e termo de garantia de 90 dias com base no art. 26 do CDC. | Importante |
 | **RF14** | Histórico por Número de Série | O sistema deve permitir consultar todo o histórico pregresso de manutenções e peças trocadas de uma máquina específica. | Importante |
@@ -88,7 +88,7 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
 | **RNF01** | Desempenho e Leveza | A versão desktop de bancada (Tauri v2) deve operar consumindo menos de 50MB de memória RAM. |
 | **RNF02** | Tempo de Resposta | Requisições de consulta pública no portal devem responder em menos de 800 milissegundos sob rede móvel 4G. |
 | **RNF03** | Usabilidade e Responsividade | A interface web deve ser responsiva (Tailwind CSS), adaptando-se perfeitamente de telas de smartphones (360px) a monitores Full HD (1920px). |
-| **RNF04** | Segurança e Privacidade | A consulta pública de OS deve validar conjuntamente o Código da OS e o Telefone do cliente, prevenindo enumeração de dados de terceiros. |
+| **RNF04** | Segurança e Privacidade | A consulta pública de OS deve validar conjuntamente o Código da OS e os 4 últimos dígitos do celular do cliente, limitar as tentativas (máx. 5 por IP a cada 15 minutos) e responder com mensagem genérica, prevenindo enumeração de dados de terceiros. As tabelas devem ter Row Level Security ativo no Supabase. |
 | **RNF05** | Disponibilidade e Persistência | Os dados devem ser armazenados em banco relacional PostgreSQL em nuvem (Supabase) com redundância e backups gerenciados. |
 | **RNF06** | Manutenibilidade e Tipagem | O frontend e os adaptadores de dados devem ser construídos estritamente em TypeScript com tipagem estrita (*strict mode*). |
 
@@ -109,7 +109,9 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
 
 ### 3.2 Especificação dos Casos de Uso Principais
 
-#### [CSU01] Abertura de Ordem de Serviço com Checklist de Acessórios
+> A numeração segue o Diagrama de Casos de Uso (seção 5.1).
+
+#### [CSU04] Abrir OS e Triar Tempo (com Checklist de Acessórios)
 - **Ator Primário:** Atendente / Técnico.
 - **Pré-condições:** Operador autenticado no sistema.
 - **Fluxo Principal:**
@@ -123,7 +125,7 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
   8. O sistema disponibiliza a opção de enviar o comprovante de recepção digital ao WhatsApp do cliente.
 - **Pós-condições:** OS persistida no banco de dados e adicionada à fila de bancada com checklist registrado.
 
-#### [CSU02] Triagem de Bancada e Atualização de Status
+#### [CSU05] Gerenciar Fila de Bancada e Atualizar Status
 - **Ator Primário:** Atendente / Técnico.
 - **Pré-condições:** OS existente no status `Recebida` ou `Em Diagnóstico`.
 - **Fluxo Principal:**
@@ -136,19 +138,19 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
   - Se uma peça essencial não estiver no estoque, o técnico sinaliza o sub-estado `Aguardando Peça`. O sistema registra a data de solicitação e notifica o painel.
 - **Pós-condições:** Histórico de status atualizado com carimbo de data, hora e responsável.
 
-#### [CSU03] Emissão e Envio de Orçamento via WhatsApp
+#### [CSU06 + CSU07] Emitir Orçamento e Disparar via WhatsApp
 - **Ator Primário:** Atendente / Técnico.
 - **Atores Secundários:** Cliente Final.
 - **Pré-condições:** OS no status `Aguardando Aprovação` com itens de serviço e peças cadastrados.
 - **Fluxo Principal:**
   1. O técnico clica na ação "Disparar Orçamento via WhatsApp".
   2. O sistema formata automaticamente uma mensagem padronizada contendo: número da OS, modelo da máquina, discriminação dos serviços, peças a trocar, valor total e o link direto para visualização detalhada.
-  3. O sistema abre a API/Link do WhatsApp com a mensagem pronta para envio.
+  3. O sistema abre o link `wa.me` com a mensagem pronta e o técnico confirma o envio no WhatsApp (ADR-004).
   4. O cliente visualiza a proposta e confirma a execução do serviço.
   5. O técnico registra o aceite e transiciona a OS para `Em Bancada`.
 - **Pós-condições:** Orçamento formalizado e registrado no histórico da OS.
 
-#### [CSU04] Consulta Pública de Status de OS pelo Cliente
+#### [CSU08] Consulta Pública de Status de OS pelo Cliente
 - **Ator Primário:** Cliente Final.
 - **Pré-condições:** Ter acesso à internet via smartphone ou computador.
 - **Fluxo Principal:**
@@ -161,20 +163,21 @@ A manutenção de máquinas de costura e bordar é um serviço altamente artesan
      - Laudo técnico e previsão estimada de conclusão.
      - Indicador claro: *"Sua máquina já está pronta para retirada no balcão!"* (caso esteja no status `Pronta`).
 - **Fluxo de Exceção (Dados Divergentes):**
-  - Se a combinação OS + Telefone não for localizada, o sistema exibe mensagem amigável de orientação sem expor dados internos.
+  - Se a combinação OS + dígitos não for localizada, ou se o limite de tentativas for excedido, o sistema exibe mensagem amigável e genérica, sem revelar se a OS existe.
 - **Pós-condições:** Nenhuma alteração de estado no banco (operação estritamente idempotente de leitura).
 
-#### [CSU05] Encerramento, Pagamento Sandbox e Emissão de Garantia
+#### [CSU11 + CSU09 + CSU10] Registrar Entrega, Pagamento e Emissão de Garantia
 - **Ator Primário:** Atendente / Técnico.
-- **Atores Secundários:** Cliente Final, Gateway Sandbox.
-- **Pré-condições:** OS no status `Pronta`.
+- **Atores Secundários:** Cliente Final, Gateway Sandbox (só em PIX e cartão).
+- **Pré-condições:** OS no status `Pronta` (ou `Recusada`, no fluxo alternativo).
 - **Fluxo Principal:**
   1. O cliente comparece ao balcão para retirada da máquina.
   2. O técnico acessa a OS e confere presencialmente a devolução dos itens registrados no checklist.
   3. O técnico seleciona a forma de pagamento (PIX Sandbox, Cartão Sandbox ou Dinheiro).
   4. Caso PIX, o sistema gera o QR Code dinâmico do Mercado Pago Sandbox para simulação de liquidação.
-  5. Com a liquidação confirmada, a OS assume o status `Entregue`.
-  6. O sistema emite o Termo de Garantia de 90 dias com código de verificação e dispara comprovante no WhatsApp.
+  5. Com a liquidação confirmada (ou o pagamento em dinheiro registrado), a OS assume o status `Entregue`.
+  6. O sistema emite o Termo de Garantia de 90 dias com código de verificação e oferece o envio do comprovante por link `wa.me`.
+- **Fluxo Alternativo (OS Recusada):** O técnico confere a devolução dos itens do checklist e a OS assume `Entregue` sem pagamento de reparo e sem termo de garantia (RN04).
 - **Pós-condições:** OS arquivada como concluída; ciclo de vida finalizado com sucesso.
 
 ---
@@ -187,7 +190,7 @@ erDiagram
     CLIENTE ||--o{ ORDEM_SERVICO : solicita
     EQUIPAMENTO ||--o{ ORDEM_SERVICO : vincula
     ORDEM_SERVICO ||--|| CHECKLIST_ACESSORIOS : registra
-    ORDEM_SERVICO ||--|{ ITEM_SERVICO_PECA : contem
+    ORDEM_SERVICO ||--o{ ITEM_SERVICO_PECA : contem
     ORDEM_SERVICO ||--o{ HISTORICO_STATUS : registra
     ORDEM_SERVICO ||--o{ PAGAMENTO : gera
 
@@ -231,7 +234,7 @@ erDiagram
         uuid cliente_id FK
         uuid equipamento_id FK
         string status "recebida | diagnostico | aguardando_aprovacao | em_bancada | aguardando_peca | pronta | entregue | cancelada"
-        string classificacao_tempo "rapido_40min | padrao | complexo_4h"
+        string classificacao_tempo "rapido_40min | complexo_4h (obrigatória, sem padrão)"
         text defeito_relatado "Descrição fornecida pelo cliente"
         text laudo_tecnico "Diagnóstico emitido pelo técnico"
         timestamp data_entrada
@@ -295,8 +298,9 @@ flowchart LR
         UC06["CSU06: Emitir Laudo e Orçamento"]
         UC07["CSU07: Disparar Orçamento via WhatsApp"]
         UC08["CSU08: Consultar Status de OS Público"]
-        UC09["CSU09: Realizar Checkout Sandbox"]
+        UC09["CSU09: Registrar Pagamento (Dinheiro / PIX / Cartão)"]
         UC10["CSU10: Emitir Termo de Garantia 90d"]
+        UC11["CSU11: Registrar Entrega e Conferir Devolução"]
     end
 
     Tecnico --> UC01
@@ -308,17 +312,19 @@ flowchart LR
     Tecnico --> UC07
     Tecnico --> UC09
     Tecnico --> UC10
+    Tecnico --> UC11
 
     Cliente --> UC08
     Cliente -.->|Recebe mensagem| UC07
 
-    UC09 --> Gateway
+    UC09 -->|PIX / Cartão| Gateway
 
     UC04 -.->|«include»| UC01
     UC04 -.->|«include»| UC02
     UC04 -.->|«include»| UC03
-    UC06 -.->|«extend»| UC07
-    UC10 -.->|«include»| UC09
+    UC07 -.->|«extend»| UC06
+    UC09 -.->|"«extend» [OS reparada]"| UC11
+    UC10 -.->|"«extend» [OS reparada e quitada]"| UC11
 ```
 
 ### 5.2 Diagrama de Classes de Domínio (UML)
@@ -424,7 +430,7 @@ classDiagram
     Cliente "1" -- "0..*" OrdemServico : solicita
     Equipamento "1" -- "0..*" OrdemServico : objeto
     OrdemServico "1" *-- "1" ChecklistAcessorios : contem
-    OrdemServico "1" *-- "1..*" ItemServicoPeca : discrimina
+    OrdemServico "1" *-- "0..*" ItemServicoPeca : discrimina
     OrdemServico "1" -- "1..*" HistoricoStatus : audita
     OrdemServico "1" -- "0..*" Pagamento : liquida
 ```
@@ -438,7 +444,7 @@ sequenceDiagram
     participant UI as CosturaOS (Interface Web/Desktop)
     participant API as Backend Core (API TypeScript)
     participant DB as Banco de Dados (Supabase PostgreSQL)
-    participant WPP as API WhatsApp
+    participant WPP as WhatsApp do Operador (link wa.me)
 
     Atendente->>UI: Informa telefone do cliente e dados da máquina
     UI->>API: POST /clientes/busca-ou-cria
@@ -447,14 +453,17 @@ sequenceDiagram
 
     Atendente->>UI: Preenche Checklist de Acessórios (pedal, calcador, bastidor)
     Atendente->>UI: Define complexidade (Rápido ~40min vs Complexo ~4h)
-    UI->>API: POST /ordens-servico (dadosCliente, dadosMaquina, checklist, tempo)
+    UI->>API: POST /ordens-servico (clienteId, dadosMaquina, checklist, tempo)
     
+    API->>DB: SELECT / INSERT INTO EQUIPAMENTO (por número de série)
     API->>DB: INSERT INTO ORDEM_SERVICO
     API->>DB: INSERT INTO CHECKLIST_ACESSORIOS
     API->>DB: INSERT INTO HISTORICO_STATUS (Recebida)
     DB-->>API: Confirma gravação com numero_os (OS-2026-0042)
     API-->>UI: Retorna OS gerada com sucesso
 
-    UI->>WPP: Dispara mensagem com comprovante de recepção digital
+    UI->>UI: Monta link wa.me com o comprovante de recepção digital
+    UI->>WPP: Abre o WhatsApp com a mensagem preenchida
+    Atendente->>WPP: Confirma o envio ao cliente
     UI-->>Atendente: Exibe etiqueta para impressão e card no Painel Kanban
 ```

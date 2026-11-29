@@ -344,7 +344,7 @@
           <tr>
             <td><strong>RF04</strong></td>
             <td>Checklist de Acessórios</td>
-            <td>Registrar itens deixados na entrada: pedal elétrico, cabos, calcadores, bobinas e bastidores de bordar.</td>
+            <td>Registrar itens deixados na entrada e conferi-los na devolução: pedal elétrico, cabos, calcadores, bobinas e bastidores de bordar.</td>
             <td>Essencial</td>
           </tr>
           <tr>
@@ -386,7 +386,7 @@
           <tr>
             <td><strong>RF11</strong></td>
             <td>Portal Público de Consulta</td>
-            <td>Disponibilizar página web pública para o cliente consultar o status da OS mediante Número OS + Telefone.</td>
+            <td>Disponibilizar página web pública para o cliente consultar o status da OS mediante Número OS + 4 últimos dígitos do celular.</td>
             <td>Essencial</td>
           </tr>
           <tr>
@@ -438,7 +438,7 @@
           <tr>
             <td><strong>RNF04</strong></td>
             <td>Segurança & Privacidade</td>
-            <td>A consulta pública exige combinação de Número de OS + Telefone, prevenindo raspagem de dados de clientes.</td>
+            <td>A consulta pública exige Número de OS + 4 últimos dígitos do celular, com limite de tentativas e RLS no banco, prevenindo raspagem de dados de clientes.</td>
           </tr>
           <tr>
             <td><strong>RNF05</strong></td>
@@ -479,108 +479,110 @@
 
       <div class="sec-title">3.1 Diagrama de Casos de Uso UML</div>
       <p style="font-size: 7.8pt;">
-        O diagrama modela as interações entre os atores (Atendente/Técnico, Cliente Final e Gateway Sandbox) e os casos de uso do sistema:
+        O diagrama modela as interações entre os atores (Atendente/Técnico, Cliente Final e Gateway Sandbox) e os casos de uso do sistema. Setas tracejadas apontam da extensão para a base («extend») e da base para o incluído («include»):
       </p>
 
       <div class="diagram-wrap">
-        <svg width="670" height="235" viewBox="0 0 670 235" xmlns="http://www.w3.org/2000/svg">
-          <!-- RETÂNGULO DO SISTEMA -->
-          <rect x="130" y="8" width="410" height="220" rx="8" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.8"/>
-          <text x="335" y="22" fill="#1e3a8a" font-size="8.5" font-weight="bold" text-anchor="middle">SISTEMA COSTURAOS (FRONTEIRA DA APLICAÇÃO)</text>
+        <svg width="670" height="270" viewBox="0 0 670 270" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="seta-dep" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path d="M 0 0 L 7 3.5 L 0 7" fill="none" stroke="#64748b" stroke-width="1"/>
+      </marker>
+    </defs>
+    <rect x="130" y="8" width="410" height="255" rx="8" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.8"/>
+    <text x="335" y="22" fill="#1e3a8a" font-size="8.5" font-weight="bold" text-anchor="middle">SISTEMA COSTURAOS (FRONTEIRA DA APLICAÇÃO)</text>
 
-          <!-- ATOR 1: TÉCNICO / ATENDENTE -->
-          <circle cx="50" cy="85" r="12" fill="#e0e7ff" stroke="#1e3a8a" stroke-width="1.5"/>
-          <line x1="50" y1="97" x2="50" y2="125" stroke="#1e3a8a" stroke-width="1.5"/>
-          <line x1="30" y1="108" x2="70" y2="108" stroke="#1e3a8a" stroke-width="1.5"/>
-          <line x1="50" y1="125" x2="35" y2="148" stroke="#1e3a8a" stroke-width="1.5"/>
-          <line x1="50" y1="125" x2="65" y2="148" stroke="#1e3a8a" stroke-width="1.5"/>
-          <text x="50" y="162" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">Atendente /</text>
-          <text x="50" y="172" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">Técnico</text>
+    <!-- ATOR TÉCNICO -->
+    <circle cx="50" cy="85" r="12" fill="#e0e7ff" stroke="#1e3a8a" stroke-width="1.5"/>
+    <line x1="50" y1="97" x2="50" y2="125" stroke="#1e3a8a" stroke-width="1.5"/>
+    <line x1="30" y1="108" x2="70" y2="108" stroke="#1e3a8a" stroke-width="1.5"/>
+    <line x1="50" y1="125" x2="35" y2="148" stroke="#1e3a8a" stroke-width="1.5"/>
+    <line x1="50" y1="125" x2="65" y2="148" stroke="#1e3a8a" stroke-width="1.5"/>
+    <text x="50" y="162" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">Atendente /</text>
+    <text x="50" y="172" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">Técnico</text>
 
-          <!-- ATOR 2: CLIENTE FINAL -->
-          <circle cx="615" cy="65" r="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-          <line x1="615" y1="77" x2="615" y2="105" stroke="#16a34a" stroke-width="1.5"/>
-          <line x1="595" y1="88" x2="635" y2="88" stroke="#16a34a" stroke-width="1.5"/>
-          <line x1="615" y1="105" x2="600" y2="128" stroke="#16a34a" stroke-width="1.5"/>
-          <line x1="615" y1="105" x2="630" y2="128" stroke="#16a34a" stroke-width="1.5"/>
-          <text x="615" y="142" fill="#065f46" font-size="7.5" font-weight="bold" text-anchor="middle">Cliente</text>
-          <text x="615" y="152" fill="#065f46" font-size="7.5" font-weight="bold" text-anchor="middle">Final</text>
+    <!-- ATOR CLIENTE -->
+    <circle cx="615" cy="65" r="12" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+    <line x1="615" y1="77" x2="615" y2="105" stroke="#16a34a" stroke-width="1.5"/>
+    <line x1="595" y1="88" x2="635" y2="88" stroke="#16a34a" stroke-width="1.5"/>
+    <line x1="615" y1="105" x2="600" y2="128" stroke="#16a34a" stroke-width="1.5"/>
+    <line x1="615" y1="105" x2="630" y2="128" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="615" y="142" fill="#065f46" font-size="7.5" font-weight="bold" text-anchor="middle">Cliente</text>
+    <text x="615" y="152" fill="#065f46" font-size="7.5" font-weight="bold" text-anchor="middle">Final</text>
 
-          <!-- ATOR 3: GATEWAY SANDBOX -->
-          <rect x="580" y="185" width="70" height="32" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
-          <text x="615" y="198" fill="#92400e" font-size="6.8" font-weight="bold" text-anchor="middle">&lt;&lt;serviço&gt;&gt;</text>
-          <text x="615" y="208" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">Gateway MP</text>
+    <!-- ATOR GATEWAY (SÓ PIX E CARTÃO) -->
+    <rect x="20" y="222" width="70" height="32" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+    <text x="55" y="235" fill="#92400e" font-size="6.8" font-weight="bold" text-anchor="middle">&lt;&lt;serviço&gt;&gt;</text>
+    <text x="55" y="245" fill="#0f172a" font-size="7" font-weight="bold" text-anchor="middle">Gateway MP</text>
 
-          <!-- CASOS DE USO (ELIPSES) -->
-          <!-- CSU01 -->
-          <ellipse cx="215" cy="42" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-          <text x="215" y="45" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU01: Cadastrar Cliente</text>
+    <!-- CASOS DE USO -->
+    <ellipse cx="215" cy="42" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="215" y="45" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU01: Cadastrar Cliente</text>
 
-          <!-- CSU02 -->
-          <ellipse cx="215" cy="78" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-          <text x="215" y="81" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU02: Cadastrar Máquina</text>
+    <ellipse cx="215" cy="78" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="215" y="81" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU02: Cadastrar Máquina</text>
 
-          <!-- CSU03 -->
-          <ellipse cx="215" cy="114" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-          <text x="215" y="117" fill="#0f172a" font-size="6.6" text-anchor="middle">CSU03: Registrar Checklist</text>
+    <ellipse cx="215" cy="114" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="215" y="117" fill="#0f172a" font-size="6.6" text-anchor="middle">CSU03: Registrar Checklist</text>
 
-          <!-- CSU04 (CORE) -->
-          <ellipse cx="370" cy="78" rx="72" ry="16" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6"/>
-          <text x="370" y="81" fill="#1e3a8a" font-size="7" font-weight="bold" text-anchor="middle">CSU04: Abrir OS & Triar Tempo</text>
+    <ellipse cx="370" cy="78" rx="72" ry="16" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.6"/>
+    <text x="370" y="81" fill="#1e3a8a" font-size="7" font-weight="bold" text-anchor="middle">CSU04: Abrir OS &amp; Triar Tempo</text>
 
-          <!-- CSU05 -->
-          <ellipse cx="215" cy="150" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-          <text x="215" y="153" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU05: Gerenciar Bancada</text>
+    <ellipse cx="215" cy="150" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="215" y="153" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU05: Gerenciar Bancada</text>
 
-          <!-- CSU06 -->
-          <ellipse cx="370" cy="126" rx="68" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-          <text x="370" y="129" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU06: Emitir Laudo/Orçamento</text>
+    <ellipse cx="370" cy="126" rx="68" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="370" y="129" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU06: Emitir Laudo/Orçamento</text>
 
-          <!-- CSU07 -->
-          <ellipse cx="465" cy="162" rx="65" ry="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>
-          <text x="465" y="165" fill="#065f46" font-size="6.7" font-weight="bold" text-anchor="middle">CSU07: Disparar WhatsApp</text>
+    <ellipse cx="465" cy="162" rx="65" ry="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>
+    <text x="465" y="165" fill="#065f46" font-size="6.7" font-weight="bold" text-anchor="middle">CSU07: Disparar WhatsApp</text>
 
-          <!-- CSU08 (PÚBLICO) -->
-          <ellipse cx="465" cy="42" rx="65" ry="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
-          <text x="465" y="45" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">CSU08: Consultar OS Pública</text>
+    <ellipse cx="465" cy="42" rx="65" ry="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="465" y="45" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">CSU08: Consultar OS Pública</text>
 
-          <!-- CSU09 -->
-          <ellipse cx="215" cy="192" rx="65" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-          <text x="215" y="195" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU09: Checkout Sandbox</text>
+    <ellipse cx="360" cy="198" rx="72" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="360" y="201" fill="#0f172a" font-size="6.6" text-anchor="middle">CSU11: Registrar Entrega/Devolução</text>
 
-          <!-- CSU10 -->
-          <ellipse cx="370" cy="198" rx="68" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
-          <text x="370" y="201" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU10: Emitir Garantia 90d</text>
+    <ellipse cx="215" cy="236" rx="65" ry="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+    <text x="215" y="239" fill="#0f172a" font-size="6.6" text-anchor="middle">CSU09: Registrar Pagamento</text>
 
-          <!-- CONEXÕES TÉCNICO -->
-          <line x1="70" y1="105" x2="150" y2="45" stroke="#1e3a8a" stroke-width="1.2"/>
-          <line x1="70" y1="110" x2="150" y2="80" stroke="#1e3a8a" stroke-width="1.2"/>
-          <line x1="70" y1="115" x2="150" y2="115" stroke="#1e3a8a" stroke-width="1.2"/>
-          <line x1="70" y1="120" x2="150" y2="150" stroke="#1e3a8a" stroke-width="1.2"/>
-          <line x1="70" y1="128" x2="155" y2="188" stroke="#1e3a8a" stroke-width="1.2"/>
-          <line x1="70" y1="122" x2="305" y2="130" stroke="#1e3a8a" stroke-width="1.2"/>
-          <line x1="70" y1="118" x2="300" y2="80" stroke="#1e3a8a" stroke-width="1.2"/>
+    <ellipse cx="480" cy="236" rx="58" ry="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="480" y="239" fill="#0f172a" font-size="6.8" text-anchor="middle">CSU10: Emitir Garantia 90d</text>
 
-          <!-- CONEXÕES CLIENTE -->
-          <line x1="595" y1="80" x2="528" y2="48" stroke="#16a34a" stroke-width="1.2"/>
-          <line x1="595" y1="95" x2="528" y2="155" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <!-- CONEXÕES TÉCNICO -->
+    <line x1="70" y1="105" x2="150" y2="45" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="110" x2="150" y2="80" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="115" x2="150" y2="115" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="120" x2="150" y2="150" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="122" x2="305" y2="130" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="118" x2="300" y2="80" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="125" x2="289" y2="196" stroke="#1e3a8a" stroke-width="1.2"/>
+    <line x1="70" y1="130" x2="154" y2="230" stroke="#1e3a8a" stroke-width="1.2"/>
 
-          <!-- CONEXÕES GATEWAY -->
-          <line x1="280" y1="195" x2="580" y2="198" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <!-- CONEXÕES CLIENTE -->
+    <line x1="595" y1="80" x2="528" y2="48" stroke="#16a34a" stroke-width="1.2"/>
+    <line x1="595" y1="95" x2="528" y2="155" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3,3"/>
 
-          <!-- INCLUDES E EXTENDS -->
-          <path d="M 305 74 L 278 52" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
-          <text x="295" y="60" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
+    <!-- CONEXÃO GATEWAY (PIX / CARTÃO) -->
+    <line x1="150" y1="238" x2="90" y2="238" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <text x="120" y="233" fill="#92400e" font-size="5.6" text-anchor="middle">PIX / Cartão</text>
 
-          <path d="M 300 80 L 280 80" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
-          <text x="286" y="78" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
+    <!-- INCLUDES (DA BASE PARA O INCLUÍDO) -->
+    <path d="M 305 74 L 278 52" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="295" y="60" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
+    <path d="M 300 80 L 282 80" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="286" y="78" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
+    <path d="M 308 86 L 278 106" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="296" y="100" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
 
-          <path d="M 308 86 L 278 106" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
-          <text x="296" y="100" fill="#64748b" font-size="5.8">&lt;&lt;include&gt;&gt;</text>
-
-          <path d="M 405 138 L 438 150" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
-          <text x="424" y="142" fill="#64748b" font-size="5.8">&lt;&lt;extend&gt;&gt;</text>
-        </svg>
+    <!-- EXTENDS (DA EXTENSÃO PARA A BASE) -->
+    <path d="M 438 150 L 408 139" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="442" y="141" fill="#64748b" font-size="5.8">&lt;&lt;extend&gt;&gt;</text>
+    <path d="M 266 228 L 300 208" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="288" y="230" fill="#64748b" font-size="5.6">&lt;&lt;extend&gt;&gt; [OS reparada]</text>
+    <path d="M 438 226 L 414 208" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#seta-dep)"/>
+    <text x="436" y="212" fill="#64748b" font-size="5.6">&lt;&lt;extend&gt;&gt; [reparada e quitada]</text>
+  </svg>
         <div class="diagram-caption">Figura 1 — Diagrama de Casos de Uso UML do Sistema CosturaOS</div>
       </div>
 
@@ -598,6 +600,12 @@
         <strong>Atores:</strong> Cliente Final. <strong>Pré-condição:</strong> Acesso à internet via smartphone/desktop.<br>
         <strong>Fluxo Principal:</strong> 1) Cliente acessa a página pública; 2) Informa o Número da OS e os 4 dígitos finais do celular cadastrado; 3) O sistema valida as credenciais e apresenta linha do tempo com status atual (Recebida, Em Diagnóstico, Em Bancada, Pronta); 4) Apresenta laudo técnico, itens aprovados e acessórios conferidos na entrada; 5) Caso o status seja <code>Pronta</code>, exibe alerta visual orientando a retirada no balcão.<br>
         <strong>Pós-condição:</strong> Operação estritamente de consulta, sem modificação de estado.
+      </p>
+
+      <p style="margin-top: 3px; font-weight: 700; color: #1e3a8a;">[CSU11] Registrar Entrega e Conferir Devolução</p>
+      <p>
+        <strong>Atores:</strong> Atendente / Técnico; Gateway Sandbox (só em PIX e cartão). <strong>Pré-condição:</strong> OS <code>Pronta</code> ou <code>Recusada</code>.<br>
+        <strong>Fluxo Principal:</strong> 1) O sistema reexibe os acessórios marcados na entrada e o técnico confere a devolução com o cliente; 2) Se a OS foi reparada, registra o pagamento em dinheiro, PIX ou cartão (<em>extend</em> CSU09); 3) Com a OS quitada, emite o Termo de Garantia de 90 dias (<em>extend</em> CSU10); 4) A OS passa para <code>Entregue</code>. <strong>Alternativo:</strong> OS recusada é devolvida após a conferência, sem cobrança de reparo e sem garantia.
       </p>
     </div>
     <div class="footer-bar">
@@ -736,13 +744,13 @@
             <text x="475" y="239" fill="#1e40af" font-size="6.5">+ calcularSubtotal(): Decimal</text>
           </g>
 
-          <!-- COMPOSIÇÃO OS *-- 1..* ITEM -->
+          <!-- COMPOSIÇÃO OS *-- 0..* ITEM -->
           <polygon points="425,145 435,140 445,145 435,150" fill="#0f172a" stroke="#0f172a"/>
           <line x1="445" y1="145" x2="455" y2="145" stroke="#0f172a" stroke-width="1.2"/>
           <line x1="455" y1="145" x2="455" y2="190" stroke="#0f172a" stroke-width="1.2"/>
           <line x1="455" y1="190" x2="470" y2="190" stroke="#0f172a" stroke-width="1.2"/>
           <text x="448" y="140" fill="#0f172a" font-size="6.5">1</text>
-          <text x="460" y="185" fill="#0f172a" font-size="6.5">1..*</text>
+          <text x="460" y="185" fill="#0f172a" font-size="6.5">0..*</text>
 
           <!-- CLASSE HISTORICO_STATUS -->
           <g filter="url(#cShadow)">
@@ -897,6 +905,7 @@
           <line x1="455" y1="140" x2="455" y2="188" stroke="#0f172a" stroke-width="1.2"/>
           <line x1="455" y1="188" x2="475" y2="188" stroke="#0f172a" stroke-width="1.2"/>
           <path d="M 470 183 L 475 188 L 470 193" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="457" y="184" fill="#0f172a" font-size="5.8">0..N</text>
 
           <!-- TABELA HISTORICO_STATUS -->
           <rect x="225" y="235" width="200" height="90" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.4"/>
@@ -981,57 +990,70 @@
           <text x="567" y="49" fill="#047857" font-size="6" text-anchor="middle">Banco Relacional, Auth e Realtime</text>
           <rect x="482" y="56" width="170" height="24" rx="3" fill="#ffffff" stroke="#a7f3d0"/>
           <text x="567" y="68" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">Gateways Sandbox & WhatsApp</text>
-          <text x="567" y="77" fill="#047857" font-size="6" text-anchor="middle">Mercado Pago (PIX) + API de Mensagem</text>
+          <text x="567" y="77" fill="#047857" font-size="6" text-anchor="middle">Mercado Pago (PIX) + Links wa.me</text>
         </svg>
         <div class="diagram-caption">Figura 4 — Arquitetura de Software em Camadas do Sistema CosturaOS</div>
       </div>
 
       <div class="sec-title">6.2 Máquina de Estados da Ordem de Serviço</div>
       <div class="diagram-wrap">
-        <svg width="670" height="85" viewBox="0 0 670 85" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="20" width="85" height="34" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
-          <text x="47" y="35" fill="#1e3a8a" font-size="6.8" font-weight="bold" text-anchor="middle">RECEBIDA</text>
-          <text x="47" y="45" fill="#64748b" font-size="6" text-anchor="middle">Balcão / Entrada</text>
+        <svg width="670" height="106" viewBox="0 0 670 106" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="20" width="85" height="34" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
+    <text x="47" y="35" fill="#1e3a8a" font-size="6.8" font-weight="bold" text-anchor="middle">RECEBIDA</text>
+    <text x="47" y="45" fill="#64748b" font-size="6" text-anchor="middle">Balcão / Entrada</text>
 
-          <polygon points="112,37 106,33 106,41" fill="#2563eb"/>
-          <path d="M 90 37 L 110 37" stroke="#2563eb" stroke-width="1.5"/>
+    <polygon points="112,37 106,33 106,41" fill="#2563eb"/>
+    <path d="M 90 37 L 110 37" stroke="#2563eb" stroke-width="1.5"/>
 
-          <rect x="115" y="20" width="95" height="34" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
-          <text x="162" y="35" fill="#1e3a8a" font-size="6.8" font-weight="bold" text-anchor="middle">DIAGNÓSTICO</text>
-          <text x="162" y="45" fill="#64748b" font-size="6" text-anchor="middle">Avaliação Mecânica</text>
+    <rect x="115" y="20" width="95" height="34" rx="4" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.3"/>
+    <text x="162" y="35" fill="#1e3a8a" font-size="6.8" font-weight="bold" text-anchor="middle">DIAGNÓSTICO</text>
+    <text x="162" y="45" fill="#64748b" font-size="6" text-anchor="middle">Avaliação Mecânica</text>
 
-          <polygon points="232,37 226,33 226,41" fill="#2563eb"/>
-          <path d="M 210 37 L 230 37" stroke="#2563eb" stroke-width="1.5"/>
+    <polygon points="232,37 226,33 226,41" fill="#2563eb"/>
+    <path d="M 210 37 L 230 37" stroke="#2563eb" stroke-width="1.5"/>
 
-          <rect x="235" y="20" width="105" height="34" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
-          <text x="287" y="35" fill="#b45309" font-size="6.6" font-weight="bold" text-anchor="middle">AGUARD. APROVAÇÃO</text>
-          <text x="287" y="45" fill="#78350f" font-size="6" text-anchor="middle">Orçamento WhatsApp</text>
+    <rect x="235" y="20" width="105" height="34" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+    <text x="287" y="35" fill="#b45309" font-size="6.6" font-weight="bold" text-anchor="middle">AGUARD. APROVAÇÃO</text>
+    <text x="287" y="45" fill="#78350f" font-size="6" text-anchor="middle">Orçamento WhatsApp</text>
 
-          <polygon points="362,37 356,33 356,41" fill="#2563eb"/>
-          <path d="M 340 37 L 360 37" stroke="#2563eb" stroke-width="1.5"/>
+    <polygon points="362,37 356,33 356,41" fill="#2563eb"/>
+    <path d="M 340 37 L 360 37" stroke="#2563eb" stroke-width="1.5"/>
 
-          <rect x="365" y="20" width="95" height="34" rx="4" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.3"/>
-          <text x="412" y="35" fill="#3730a3" font-size="6.8" font-weight="bold" text-anchor="middle">EM BANCADA</text>
-          <text x="412" y="45" fill="#4338ca" font-size="6" text-anchor="middle">Execução do Reparo</text>
+    <rect x="365" y="20" width="95" height="34" rx="4" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.3"/>
+    <text x="412" y="35" fill="#3730a3" font-size="6.8" font-weight="bold" text-anchor="middle">EM BANCADA</text>
+    <text x="412" y="45" fill="#4338ca" font-size="6" text-anchor="middle">Execução do Reparo</text>
 
-          <rect x="365" y="60" width="95" height="18" rx="3" fill="#fff1f2" stroke="#e11d48" stroke-width="1" stroke-dasharray="2,2"/>
-          <text x="412" y="72" fill="#be123c" font-size="6.2" font-weight="bold" text-anchor="middle">Aguardando Peça</text>
-          <path d="M 412 54 L 412 60" stroke="#e11d48" stroke-width="1"/>
+    <rect x="365" y="60" width="95" height="18" rx="3" fill="#fff1f2" stroke="#e11d48" stroke-width="1" stroke-dasharray="2,2"/>
+    <text x="412" y="72" fill="#be123c" font-size="6.2" font-weight="bold" text-anchor="middle">Aguardando Peça</text>
+    <path d="M 412 54 L 412 60" stroke="#e11d48" stroke-width="1"/>
 
-          <polygon points="482,37 476,33 476,41" fill="#059669"/>
-          <path d="M 460 37 L 480 37" stroke="#059669" stroke-width="1.5"/>
+    <polygon points="482,37 476,33 476,41" fill="#059669"/>
+    <path d="M 460 37 L 480 37" stroke="#059669" stroke-width="1.5"/>
 
-          <rect x="485" y="20" width="85" height="34" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
-          <text x="527" y="35" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">PRONTA</text>
-          <text x="527" y="45" fill="#047857" font-size="6" text-anchor="middle">Avisar Retirada</text>
+    <rect x="485" y="20" width="85" height="34" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+    <text x="527" y="35" fill="#065f46" font-size="6.8" font-weight="bold" text-anchor="middle">PRONTA</text>
+    <text x="527" y="45" fill="#047857" font-size="6" text-anchor="middle">Avisar Retirada</text>
 
-          <polygon points="592,37 586,33 586,41" fill="#059669"/>
-          <path d="M 570 37 L 590 37" stroke="#059669" stroke-width="1.5"/>
+    <text x="582" y="9" fill="#166534" font-size="5.6" text-anchor="middle">[checklist de devolução ok e OS quitada]</text>
+    <text x="582" y="16" fill="#166534" font-size="5.6" text-anchor="middle">/ emitir garantia de 90 dias</text>
+    <polygon points="592,37 586,33 586,41" fill="#059669"/>
+    <path d="M 570 37 L 590 37" stroke="#059669" stroke-width="1.5"/>
 
-          <rect x="595" y="20" width="70" height="34" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
-          <text x="630" y="35" fill="#15803d" font-size="6.8" font-weight="bold" text-anchor="middle">ENTREGUE</text>
-          <text x="630" y="45" fill="#166534" font-size="6" text-anchor="middle">Pago & Garantia</text>
-        </svg>
+    <rect x="595" y="20" width="70" height="34" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+    <text x="630" y="35" fill="#15803d" font-size="6.8" font-weight="bold" text-anchor="middle">ENTREGUE</text>
+    <text x="630" y="45" fill="#166534" font-size="6" text-anchor="middle">Devolução Conferida</text>
+
+    <polygon points="283,72 291,72 287,78" fill="#64748b"/>
+    <path d="M 287 54 L 287 73" stroke="#64748b" stroke-width="1.3"/>
+    <text x="291" y="66" fill="#475569" font-size="5.6">reprovado</text>
+
+    <rect x="235" y="78" width="105" height="22" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+    <text x="287" y="92" fill="#334155" font-size="6.6" font-weight="bold" text-anchor="middle">RECUSADA</text>
+
+    <path d="M 340 89 L 630 89 L 630 59" fill="none" stroke="#64748b" stroke-width="1.3"/>
+    <polygon points="626,60 634,60 630,54" fill="#64748b"/>
+    <text x="510" y="98" fill="#475569" font-size="5.6" text-anchor="middle">retirada sem reparo [checklist de devolução ok] — sem termo de garantia</text>
+  </svg>
         <div class="diagram-caption">Figura 5 — Diagrama de Transição de Estados da Ordem de Serviço</div>
       </div>
 

@@ -5,7 +5,7 @@
 
 ---
 
-## 💡 Como importar código diretamente no Lucidchart (Geração Automática)
+## Como importar código diretamente no Lucidchart (Geração Automática)
 
 O Lucidchart possui um recurso nativo de importação rápida:
 1. No menu superior do Lucidchart, vá em: **Inserir** ➔ **Marcação** (ou no painel esquerdo: **Mais formas** ➔ marque **UML** / **PlantUML** / **Mermaid**).
@@ -39,8 +39,9 @@ rectangle "Sistema CosturaOS" {
   usecase "CSU06: Emitir Laudo e Orçamento" as UC06
   usecase "CSU07: Disparar Orçamento via WhatsApp" as UC07 #Honeydew
   usecase "CSU08: Consultar Status de OS\n(Portal Público Web)" as UC08 #Honeydew
-  usecase "CSU09: Checkout Sandbox (PIX/Cartão)" as UC09
+  usecase "CSU09: Registrar Pagamento\n(Dinheiro / PIX / Cartão)" as UC09
   usecase "CSU10: Emitir Termo de Garantia 90d" as UC10
+  usecase "CSU11: Registrar Entrega e\nConferir Devolução" as UC11
 }
 
 Tecnico --> UC01
@@ -52,17 +53,19 @@ Tecnico --> UC06
 Tecnico --> UC07
 Tecnico --> UC09
 Tecnico --> UC10
+Tecnico --> UC11
 
 Cliente --> UC08
 Cliente ..> UC07 : <<recebe>>
 
-UC09 --> Gateway
+UC09 --> Gateway : PIX / Cartão
 
 UC04 ..> UC01 : <<include>>
 UC04 ..> UC02 : <<include>>
 UC04 ..> UC03 : <<include>>
 UC06 <.. UC07 : <<extend>>
-UC10 ..> UC09 : <<include>>
+UC11 <.. UC09 : <<extend>>\n[OS reparada]
+UC11 <.. UC10 : <<extend>>\n[OS reparada e quitada]
 @enduml
 ```
 
@@ -190,7 +193,7 @@ Cliente "1" -- "0..*" Equipamento : possui >
 Cliente "1" -- "0..*" OrdemServico : solicita >
 Equipamento "1" -- "0..*" OrdemServico : objeto da >
 OrdemServico "1" *-- "1" ChecklistAcessorios : contém
-OrdemServico "1" *-- "1..*" ItemServicoPeca : discrimina
+OrdemServico "1" *-- "0..*" ItemServicoPeca : discrimina
 OrdemServico "1" -- "1..*" HistoricoStatus : registra >
 OrdemServico "1" -- "0..*" Pagamento : liquida >
 
@@ -210,7 +213,7 @@ actor "Atendente / Técnico\n(Oficina)" as User
 participant "Interface CosturaOS\n(Web / Desktop Tauri)" as UI
 participant "Backend Core\n(TypeScript API)" as API
 database "PostgreSQL\n(Supabase)" as DB
-participant "API Mensageria\n(WhatsApp)" as WPP
+participant "WhatsApp do Operador\n(link wa.me)" as WPP
 
 User -> UI: Informa telefone do cliente e dados da máquina
 activate UI
@@ -222,21 +225,25 @@ API --> UI: Dados do Cliente confirmados
 deactivate API
 
 User -> UI: Preenche Checklist de Acessórios (pedal, calcador, bastidor)
-User -> UI: Seleciona Complexidade (Rápido 40min vs Complexo 4h)
+User -> UI: Seleciona Complexidade (Rápido ~40min vs Complexo ~4h)
 User -> UI: Clica em "Abrir Ordem de Serviço"
 
-UI -> API: POST /ordens-servico {dadosCliente, dadosEq, checklist, tempo}
+UI -> API: POST /ordens-servico {clienteId, dadosEq, checklist, tempo}
 activate API
-API -> DB: INSERT INTO ORDEM_SERVICO
-API -> DB: INSERT INTO CHECKLIST_ACESSORIOS
-API -> DB: INSERT INTO HISTORICO_STATUS ('Recebida')
-DB --> API: Retorna OS criada (ex: OS-2026-0042)
+group Transação única
+  API -> DB: SELECT / INSERT INTO EQUIPAMENTO (por número de série)
+  API -> DB: INSERT INTO ORDEM_SERVICO
+  API -> DB: INSERT INTO CHECKLIST_ACESSORIOS
+  API -> DB: INSERT INTO HISTORICO_STATUS ('Recebida')
+  DB --> API: Retorna OS criada (ex: OS-2026-0042)
+end
 API --> UI: Confirmação com número de OS
 deactivate API
 
-UI -> WPP: Dispara mensagem com Comprovante Digital de Entrada
+UI -> UI: Monta link wa.me com o Comprovante Digital de Entrada
+UI -> WPP: Abre o WhatsApp com a mensagem preenchida
 activate WPP
-WPP --> UI: Confirmação de envio
+User -> WPP: Confirma o envio ao cliente
 deactivate WPP
 
 UI --> User: Exibe card no Painel Kanban de Bancada
@@ -252,7 +259,13 @@ deactivate UI
 
 ```plantuml
 @startuml
-[*] --> Recebida : Equipamento recebido no balcão\n[Checklist conferido]
+skinparam roundcorner 10
+skinparam state {
+  BackgroundColor LightYellow
+  BorderColor DarkOrange
+}
+
+[*] --> Recebida : Equipamento recebido no balcão\n[Checklist de acessórios conferido]
 
 Recebida --> EmDiagnostico : Técnico aloca na bancada
 EmDiagnostico --> AguardandoAprovacao : Laudo e orçamento elaborados
@@ -263,15 +276,15 @@ AguardandoAprovacao --> Recusada : Orçamento reprovado
 state EmBancada {
   [*] --> ExecutandoReparo
   ExecutandoReparo --> AguardandoPeca : Peça indisponível no estoque
-  AguardandoPeca --> ExecutandoReparo : Peça entregue
+  AguardandoPeca --> ExecutandoReparo : Peça entregue à oficina
   ExecutandoReparo --> [*] : Testes e calibração OK
 }
 
-EmBancada --> Pronta : Equipamento pronto para retirada\n[Aviso WhatsApp enviado]
-Recusada --> Entregue : Equipamento retirado sem reparo
-Pronta --> Entregue : Checkout realizado\n[PIX/Cartão Sandbox liquidado]
+EmBancada --> Pronta : Equipamento pronto para retirada\n[Aviso WhatsApp disparado]
+Recusada --> Entregue : Cliente retira sem reparo\n[checklist de devolução conferido]
+Pronta --> Entregue : Cliente retira\n[checklist de devolução conferido e OS quitada]\n/ emitir Termo de Garantia (90 dias)
 
-Entregue --> [*] : Emitido Termo de Garantia (90 dias)
+Entregue --> [*]
 @enduml
 ```
 
@@ -283,102 +296,107 @@ Entregue --> [*] : Emitido Termo de Garantia (90 dias)
 
 ```plantuml
 @startuml
-!define table(x) class x << (T,#FFAAAA) >>
 hide methods
 hide stereotypes
 
-entity "CLIENTE" as c {
+entity "clientes" as c {
   * id : UUID <<PK>>
   --
-  nome : VARCHAR(150)
-  telefone : VARCHAR(20)
-  whatsapp : VARCHAR(20)
+  * nome : VARCHAR(150)
+  * telefone : VARCHAR(20)
+  * whatsapp : VARCHAR(20)
   cpf_cnpj : VARCHAR(20)
   endereco : TEXT
-  criado_em : TIMESTAMPTZ
+  * criado_em : TIMESTAMPTZ
+  * atualizado_em : TIMESTAMPTZ
 }
 
-entity "EQUIPAMENTO" as eq {
+entity "equipamentos" as eq {
   * id : UUID <<PK>>
   --
   * cliente_id : UUID <<FK>>
-  tipo_maquina : VARCHAR(50)
-  marca : VARCHAR(80)
-  modelo : VARCHAR(80)
+  * tipo_maquina : VARCHAR(50)
+  * marca : VARCHAR(80)
+  * modelo : VARCHAR(80)
   numero_serie : VARCHAR(100)
   estado_conservacao : TEXT
-  criado_em : TIMESTAMPTZ
+  * criado_em : TIMESTAMPTZ
 }
 
-entity "ORDEM_SERVICO" as os {
+entity "ordens_servico" as os {
   * id : UUID <<PK>>
   --
   * numero_os : VARCHAR(30) <<UK>>
   * cliente_id : UUID <<FK>>
   * equipamento_id : UUID <<FK>>
-  status : VARCHAR(30)
-  classificacao_tempo : VARCHAR(30)
-  defeito_relatado : TEXT
+  * status : VARCHAR(30)
+  * classificacao_tempo : VARCHAR(30)
+  * defeito_relatado : TEXT
   laudo_tecnico : TEXT
-  data_entrada : TIMESTAMPTZ
+  * data_entrada : TIMESTAMPTZ
   previsao_entrega : TIMESTAMPTZ
   data_conclusao : TIMESTAMPTZ
-  valor_servicos : NUMERIC(10,2)
-  valor_pecas : NUMERIC(10,2)
-  valor_desconto : NUMERIC(10,2)
-  valor_total : NUMERIC(10,2)
+  * valor_servicos : NUMERIC(10,2)
+  * valor_pecas : NUMERIC(10,2)
+  * valor_desconto : NUMERIC(10,2)
+  * valor_total : NUMERIC(10,2)
+  * atualizado_em : TIMESTAMPTZ
 }
 
-entity "CHECKLIST_ACESSORIOS" as ch {
+entity "checklists_acessorios" as ch {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK, UK>>
-  pedal_eletrico : BOOLEAN
-  cabo_forca : BOOLEAN
-  caixa_bobina : BOOLEAN
-  qtd_bobinas : INT
-  calcador_instalado : BOOLEAN
+  * pedal_eletrico : BOOLEAN
+  * cabo_forca : BOOLEAN
+  * caixa_bobina : BOOLEAN
+  * quantidade_bobinas : INT
+  * calcador_instalado : BOOLEAN
   calcadores_adicionais : TEXT
   bastidores_bordar : TEXT
+  outros_itens : TEXT
+  * conferido_entrada_em : TIMESTAMPTZ
+  conferido_devolucao_em : TIMESTAMPTZ
 }
 
-entity "ITEM_SERVICO_PECA" as it {
+entity "itens_servico_peca" as it {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK>>
-  tipo : VARCHAR(20)
-  descricao : VARCHAR(150)
-  quantidade : INT
-  valor_unitario : NUMERIC(10,2)
-  subtotal : NUMERIC(10,2)
+  * tipo : VARCHAR(20)
+  * descricao : VARCHAR(150)
+  * quantidade : INT
+  * valor_unitario : NUMERIC(10,2)
+  * subtotal : NUMERIC(10,2)
 }
 
-entity "HISTORICO_STATUS" as hs {
+entity "historico_status" as hs {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK>>
   status_anterior : VARCHAR(30)
-  status_novo : VARCHAR(30)
-  responsavel : VARCHAR(100)
-  data_mudanca : TIMESTAMPTZ
+  * status_novo : VARCHAR(30)
+  observacao : TEXT
+  * responsavel : VARCHAR(100)
+  * data_mudanca : TIMESTAMPTZ
 }
 
-entity "PAGAMENTO" as pg {
+entity "pagamentos" as pg {
   * id : UUID <<PK>>
   --
   * ordem_servico_id : UUID <<FK>>
-  metodo : VARCHAR(30)
-  valor : NUMERIC(10,2)
-  status : VARCHAR(30)
+  * metodo : VARCHAR(30)
+  * status : VARCHAR(30)
   id_gateway_sandbox : VARCHAR(100)
-  data_pagamento : TIMESTAMPTZ
+  * valor : NUMERIC(10,2)
+  * data_pagamento : TIMESTAMPTZ
 }
 
 c ||..o{ eq : "possui"
 c ||..o{ os : "solicita"
 eq ||..o{ os : "vincula"
 os ||..|| ch : "registra"
-os ||..|{ it : "discrimina"
+os ||..o{ it : "discrimina"
 os ||..|{ hs : "audita"
 os ||..o{ pg : "gera"
 @enduml
@@ -386,7 +404,7 @@ os ||..o{ pg : "gera"
 
 ---
 
-## 🎯 Roteiro Prático para Montar no Lucidchart:
+## Roteiro Prático para Montar no Lucidchart:
 
 1. **Abra o Lucidchart** e crie um novo documento em branco.
 2. Ative as bibliotecas de formas na barra lateral esquerda clicando em **"+ Formas"**:

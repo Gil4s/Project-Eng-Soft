@@ -48,13 +48,37 @@ class ChecklistAcessorios {
   + gerarRelatorioPerifericos(): String
 }
 
+class Servico {
+  + id: UUID
+  + nome: String
+  + classificacaoTempo: TipoTempo
+  + duracaoMinutos: Integer
+  + precoBase: Decimal
+  + ativo: Boolean
+  --
+  + desativar(): void
+}
+
+class ConfiguracaoOficina {
+  + capacidadeDiariaMin: Integer
+  + limiteMaquinasSimultaneas: Integer
+  + diasFuncionamento: List<Integer>
+  + fusoHorario: String
+  --
+  + ocupacaoBancada(inicio: Date, dias: Integer): List<OcupacaoDia>
+  + sugerirDiaBancada(duracaoMin: Integer): Date
+  + lotacaoOficina(): Integer
+}
+
 class OrdemServico {
   + id: UUID
   + numeroOS: String
   + clienteId: UUID
   + equipamentoId: UUID
+  + servicoId: UUID
   + status: StatusOS
   + classificacaoTempo: TipoTempo
+  + duracaoPrevistaMin: Integer
   + defeitoRelatado: String
   + laudoTecnico: String
   + dataEntrada: DateTime
@@ -62,8 +86,8 @@ class OrdemServico {
   + dataConclusao: DateTime
   + valorTotal: Decimal
   --
-  + abrirOS(c, eq, check, tempo): OrdemServico
-  + triarComplexidade(t: TipoTempo): void
+  + abrirOS(c, eq, check, servico): OrdemServico
+  + triarPorServico(s: Servico): void
   + adicionarItem(item: ItemServicoPeca): void
   + atualizarStatus(novoStatus: StatusOS): void
   + calcularTotal(): Decimal
@@ -74,6 +98,7 @@ class ItemServicoPeca {
   + id: UUID
   + ordemServicoId: UUID
   + tipo: TipoItem
+  + servicoId: UUID
   + descricao: String
   + quantidade: Integer
   + valorUnitario: Decimal
@@ -111,8 +136,11 @@ Cliente "1" -- "0..*" Equipamento : possui >
 Cliente "1" -- "0..*" OrdemServico : solicita >
 Equipamento "1" -- "0..*" OrdemServico : objeto da >
 OrdemServico "1" *-- "1" ChecklistAcessorios : contém
-OrdemServico "1" *-- "1..*" ItemServicoPeca : discrimina
+OrdemServico "1" *-- "0..*" ItemServicoPeca : discrimina
 OrdemServico "1" -- "1..*" HistoricoStatus : registra >
 OrdemServico "1" -- "0..*" Pagamento : liquida >
+Servico "1" -- "0..*" OrdemServico : classifica >
+Servico "0..1" -- "0..*" ItemServicoPeca : sugere preço >
+ConfiguracaoOficina ..> OrdemServico : soma a duração prevista
 
 @enduml

@@ -1,0 +1,155 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it } from "vitest";
+import type { BancadaGateway } from "./bancada.gateway";
+import { BancadaGatewayContext } from "./bancada.context";
+import { criarBancadaGatewayMemoria } from "./bancada.gateway.memoria";
+import type { OrdemNaBancada } from "./bancada.model";
+import { BancadaPage } from "./BancadaPage";
+
+function ordem(id: string, parcial: Partial<OrdemNaBancada> = {}): OrdemNaBancada {
+  return {
+    id,
+    numero_os: `OS-2026-${id}`,
+    status: "em_bancada",
+    classificacao_tempo: "rapido_40min",
+    duracao_prevista_min: 40,
+    previsao_entrega: null,
+    cliente_nome: `Cliente ${id}`,
+    maquina: "Singer 2250",
+    ...parcial,
+  };
+}
+
+function renderizar(gateway: BancadaGateway) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <BancadaGatewayContext.Provider value={gateway}>
+        <MemoryRouter>
+          <BancadaPage />
+        </MemoryRouter>
+      </BancadaGatewayContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
+function coluna(nome: string) {
+  return screen.getByRole("region", { name: new RegExp(`^${nome}`) });
+}
+
+afterEach(cleanup);
+
+describe("BancadaPage (CSU05 — 4 colunas simplificadas)", () => {
+  it("exibe exatamente 4 colunas ativas e separa finalizadas no modal dedicado", async () => {
+    renderizar(
+      criarBancadaGatewayMemoria({
+        ordens: [
+          ordem("1", { status: "recebida" }),
+          ordem("2", { status: "diagnostico" }),
+          ordem("3", { status: "em_bancada" }),
+          ordem("4", { status: "aguardando_peca" }),
+          ordem("5", { status: "pronta" }),
+          ordem("6", { status: "entregue" }),
+        ],
+      }),
+    );
+
+    await screen.findByText("OS-2026-1");
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(4);
+    expect(within(coluna("Entrada e Orçamento")).getByText("OS-2026-1")).toBeTruthy();
+    expect(within(coluna("Entrada e Orçamento")).getByText("OS-2026-2")).toBeTruthy();
+    expect(within(coluna("Em Conserto")).getByText("OS-2026-3")).toBeTruthy();
+    expect(within(coluna("Aguardando Peça")).getByText("OS-2026-4")).toBeTruthy();
+    expect(within(coluna("Pronta")).getByText("OS-2026-5")).toBeTruthy();
+    expect(screen.queryByText("OS-2026-6")).toBeNull();
+
+    // Abre modal de Finalizadas para consultar entregues/recusadas
+    fireEvent.click(screen.getByRole("button", { name: /Finalizadas/i }));
+    expect(await screen.findByText("OS-2026-6")).toBeTruthy();
+  });
+
+  it("oferece ações diretas por etapa e envia Pronta para a tela de Entrega", async () => {
+    renderizar(
+      criarBancadaGatewayMemoria({
+        ordens: [ordem("1", { status: "em_bancada" }), ordem("2", { status: "pronta" })],
+      }),
+    );
+
+    const cartaoEmConserto = await screen.findByRole("article", { name: "OS-2026-1" });
+    const botoes = within(cartaoEmConserto)
+      .getAllByRole("button")
+      .map((botao) => botao.textContent);
+    expect(botoes).toEqual(["Marcar pronta (OS-2026-1)", "Falta peça (OS-2026-1)"]);
+
+    const cartaoPronta = screen.getByRole("article", { name: "OS-2026-2" });
+    expect(within(cartaoPronta).queryByRole("button")).toBeNull();
+    expect(within(cartaoPronta).getByRole("link", { name: /Registrar entrega/ })).toBeTruthy();
+  });
+
+  it("move o serviço, grava o histórico e atualiza o painel", async () => {
+    const gateway = criarBancadaGatewayMemoria({ ordens: [ordem("1", { status: "em_bancada" })] });
+    renderizar(gateway);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Marcar pronta/ }));
+
+    await waitFor(() => expect(within(coluna("Pronta")).getByText("OS-2026-1")).toBeTruthy());
+    expect(gateway.historico()).toMatchObject([{ status_anterior: "em_bancada", status_novo: "pronta" }]);
+    expect(screen.getByText("OS-2026-1 movida para Pronta.")).toBeTruthy();
+  });
+
+  it("avança automaticamente Recebida para Em Diagnóstico em 1 clique ao clicar em Fazer orçamento", async () => {
+    const gateway = criarBancadaGatewayMemoria({ ordens: [ordem("1", { status: "recebida" })] });
+    renderizar(gateway);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Fazer orçamento/ }));
+
+    await waitFor(() =>
+      expect(gateway.historico()).toMatchObject([
+        { status_anterior: "recebida", status_novo: "diagnostico" },
+      ]),
+    );
+  });
+
+  it("mostra erro quando a regra recusa a mudança", async () => {
+    const base = criarBancadaGatewayMemoria({ ordens: [ordem("1", { status: "em_bancada" })] });
+    const gateway: BancadaGateway = {
+      ...base,
+      moverOrdem: () => Promise.reject(new Error("Falta aprovar o orçamento.")),
+    };
+    renderizar(gateway);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Marcar pronta/ }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Falta aprovar o orçamento.");
+    expect(within(coluna("Em Conserto")).getByText("OS-2026-1")).toBeTruthy();
+  });
+
+  it("avisa de forma compacta quando a oficina atinge o limite de máquinas (RN05)", async () => {
+    renderizar(
+      criarBancadaGatewayMemoria({
+        ordens: [ordem("1"), ordem("2", { status: "recebida" })],
+        limiteMaquinas: 2,
+      }),
+    );
+
+    expect(await screen.findByText(/Bancada no limite:/)).toBeTruthy();
+    expect(screen.getByText(/A oficina está com 2 de 2 máquinas\./)).toBeTruthy();
+  });
+
+  it("exibe o botão grande Abrir Serviço e estado vazio", async () => {
+    renderizar(criarBancadaGatewayMemoria({ ordens: [] }));
+    expect(await screen.findByText(/Nenhum serviço na bancada/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Abrir Serviço" })).toBeTruthy();
+  });
+
+  it("mostra o erro de carregamento com a opção de tentar de novo", async () => {
+    const base = criarBancadaGatewayMemoria({ ordens: [] });
+    renderizar({ ...base, listarOrdens: () => Promise.reject(new Error("Sem conexão.")) });
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Sem conexão.");
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
+  });
+});

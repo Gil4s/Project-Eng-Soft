@@ -1,0 +1,18 @@
+# O Guilherme (tech lead) revisa tudo. Os demais são chamados nas áreas que mantêm.
+*                          @Gil4s
+/supabase/                 @Gil4s @lucascp05
+/packages/shared/          @Gil4s @lucascp05
+/apps/desktop/src/application/   @Gil4s @lucascp05
+/apps/desktop/src/infrastructure/ @Gil4s @lucascp05
+/apps/desktop/src/features/login/     @Gil4s @RoniereJr
+/apps/desktop/src/features/clientes/  @Gil4s @RoniereJr
+/apps/desktop/src/features/maquinas/  @Gil4s @RoniereJr
+/apps/desktop/src/features/ordens/    @Gil4s @RoniereJr
+/apps/desktop/src/features/bancada/   @Gil4s @AndesondaCruz
+/apps/desktop/src/features/orcamento/ @Gil4s @AndesondaCruz
+/apps/desktop/src/features/entrega/   @Gil4s @fvferreira
+/apps/desktop/src/components/  @Gil4s @fvferreira
+/apps/portal/              @Gil4s @fvferreira
+/apps/desktop/src-tauri/   @Gil4s
+/.github/                  @Gil4s
+/docs/                     @Gil4s

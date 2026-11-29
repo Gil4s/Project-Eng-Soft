@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Eye, EyeOff, LoaderCircle, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,7 +77,7 @@ export function LoginPage({ version, onSignIn }: LoginPageProps = {}) {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-gradient-to-b from-paper via-paper to-secondary/70 px-4 py-8">
+    <div className="flex min-h-full w-full flex-1 flex-col items-center justify-center bg-gradient-to-b from-paper via-paper to-secondary/70 px-4 py-8">
       <div className="flex w-full max-w-md flex-col gap-5">
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="flex items-center gap-3">
@@ -207,6 +207,13 @@ export function LoginPage({ version, onSignIn }: LoginPageProps = {}) {
                   "Entrar na oficina"
                 )}
               </Button>
+
+              <p className="text-center text-xs text-muted-foreground">
+                Novo operador na oficina?{" "}
+                <Link to="/cadastro" className="font-semibold text-navy underline-offset-4 hover:underline">
+                  Criar conta com convite
+                </Link>
+              </p>
             </form>
           </CardContent>
 

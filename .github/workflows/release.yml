@@ -27,6 +27,15 @@ jobs:
         with:
           workspaces: apps/desktop/src-tauri -> target
       - run: npm ci
+      - name: Extrair notas da versão
+        id: notas
+        shell: pwsh
+        run: |
+          $body = node scripts/extrair-novidades-release.mjs
+          $delimiter = "COSTURAOS_EOF_$([guid]::NewGuid().ToString('N'))"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "body<<$delimiter" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value $body -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value $delimiter -Encoding utf8
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
@@ -43,7 +52,7 @@ jobs:
           releaseCommitish: main
           tagName: v__VERSION__
           releaseName: CosturaOS v__VERSION__
-          releaseBody: Nova versão do CosturaOS. O app instalado baixa e instala esta atualização sozinho.
+          releaseBody: ${{ steps.notas.outputs.body }}
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatarMinutos } from "@/features/bancada/bancada.model";
 import { formatarMoeda } from "@/features/entrega/entrega.model";
+import { ConviteOperadoresCard } from "./ConviteOperadoresCard";
 import {
   useAlternarAtivoServico,
   useAtualizarConfiguracaoOficina,
@@ -420,6 +421,8 @@ export function ServicosPage() {
           config={configuracao}
         />
       )}
+
+      <ConviteOperadoresCard />
 
       <Dialog open={modalAberto} onOpenChange={setModalAberto}>
         <DialogContent>

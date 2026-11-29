@@ -127,4 +127,80 @@ describe("Portal do Cliente (App)", () => {
     const alerta = await screen.findByRole("alert");
     expect(alerta.textContent).toContain(MENSAGEM_ERRO_GENERICA);
   });
+
+  it("exibe disponibilidade pública na aba Agenda sem expor dados pessoais", async () => {
+    const carregarDisponibilidade = vi.fn(async () => [
+      {
+        dia: "2026-11-30",
+        funciona: true,
+        status_lotacao: "livre" as const,
+        minutos_livres: 320,
+        capacidade_min: 480,
+        percentual_ocupado: 33,
+        aceita_rapido: true,
+        aceita_complexo: true,
+      },
+      {
+        dia: "2026-12-01",
+        funciona: true,
+        status_lotacao: "lotado" as const,
+        minutos_livres: 0,
+        capacidade_min: 480,
+        percentual_ocupado: 100,
+        aceita_rapido: false,
+        aceita_complexo: false,
+      },
+    ]);
+
+    render(<App initialSearch="?aba=agenda" carregarDisponibilidade={carregarDisponibilidade} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Agenda da oficina")).toBeTruthy();
+      expect(screen.getByText("Livre")).toBeTruthy();
+      expect(screen.getByText("Lotado")).toBeTruthy();
+    });
+    expect(carregarDisponibilidade).toHaveBeenCalledWith(14);
+  });
+
+  it("permite criar conta com convite na aba Conta e confirmar o código OTP de 6 dígitos", async () => {
+    const signUp = vi.fn(async () => ({ ok: true as const, needsEmailConfirmation: true }));
+    const verifyOtp = vi.fn(async () => ({ ok: true as const }));
+
+    render(
+      <App
+        initialSearch="?aba=conta"
+        authGateway={{
+          getSession: vi.fn(async () => null),
+          onAuthChange: vi.fn(() => () => undefined),
+          signIn: vi.fn(async () => ({ ok: true as const })),
+          signUp,
+          verifyOtp,
+          resendOtp: vi.fn(async () => ({ ok: true as const })),
+          signOut: vi.fn(async () => undefined),
+        }}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Nome completo"), { target: { value: "Carlos Técnico" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "carlos@oficina.com" } });
+    fireEvent.change(screen.getByLabelText("Código de convite da oficina"), {
+      target: { value: "COSTURA-2026" },
+    });
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "SenhaForte123" } });
+    fireEvent.change(screen.getByLabelText("Confirmar senha"), { target: { value: "SenhaForte123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Criar conta e enviar e-mail" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Confirme seu e-mail")).toBeTruthy();
+    });
+
+    fireEvent.change(screen.getByLabelText("Código de confirmação (6 dígitos)"), {
+      target: { value: "654321" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar conta e entrar" }));
+
+    await waitFor(() => {
+      expect(verifyOtp).toHaveBeenCalledWith("carlos@oficina.com", "654321");
+    });
+  });
 });

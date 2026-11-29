@@ -40,7 +40,7 @@ O **CosturaOS** adota uma arquitetura em camadas baseada em **Clean Architecture
 
 ## 2. Tecnologias Adotadas
 
-- **Frontend Core:** React 18, Vite, TypeScript, Tailwind CSS, Lucide React e shadcn/ui.
+- **Frontend Core:** React 19, Vite, TypeScript, Tailwind CSS 4, Lucide React e shadcn/ui.
 - **Backend & Persistência:** TypeScript, Supabase Client e PostgreSQL em nuvem.
 - **Desktop Nativo:** Tauri v2 envelopando a compilação do Vite com backend em Rust.
 - **Hospedagem & CDN:** Vercel com deploys contínuos a partir das branches do repositório.

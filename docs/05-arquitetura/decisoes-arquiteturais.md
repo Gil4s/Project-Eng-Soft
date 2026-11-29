@@ -46,7 +46,7 @@
 ---
 
 ### ADR-006: Catálogo de Serviços e Agenda por Capacidade da Bancada
-- **Status:** Proposto em 21/11/2026, em revisão no PR.
+- **Status:** Aprovado e implementado (migração `20261121200000_catalogo_servicos_agenda.sql`).
 - **Contexto:** A triagem gravava só a modalidade da OS (~40 min ou ~4 h), sem a duração real de cada serviço. Assim não dava para saber quantas horas de bancada cada dia já tinha, nem sugerir uma data de entrega. A pesquisa de mercado de 21/11/2026 mostrou dois públicos:
   - o cliente de balcão, com máquina doméstica;
   - as confecções e facções, cerca de 25,5 mil unidades produtivas no país segundo a ABIT, com máquinas industriais e manutenção programada.
@@ -67,7 +67,7 @@
 ---
 
 ### ADR-007: Uma Oficina por Banco no MVP, com Caminho para Várias Oficinas
-- **Status:** Proposto em 21/11/2026, em revisão no PR.
+- **Status:** Aprovado e implementado.
 - **Contexto:** Vender o CosturaOS para outras oficinas exige separar os dados de cada uma no mesmo banco (multi-tenant). Fazer isso agora obrigaria a acrescentar `oficina_id` em todas as tabelas, criar regras de RLS por membro da oficina e mudar a URL e a regra RN07 do portal, porque o número da OS só seria único dentro de cada oficina. O projeto tem um cliente só e prazo de semestre.
 - **Decisão:** Manter uma oficina por banco no MVP, mas sem amarrar o modelo a isso:
   - o catálogo e a capacidade ficam em tabelas, e não no código;

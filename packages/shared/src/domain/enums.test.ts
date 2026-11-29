@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { STATUS_OCUPA_BANCADA, STATUS_OS, STATUS_OS_LABEL, TIPO_TEMPO, TIPO_TEMPO_LABEL } from "./enums";
+import {
+  STATUS_OCUPA_BANCADA,
+  STATUS_OS,
+  STATUS_OS_LABEL,
+  TIPO_MAQUINA,
+  TIPO_MAQUINA_LABEL,
+  TIPO_TEMPO,
+  TIPO_TEMPO_LABEL,
+} from "./enums";
 
 describe("enums do domínio", () => {
   it("tem os 8 status da OS do schema.sql, com rótulo para cada um", () => {
@@ -13,6 +21,13 @@ describe("enums do domínio", () => {
     expect(TIPO_TEMPO).toEqual(["rapido_40min", "complexo_4h"]);
     for (const tipo of TIPO_TEMPO) {
       expect(TIPO_TEMPO_LABEL[tipo]).toBeTruthy();
+    }
+  });
+
+  it("tem rótulo em português para todos os tipos de máquina", () => {
+    expect(TIPO_MAQUINA).toHaveLength(7);
+    for (const tipo of TIPO_MAQUINA) {
+      expect(TIPO_MAQUINA_LABEL[tipo]).toBeTruthy();
     }
   });
 

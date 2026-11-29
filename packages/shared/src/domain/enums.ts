@@ -52,6 +52,16 @@ export const TIPO_MAQUINA = [
 ] as const;
 export type TipoMaquina = (typeof TIPO_MAQUINA)[number];
 
+export const TIPO_MAQUINA_LABEL: Record<TipoMaquina, string> = {
+  domestica_mecanica: "Doméstica mecânica",
+  domestica_eletronica: "Doméstica eletrônica",
+  industrial_reta: "Industrial reta",
+  overlock_interlock: "Overlock / Interlock",
+  galoneira: "Galoneira",
+  bordadeira_computadorizada: "Bordadeira computadorizada",
+  outra: "Outra",
+};
+
 export const TIPO_ITEM = ["servico", "peca"] as const;
 export type TipoItem = (typeof TIPO_ITEM)[number];
 

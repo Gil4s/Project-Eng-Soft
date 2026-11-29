@@ -4,7 +4,7 @@ subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modela
 author:
   - "Guilherme Silva Aguiar · João Victor Ferreira da Silva · Lucas Assis da Costa Pereira"
   - "Anderson da Cruz Almeida · Roniere Freire de Oliveira Junior"
-date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 3.2 · 09/11/2026"
+date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.0 · 29/11/2026"
 lang: pt-BR
 toc-title: "Sumário"
 ---
@@ -20,55 +20,64 @@ toc-title: "Sumário"
 | 3.0    | 03/11/2026 | Reenvio: correções de modelagem, especificação completa dos casos de uso e diagramas refeitos no Lucidchart. |
 | 3.1    | 03/11/2026 | Plataforma explícita no escopo: aplicativo desktop no balcão da oficina e portal web no celular do cliente.  |
 | 3.2    | 09/11/2026 | Detalhamento dos casos de uso no template do SIGAA.                                                          |
+| 4.0    | 29/11/2026 | Consolidação da Unidade III (primeiro merge na main · v1.0.0): catálogo de serviços (CSU12), agenda por capacidade, cadastro por convite com OTP, bancada simplificada, portal na Vercel e seção de implementação. |
 
 ## Equipe {-}
 
-| Integrante                        | Papel no projeto                                                  |
-|-----------------------------------|-------------------------------------------------------------------|
-| Guilherme Silva Aguiar            | Tech Lead, arquiteto de software e Scrum Master                   |
-| João Victor Ferreira da Silva     | Desenvolvedor frontend e UI/UX                                    |
-| Lucas Assis da Costa Pereira      | Desenvolvedor full stack (regras de negócio e API)                |
-| Anderson da Cruz Almeida          | Desenvolvedor full stack (fluxo da OS e bancada)                  |
-| Roniere Freire de Oliveira Junior | Desenvolvedor full stack e representante do cliente               |
+| Integrante                        | Papel no projeto                                                                   |
+|-----------------------------------|------------------------------------------------------------------------------------|
+| Guilherme Silva Aguiar            | Back end · Tech Lead e arquiteto (Supabase, RLS, Tauri/Rust, CI/CD e releases)     |
+| Lucas Assis da Costa Pereira      | Back end (regras de negócio, camada de dados, pagamentos e garantia)               |
+| Roniere Freire de Oliveira Junior | Front end e representante do cliente (login, clientes, máquinas e abertura de OS)  |
+| Anderson da Cruz Almeida          | Front end (painel Kanban da bancada, laudo, orçamento e WhatsApp)                  |
+| João Victor Ferreira da Silva     | Front end e UI/UX (design system, portal do cliente, entrega e garantia)           |
 
 # Introdução
 
 ## Propósito
 
-Este documento descreve o **CosturaOS**, um sistema de ordens de serviço para uma oficina de conserto de máquinas de costura e de bordar. Ele reúne, em um único lugar, a visão do produto, os requisitos levantados com o cliente e os modelos que orientam a implementação.
+Este documento descreve o **CosturaOS**, um sistema de ordens de serviço para uma oficina de conserto de máquinas de costura e de bordar. Ele reúne, em um único lugar, a visão do produto, os requisitos levantados com o cliente, os modelos de engenharia e a consolidação da implementação entregue na Unidade III (`v1.0.0`).
 
 ## Como o documento está organizado
 
-| Entregável                         | Onde está       |
-|------------------------------------|-----------------|
-| Visão e escopo                     | Seção 2         |
-| Levantamento de requisitos         | Seção 3         |
-| Casos de uso (diagrama UML e detalhamento) | Seção 4 |
-| Diagrama de classes (UML)          | Seção 5         |
-| Diagrama Entidade-Relacionamento   | Seção 6         |
-| Dicionário de dados completo       | Apêndice A      |
+| Entregável                                 | Onde está  |
+|--------------------------------------------|------------|
+| Visão e escopo                             | Seção 2    |
+| Levantamento de requisitos                 | Seção 3    |
+| Casos de uso (diagrama UML e detalhamento) | Seção 4    |
+| Diagrama de classes (UML)                  | Seção 5    |
+| Diagrama Entidade-Relacionamento           | Seção 6    |
+| Implementação e entrega da Unidade III     | Seção 7    |
+| Dicionário de dados completo               | Apêndice A |
 
 ## Siglas
 
-| Sigla | Significado                                            |
-|-------|--------------------------------------------------------|
-| OS    | Ordem de Serviço                                       |
-| RF    | Requisito Funcional                                    |
-| RNF   | Requisito Não Funcional                                |
-| RN    | Regra de Negócio                                       |
-| CSU   | Caso de Uso                                            |
+| Sigla | Significado                                                |
+|-------|------------------------------------------------------------|
+| OS    | Ordem de Serviço                                           |
+| RF    | Requisito Funcional                                        |
+| RNF   | Requisito Não Funcional                                    |
+| RN    | Regra de Negócio                                           |
+| CSU   | Caso de Uso                                                |
 | UML   | Unified Modeling Language (Linguagem de Modelagem Unificada) |
-| DER   | Diagrama Entidade-Relacionamento                       |
-| PK/FK | Chave primária / Chave estrangeira                     |
-| CDC   | Código de Defesa do Consumidor (Lei nº 8.078/1990)     |
+| DER   | Diagrama Entidade-Relacionamento                           |
+| PK/FK | Chave primária / Chave estrangeira                         |
+| RLS   | Row Level Security (Segurança em Nível de Linha no banco)  |
+| OTP   | One-Time Password (Código temporário de 6 dígitos)         |
+| ADR   | Architecture Decision Record (Registro de Decisão Arquitetural) |
+| CDC   | Código de Defesa do Consumidor (Lei nº 8.078/1990)         |
 
 ## Ferramentas
 
-| Ferramenta  | Uso                                                        |
-|-------------|------------------------------------------------------------|
-| Lucidchart  | Diagramas UML (casos de uso e classes) e DER                |
-| PlantUML    | Versão em texto dos diagramas, guardada no repositório      |
-| GitHub      | Versionamento da documentação e do código                  |
+| Ferramenta            | Uso                                                               |
+|-----------------------|-------------------------------------------------------------------|
+| Lucidchart e PlantUML | Diagramas UML (casos de uso e classes) e DER em imagem e texto    |
+| Tauri v2 e Rust       | Aplicativo desktop leve do balcão, etiqueta térmica e atualizador |
+| React 19, TypeScript e Vite | Interface do aplicativo desktop e do portal web             |
+| Supabase              | PostgreSQL gerenciado, autenticação (Auth/SMTP), RLS e Realtime   |
+| Vercel                | Publicação contínua do portal web e da agenda online              |
+| Trello (Kanban)       | Quadro único de gestão contínua da equipe (limite de 2 por pessoa) |
+| GitHub e Actions      | Versionamento, revisão por Pull Request, CI e releases assinadas  |
 
 # Visão e escopo
 
@@ -121,25 +130,26 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 | Dentro do escopo                                              | Fora do escopo                                            |
 |---------------------------------------------------------------|-----------------------------------------------------------|
 | Aplicativo desktop (Tauri v2) no computador do balcão         | Emissão de nota fiscal (NF-e / NFC-e)                     |
-| Login dos operadores da oficina                               |                                                           |
-| Cadastro de clientes e máquinas                               | Controle de estoque e venda de produtos                   |
-| Checklist de acessórios na entrada e na devolução             | Pagamentos reais (só ambiente de testes — Sandbox)        |
-| Abertura de OS com triagem de tempo                           | Aplicativo mobile nas lojas (versão futura)               |
-| Painel de bancada (Kanban) com alerta de capacidade           | API paga do WhatsApp Business                             |
+| Login e cadastro de operadores com convite e código OTP       | Controle de estoque e venda de produtos                   |
+| Cadastro de clientes e máquinas                               | Pagamentos reais (só ambiente de testes — Sandbox)        |
+| Checklist de acessórios na entrada e na devolução             | Aplicativo mobile nas lojas (versão futura)               |
+| Catálogo de serviços, abertura de OS e triagem de tempo       | API paga do WhatsApp Business                             |
+| Painel de bancada (4 colunas visuais) e agenda mapa de calor  | Gestão contábil ou multi-oficina nesta versão (ADR-007)   |
 | Laudo técnico e orçamento (mão de obra + peças)               |                                                           |
 | Envio de orçamento e aviso pelo WhatsApp (link `wa.me`)       |                                                           |
-| Portal público de consulta da OS, no navegador do celular     |                                                           |
+| Portal público e agenda online no navegador do celular        |                                                           |
 | Registro de pagamento (dinheiro, PIX e cartão em Sandbox)     |                                                           |
-| Termo de garantia de 90 dias e histórico por número de série  |                                                           |
+| Termo de garantia de 90 dias, etiqueta térmica e histórico    |                                                           |
+| Atualização automática do app desktop assinada com Ed25519    |                                                           |
 
 ## Premissas e restrições
 
-- Entrega final do projeto em **20/11/2026**, 17 dias antes do fim das aulas (07/12/2026).
-- A oficina usa o sistema no **computador do balcão**, como aplicativo desktop (Tauri v2, em Rust). O cliente usa o **portal pelo navegador do celular**, sem instalar aplicativo. As duas pontas usam o mesmo código web (React) e o mesmo banco centralizado no Supabase, que alimenta o portal.
+- Entrega final da Unidade III consolidada em **29/11/2026** (apresentação em **01/12/2026**), antes do fim das aulas regulares (07/12/2026).
+- A oficina usa o sistema no **computador do balcão**, como aplicativo desktop nativo (Tauri v2, em Rust), distribuído com instalador próprio para Windows e atualização automática pelo repositório público `Gil4s/costuraos-releases` (ADR-008). O cliente usa o **portal e a agenda online** em `costuraos-portal.vercel.app`, pelo navegador do celular, sem instalar aplicativo.
+- As duas pontas compartilham o domínio em TypeScript e o mesmo banco PostgreSQL centralizado no **Supabase** (plano gratuito), com atualização em tempo real (Realtime) e confirmação de cadastro de operadores por código OTP de 6 dígitos via SMTP customizado.
 - Pagamentos com PIX e cartão rodam apenas no **Sandbox do Mercado Pago**; dinheiro é registrado direto no balcão.
-- O WhatsApp é usado por **link `wa.me`** com a mensagem pronta: o operador revisa e envia. Não há custo de API.
-- Banco de dados PostgreSQL no **Supabase**, no plano gratuito.
-- Equipe de 5 estudantes com dedicação parcial (8 a 12 horas por semana).
+- O WhatsApp é usado por **link `wa.me`** com a mensagem pronta: o operador revisa e envia, sem custo de API.
+- Equipe de 5 estudantes com dedicação parcial (8 a 12 horas por semana), trabalhando em fluxo contínuo Kanban no Trello.
 
 ## Riscos principais
 
@@ -172,41 +182,41 @@ Os requisitos vieram de uma **entrevista estruturada**, feita em 29/09/2026 com 
 
 | ID   | Requisito                     | Descrição                                                                                                   | Prioridade |
 |------|-------------------------------|-------------------------------------------------------------------------------------------------------------|------------|
-| RF01 | Autenticação                  | Operadores e técnicos entram no sistema com e-mail e senha.                                                 | Essencial  |
+| RF01 | Autenticação e cadastro       | Operadores e técnicos entram com e-mail e senha; novos operadores criam conta com código de convite da oficina e confirmação por código OTP de 6 dígitos enviado por e-mail. | Essencial  |
 | RF02 | Cadastro de clientes          | Cadastrar e buscar clientes por telefone/WhatsApp, nome e CPF/CNPJ.                                         | Essencial  |
 | RF03 | Cadastro de máquinas          | Cadastrar máquinas do cliente com tipo, marca, modelo e número de série.                                    | Essencial  |
-| RF04 | Checklist de acessórios       | Registrar os acessórios deixados na entrada e conferi-los na devolução.                                    | Essencial  |
-| RF05 | Abertura de OS                | Gerar número único de OS (ex.: OS-2026-0042) ligando cliente, máquina e defeito relatado.                   | Essencial  |
-| RF06 | Triagem de tempo              | Classificar a OS como Serviço Rápido (~40 min) ou Serviço Complexo (~4 h).                                  | Essencial  |
-| RF07 | Estados da OS                 | Controlar o ciclo Recebida → Em Diagnóstico → Aguardando Aprovação → Em Bancada → Pronta → Entregue, com os desvios Aguardando Peça e Recusada. | Essencial |
-| RF08 | Painel de bancada             | Exibir o Kanban da oficina e alertar quando a bancada atingir o limite.                                     | Importante |
+| RF04 | Checklist de acessórios       | Registrar os acessórios deixados na entrada e conferi-los na devolução.                                     | Essencial  |
+| RF05 | Abertura de OS                | Gerar número único de OS (ex.: OS-2026-0042) ligando cliente, máquina e defeito relatado, com opção de etiqueta térmica. | Essencial  |
+| RF06 | Catálogo e triagem de tempo   | Manter catálogo configurável de serviços (nome, modalidade, duração estimada e preço base) e exigir a escolha de um serviço na abertura da OS, classificando-a em Serviço Rápido (~40 min) ou Serviço Complexo (~4 h). | Essencial  |
+| RF07 | Estados da OS                 | Controlar o ciclo Recebida → Em Diagnóstico → Aguardando Aprovação → Em Bancada → Pronta → Entregue, com os desvios Aguardando Peça e Recusada, registrando cada mudança no histórico. | Essencial  |
+| RF08 | Bancada e agenda de capacidade | Exibir o painel da bancada (4 colunas operacionais com alerta de capacidade), a agenda mensal em mapa de calor com as 3 próximas entregas, sugerir na abertura o primeiro dia com espaço e manter a agenda online sincronizada em tempo real. | Importante |
 | RF09 | Laudo e orçamento             | Registrar o laudo e discriminar mão de obra e peças, com desconto opcional.                                 | Essencial  |
-| RF10 | Envio pelo WhatsApp           | Gerar link `wa.me` com a mensagem pronta do orçamento e do aviso de máquina pronta.                         | Importante |
-| RF11 | Portal público                | Página onde o cliente vê o status e o laudo com o número da OS e os 4 últimos dígitos do celular.           | Essencial  |
+| RF10 | Envio pelo WhatsApp           | Gerar link `wa.me` com a mensagem pronta do comprovante de entrada, orçamento, aviso de máquina pronta e garantia. | Importante |
+| RF11 | Portal público                | Página responsiva onde o cliente vê status, laudo e previsão da OS (com número da OS e 4 últimos dígitos do celular) e consulta dias livres na agenda online. | Essencial  |
 | RF12 | Pagamento                     | Registrar pagamento em dinheiro, PIX ou cartão; PIX e cartão simulados no Sandbox do Mercado Pago.          | Desejável  |
-| RF13 | Termo de garantia             | Emitir comprovante de entrega e termo de garantia de 90 dias (CDC, art. 26, II).                             | Importante |
-| RF14 | Histórico por número de série | Consultar as manutenções e peças trocadas de uma máquina pelo número de série.                             | Importante |
+| RF13 | Termo de garantia             | Emitir comprovante de entrega e termo de garantia de 90 dias (CDC, art. 26, II).                            | Importante |
+| RF14 | Histórico por número de série | Consultar as manutenções e peças trocadas de uma máquina pelo número de série.                              | Importante |
 
 ## Requisitos não funcionais
 
-| ID    | Categoria       | Requisito                                                                                         | Como verificar                                          |
-|-------|-----------------|---------------------------------------------------------------------------------------------------|---------------------------------------------------------|
-| RNF01 | Desempenho      | O aplicativo desktop (Tauri v2) usa menos de 50 MB de memória RAM.                                | Gerenciador de Tarefas com o aplicativo em uso          |
-| RNF02 | Tempo de resposta | A consulta no portal público responde em menos de 800 ms em rede 4G.                            | Ferramentas do navegador com perfil de rede 4G          |
-| RNF03 | Usabilidade     | A interface se adapta de celulares (360 px) a monitores Full HD (1920 px).                        | Teste nas larguras 360, 768, 1366 e 1920 px             |
-| RNF04 | Segurança       | O portal exige número da OS + 4 dígitos, limita a 5 tentativas a cada 15 min por IP e responde com mensagem genérica; o banco só libera dados a operadores autenticados. | Tentativas inválidas seguidas e acesso sem login ao banco |
-| RNF05 | Persistência    | Dados guardados em PostgreSQL na nuvem (Supabase), com backup gerenciado.                         | Painel do Supabase                                      |
-| RNF06 | Manutenibilidade | Código em TypeScript no modo estrito.                                                            | `strict: true` no `tsconfig` e build sem erros          |
+| ID    | Categoria         | Requisito                                                                                         | Como verificar                                            |
+|-------|-------------------|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
+| RNF01 | Desempenho        | O aplicativo desktop (Tauri v2) usa menos de 50 MB de memória RAM.                                | Gerenciador de Tarefas com o aplicativo em uso            |
+| RNF02 | Tempo de resposta | A consulta no portal público responde em menos de 800 ms em rede 4G.                              | Ferramentas do navegador com perfil de rede 4G            |
+| RNF03 | Usabilidade       | O portal adapta-se de celulares (360 px) a monitores Full HD (1920 px); o app desktop opera em janela fixa sem rolagem externa, com mínimo de 1080×680 px. | Teste em 360, 768, 1080×680, 1366 e 1920 px               |
+| RNF04 | Segurança         | O portal exige OS + 4 dígitos, limita a 5 tentativas a cada 15 min por IP com mensagem genérica; o convite de cadastro usa hash SHA-256 com limite equivalente; todas as tabelas têm RLS ativo no Supabase. | Tentativas inválidas seguidas e acesso sem login ao banco |
+| RNF05 | Persistência      | Dados guardados em PostgreSQL na nuvem (Supabase), com backup gerenciado e sincronização Realtime. | Painel do Supabase                                        |
+| RNF06 | Manutenibilidade  | Código em TypeScript no modo estrito, validado por lint, formatação e testes automatizados em CI. | `strict: true`, `oxlint`, Vitest, Cargo e CI verde        |
 
 ## Regras de negócio
 
 | ID   | Regra                          | Descrição                                                                                                     |
 |------|--------------------------------|---------------------------------------------------------------------------------------------------------------|
 | RN01 | Checklist obrigatório          | A OS só passa para Em Diagnóstico com o checklist confirmado. Na entrega, os itens são conferidos de novo com o cliente. |
-| RN02 | Triagem obrigatória            | Toda OS é classificada na abertura: Rápido (~40 min, entrega em até 24 h) ou Complexo (~4 h, prazo conforme as peças). |
-| RN03 | Aprovação do orçamento         | A OS só vai para Em Bancada depois que o cliente aprova o orçamento, pelo WhatsApp ou no balcão.             |
+| RN02 | Triagem pelo catálogo          | Toda OS escolhe na abertura um serviço ativo do catálogo (Rápido ~40 min ou Complexo ~4 h), herdando categoria e duração ajustável; serviço já usado não pode ser apagado, só desativado. |
+| RN03 | Aprovação do orçamento         | A OS só vai para Em Bancada depois que o cliente aprova o orçamento, pelo WhatsApp ou no balcão.              |
 | RN04 | Aguardando peça                | Se faltar peça no estoque, a OS fica em Aguardando Peça e o relógio de prazo para.                            |
-| RN05 | Limite da bancada              | Ao atingir o limite configurado (ex.: 8 máquinas), o painel mostra um alerta para priorizar as OS quase prontas. |
+| RN05 | Capacidade da bancada          | Controlada em duas medidas configuráveis: minutos/dia na agenda (ex.: 480 min) e máquinas simultâneas na oficina (ex.: 8). Ao atingir o limite, exibe alerta sem bloquear o balcão. |
 | RN06 | Garantia de 90 dias            | Todo serviço concluído e pago tem garantia de 90 dias a partir da retirada, cobrindo a mão de obra e as peças trocadas. OS recusada não gera garantia. |
 | RN07 | Consulta pública protegida     | A consulta exige o número da OS e os 4 últimos dígitos do celular cadastrado.                                 |
 | RN08 | Formas de pagamento            | O pagamento pode ser em dinheiro no balcão ou por PIX/cartão no Sandbox do Mercado Pago.                      |
@@ -215,22 +225,22 @@ Os requisitos vieram de uma **entrevista estruturada**, feita em 29/09/2026 com 
 
 A tabela liga cada requisito funcional ao caso de uso que o atende e às regras de negócio envolvidas.
 
-| Requisito | Caso de uso                         | Regras       |
-|-----------|-------------------------------------|--------------|
-| RF01      | Pré-condição de todos os casos de uso do técnico | —   |
-| RF02      | CSU01                               | —            |
-| RF03      | CSU02                               | —            |
-| RF04      | CSU03, CSU11                        | RN01         |
-| RF05      | CSU04                               | —            |
-| RF06      | CSU04                               | RN02         |
-| RF07      | CSU05                               | RN03, RN04   |
-| RF08      | CSU05                               | RN05         |
-| RF09      | CSU06                               | RN03         |
-| RF10      | CSU07                               | —            |
-| RF11      | CSU08                               | RN07         |
-| RF12      | CSU09                               | RN08         |
-| RF13      | CSU10                               | RN06         |
-| RF14      | CSU02                               | —            |
+| Requisito | Caso de uso                                    | Regras     |
+|-----------|------------------------------------------------|------------|
+| RF01      | Pré-condição de todos os casos de uso do técnico | —        |
+| RF02      | CSU01                                          | —          |
+| RF03      | CSU02                                          | —          |
+| RF04      | CSU03, CSU11                                   | RN01       |
+| RF05      | CSU04                                          | —          |
+| RF06      | CSU04, CSU12                                   | RN02       |
+| RF07      | CSU05                                          | RN03, RN04 |
+| RF08      | CSU05, CSU12                                   | RN05       |
+| RF09      | CSU06                                          | RN03       |
+| RF10      | CSU07                                          | —          |
+| RF11      | CSU08                                          | RN07       |
+| RF12      | CSU09                                          | RN08       |
+| RF13      | CSU10                                          | RN06       |
+| RF14      | CSU02                                          | —          |
 
 # Casos de uso
 
@@ -250,22 +260,24 @@ A tabela liga cada requisito funcional ao caso de uso que o atende e às regras 
 
 - **«include»:** o caso de uso base **sempre** executa o incluído. Abrir uma OS (CSU04) sempre passa por cliente (CSU01), máquina (CSU02) e checklist (CSU03).
 - **«extend»:** comportamento **opcional ou condicional**, que aponta para o caso base. O envio pelo WhatsApp (CSU07) estende o orçamento (CSU06). O pagamento (CSU09) e a garantia (CSU10) estendem a entrega (CSU11) só quando a OS foi reparada.
+- **Evolução na Unidade III:** a figura preserva os 11 casos de uso centrais homologados na Unidade II; na implementação foi incorporado o **CSU12 — Configurar Serviços e Capacidade da Bancada** (ADR-006), consumido por CSU04 e CSU05.
 
 ## Lista de casos de uso
 
-| Código | Caso de uso                         | Ator principal       | Requisitos   |
-|--------|-------------------------------------|----------------------|--------------|
-| CSU01  | Cadastrar / Buscar Cliente          | Atendente / Técnico  | RF02         |
-| CSU02  | Cadastrar Máquina                   | Atendente / Técnico  | RF03, RF14   |
-| CSU03  | Registrar Checklist de Acessórios   | Atendente / Técnico  | RF04         |
-| CSU04  | Abrir OS e Triar Tempo              | Atendente / Técnico  | RF05, RF06   |
-| CSU05  | Gerenciar Fila de Bancada           | Atendente / Técnico  | RF07, RF08   |
-| CSU06  | Emitir Laudo e Orçamento            | Atendente / Técnico  | RF09         |
-| CSU07  | Enviar Orçamento pelo WhatsApp      | Atendente / Técnico  | RF10         |
-| CSU08  | Consultar Status da OS (Portal)     | Cliente Final        | RF11         |
-| CSU09  | Registrar Pagamento                 | Atendente / Técnico  | RF12         |
-| CSU10  | Emitir Termo de Garantia 90 dias    | Atendente / Técnico  | RF13         |
-| CSU11  | Registrar Entrega e Conferir Devolução | Atendente / Técnico | RF04, RF13 |
+| Código | Caso de uso                                 | Ator principal      | Requisitos  |
+|--------|---------------------------------------------|---------------------|-------------|
+| CSU01  | Cadastrar / Buscar Cliente                  | Atendente / Técnico | RF02        |
+| CSU02  | Cadastrar Máquina                           | Atendente / Técnico | RF03, RF14  |
+| CSU03  | Registrar Checklist de Acessórios           | Atendente / Técnico | RF04        |
+| CSU04  | Abrir OS e Triar Tempo                      | Atendente / Técnico | RF05, RF06  |
+| CSU05  | Gerenciar Fila de Bancada                   | Atendente / Técnico | RF07, RF08  |
+| CSU06  | Emitir Laudo e Orçamento                    | Atendente / Técnico | RF09        |
+| CSU07  | Enviar Orçamento pelo WhatsApp              | Atendente / Técnico | RF10        |
+| CSU08  | Consultar Status da OS (Portal)             | Cliente Final       | RF11        |
+| CSU09  | Registrar Pagamento                         | Atendente / Técnico | RF12        |
+| CSU10  | Emitir Termo de Garantia 90 dias            | Atendente / Técnico | RF13        |
+| CSU11  | Registrar Entrega e Conferir Devolução      | Atendente / Técnico | RF04, RF13  |
+| CSU12  | Configurar Serviços e Capacidade da Bancada | Atendente / Técnico | RF06, RF08  |
 
 ## Detalhamento dos casos de uso
 
@@ -447,22 +459,23 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 ### CSU04 — Abrir OS e Triar Tempo
 
 **ID:** CSU04 · **NOME:** Abrir OS e Triar Tempo\
-**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026 (atualizado em 29/11/2026)\
 **ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
 
-**DESCRIÇÃO:** O atendente registra a entrada da máquina: cliente, máquina, defeito relatado, acessórios e a triagem do serviço em Rápido (~40 min) ou Complexo (~4 h). O sistema gera o número único da OS, que o cliente usa depois no portal.
+**DESCRIÇÃO:** No modal sobreposto "Abrir Serviço" do aplicativo desktop, o atendente registra a entrada da máquina: cliente, máquina, defeito relatado, acessórios e o serviço do catálogo (que define a triagem Rápido ~40 min ou Complexo ~4 h e a duração prevista). O sistema sugere o primeiro dia livre na agenda e gera o número único da OS.
 
-**TRIGGER:** O cliente entrega uma máquina para conserto no balcão.
+**TRIGGER:** O cliente entrega uma máquina para conserto no balcão (acionado da Bancada, Agenda, Clientes ou Máquinas).
 
 **PRÉ-CONDIÇÕES:**
 
 - PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+- PRE-2: Existe ao menos um serviço ativo no catálogo (CSU12).
 
 **PÓS-CONDIÇÕES:**
 
-- POS-1: A OS está criada com número único e status Recebida.
+- POS-1: A OS está criada com número único, serviço vinculado, duração prevista e status Recebida.
 - POS-2: O histórico da OS começa com o registro Recebida.
-- POS-3: A OS entra na fila da bancada.
+- POS-3: A OS entra na bancada e na agenda mensal da oficina.
 
 **FLUXO PRINCIPAL:**
 
@@ -470,9 +483,10 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 2. Executar CSU02.
 3. O atendente descreve o defeito relatado pelo cliente.
 4. Executar CSU03.
-5. O atendente classifica o serviço como Rápido (~40 min) ou Complexo (~4 h) (RN02) (E1).
-6. O sistema gera o número da OS e grava tudo com status Recebida (ED1).
-7. O sistema oferece o envio do comprovante de entrada pelo WhatsApp.
+5. O atendente escolhe um serviço ativo do catálogo (RN02) (E1); a OS herda a modalidade e a duração estimada (ajustável).
+6. O sistema sugere o primeiro dia de funcionamento com espaço na agenda (`sugerir_dia_bancada`) e alerta se o dia ou o espaço físico atingirem o limite (RN05).
+7. O sistema gera o número da OS e grava tudo com status Recebida (ED1).
+8. O sistema oferece a impressão de etiqueta térmica (58 mm / 80 mm) e o envio do comprovante de entrada pelo WhatsApp.
 
 **FLUXO ALTERNATIVO:**
 
@@ -480,15 +494,16 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 **FLUXO DE EXCEÇÃO:**
 
-*E1) Triagem não informada*
+*E1) Serviço ou triagem não informados*
 
-1. O sistema não grava a OS e pede a classificação.
+1. O sistema não grava a OS e pede a escolha de um serviço ativo.
 2. Retorne ao passo 5.
 
 **REGRAS DE NEGÓCIO:**
 
 - RN01) A OS só passa para Em Diagnóstico com o checklist confirmado.
-- RN02) Toda OS é classificada na abertura: Rápido (~40 min, entrega em até 24 h) ou Complexo (~4 h, prazo conforme as peças).
+- RN02) Toda OS escolhe um serviço ativo do catálogo na abertura, herdando categoria (Rápido ~40 min ou Complexo ~4 h) e duração ajustável.
+- RN05) O alerta de capacidade orienta o balcão sem bloquear a abertura.
 
 **ESTRUTURA DE DADOS:**
 
@@ -496,24 +511,24 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 - Número da OS (ex.: OS-2026-0042)
 - Cliente e máquina
+- Serviço do catálogo, classificação de tempo e duração prevista (min)
 - Defeito relatado
-- Classificação de tempo
 - Data de entrada
 - Previsão de entrega
 
 **PRIORIDADE:** Alta\
 **FREQUÊNCIA DE USO:** Sempre que uma máquina chega à oficina.\
-**OUTRAS INFORMAÇÕES:** Inclui CSU01, CSU02 e CSU03. Requisitos: RF05, RF06.
+**OUTRAS INFORMAÇÕES:** Inclui CSU01, CSU02 e CSU03; usa o catálogo e a capacidade de CSU12. Requisitos: RF05, RF06, RF08.
 
 ### CSU05 — Gerenciar Fila de Bancada
 
 **ID:** CSU05 · **NOME:** Gerenciar Fila de Bancada\
-**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026 (atualizado em 29/11/2026)\
 **ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
 
-**DESCRIÇÃO:** O atendente acompanha as OS no painel Kanban do aplicativo e move cada uma pelo fluxo de trabalho. Cada mudança fica no histórico e aparece para o cliente no portal.
+**DESCRIÇÃO:** O atendente acompanha as OS no painel da bancada (organizado em 4 colunas operacionais que agrupam os 8 estados internos) e na agenda mensal em mapa de calor com as 3 próximas entregas. Cada mudança fica no histórico e aparece em tempo real no portal.
 
-**TRIGGER:** O atendente abre o painel da bancada.
+**TRIGGER:** O atendente abre o painel da bancada ou a agenda mensal.
 
 **PRÉ-CONDIÇÕES:**
 
@@ -523,20 +538,20 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 **PÓS-CONDIÇÕES:**
 
 - POS-1: O status da OS está atualizado.
-- POS-2: A mudança está registrada no histórico, com data e responsável.
+- POS-2: A mudança está registrada no histórico, com data e responsável, e sincronizada em tempo real (`supabase_realtime`).
 
 **FLUXO PRINCIPAL:**
 
-1. O atendente abre o painel Kanban.
-2. O sistema mostra as OS por status e a ocupação da bancada (A1).
-3. O atendente move a OS para o próximo status permitido (A2) (E1).
+1. O atendente abre a Bancada (4 colunas: Entrada e Orçamento, Em Conserto, Aguardando Peça e Pronta) ou a Agenda mensal (mapa de calor + 3 próximas entregas).
+2. O sistema mostra as OS, a lotação física da oficina e a ocupação diária em minutos (A1).
+3. O atendente move a OS para o próximo status permitido (A2) (E1); ao acionar "Fazer orçamento" em uma OS Recebida, o sistema inicia Em Diagnóstico em 1 clique após validar o checklist.
 4. O sistema registra a mudança no histórico (ED1).
 
 **FLUXO ALTERNATIVO:**
 
 *A1) Bancada lotada*
 
-1. Ao atingir o limite configurado, o sistema exibe um alerta para priorizar as OS quase prontas (RN05).
+1. Ao atingir o limite de máquinas ou de minutos no dia, o sistema exibe um alerta para priorizar as OS quase prontas (RN05).
 
 *A2) Falta de peça*
 
@@ -547,13 +562,14 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 *E1) Mudança de status não permitida*
 
-1. O sistema recusa a mudança e mantém o status atual (ex.: ir para Em Bancada sem orçamento aprovado, RN03).
+1. O sistema recusa a mudança e mantém o status atual (ex.: ir para Em Bancada sem orçamento aprovado, RN03, ou avançar sem checklist, RN01).
 
 **REGRAS DE NEGÓCIO:**
 
+- RN01) A OS só passa para Em Diagnóstico com o checklist confirmado.
 - RN03) A OS só vai para Em Bancada depois que o cliente aprova o orçamento.
 - RN04) Se faltar peça, a OS fica em Aguardando Peça e o relógio de prazo para.
-- RN05) Ao atingir o limite da bancada (ex.: 8 máquinas), o painel mostra um alerta.
+- RN05) Ao atingir o limite da bancada (minutos/dia ou máquinas simultâneas), o painel mostra um alerta.
 
 **ESTRUTURA DE DADOS:**
 
@@ -567,7 +583,7 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 **PRIORIDADE:** Alta\
 **FREQUÊNCIA DE USO:** Várias vezes ao dia, a cada mudança de etapa de uma OS.\
-**OUTRAS INFORMAÇÕES:** Ciclo: Recebida → Em Diagnóstico → Aguardando Aprovação → Em Bancada → Pronta → Entregue, com os desvios Aguardando Peça e Recusada. Requisitos: RF07, RF08.
+**OUTRAS INFORMAÇÕES:** Ciclo interno de 8 estados: Recebida → Em Diagnóstico → Aguardando Aprovação → Em Bancada → Pronta → Entregue, com os desvios Aguardando Peça e Recusada. As OS Entregues e Recusadas ficam acessíveis pelo modal Finalizadas. Requisitos: RF07, RF08.
 
 ### CSU06 — Emitir Laudo e Orçamento
 
@@ -689,7 +705,7 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 **CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
 **ATOR PRINCIPAL:** Cliente Final · **ATOR SECUNDÁRIO:** ---
 
-**DESCRIÇÃO:** O cliente que deixou a máquina consulta, numa página web simples, em que etapa está o conserto e a previsão de entrega, sem ligar para a oficina. A página lê o mesmo banco centralizado (Supabase) que o aplicativo do balcão atualiza.
+**DESCRIÇÃO:** O cliente que deixou a máquina consulta, numa página web responsiva (`costuraos-portal.vercel.app`), em que etapa está o conserto, o laudo e a previsão de entrega, sem ligar para a oficina. O portal também exibe a agenda online de disponibilidade de dias da bancada (sem expor dados pessoais) e oferece acesso autenticado ao operário para acompanhar a fila em tempo real.
 
 **TRIGGER:** O cliente abre o portal no navegador do celular.
 
@@ -905,37 +921,105 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 **FREQUÊNCIA DE USO:** Uma vez por OS, na retirada.\
 **OUTRAS INFORMAÇÕES:** Pagamento (CSU09) e garantia (CSU10) estendem este caso de uso. Requisitos: RF04, RF13.
 
+### CSU12 — Configurar Serviços e Capacidade da Bancada
+
+**ID:** CSU12 · **NOME:** Configurar Serviços e Capacidade da Bancada\
+**CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 21/11/2026 (atualizado em 29/11/2026)\
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
+
+**DESCRIÇÃO:** Na aba Ajustes (Serviços e Configurações) do aplicativo desktop, o operador mantém o catálogo de serviços da oficina, ajusta a capacidade diária/física da bancada e pode rotacionar o código de convite de cadastro de operadores.
+
+**TRIGGER:** O operador precisa cadastrar ou ajustar serviços, alterar limites da bancada ou atualizar o código de convite da oficina.
+
+**PRÉ-CONDIÇÕES:**
+
+- PRE-1: O atendente está autenticado no aplicativo desktop do balcão (RF01).
+
+**PÓS-CONDIÇÕES:**
+
+- POS-1: O catálogo e a capacidade estão atualizados no banco de dados.
+- POS-2: As OS já abertas preservam a duração prevista registrada na abertura; novas OS passam a usar os valores atualizados.
+
+**FLUXO PRINCIPAL:**
+
+1. O operador abre a tela Ajustes (Serviços e Capacidade).
+2. O operador cadastra ou edita um serviço com nome, modalidade (Rápido ~40 min ou Complexo ~4 h), duração estimada e preço base (ED1) (A1).
+3. O operador ajusta a capacidade diária em minutos, o limite de máquinas simultâneas, os dias de funcionamento e o fuso horário (ED2).
+4. O sistema valida e salva os dados, aplicando-os nas próximas aberturas de OS (CSU04) e na agenda (CSU05).
+
+**FLUXO ALTERNATIVO:**
+
+*A1) Serviço já usado em OS*
+
+1. Um serviço referenciado por OS não pode ser excluído; o operador o desativa (`ativo = false`), impedindo seu uso em novas OS sem perder o histórico (RN02).
+
+**FLUXO DE EXCEÇÃO:**
+
+*E1) Duração ou capacidade inválida*
+
+1. O sistema recusa valores menores ou iguais a zero e mantém o registro anterior.
+
+**REGRAS DE NEGÓCIO:**
+
+- RN02) Serviço inativo não pode ser usado em OS nova; serviço já usado não pode ser apagado, apenas desativado.
+- RN05) A capacidade da bancada é configurável em minutos/dia e em máquinas simultâneas.
+
+**ESTRUTURA DE DADOS:**
+
+*ED1) Serviço do catálogo*
+
+- Nome único
+- Modalidade (Rápido ~40 min ou Complexo ~4 h)
+- Duração estimada (minutos)
+- Preço base sugerido
+- Status ativo/inativo
+
+*ED2) Capacidade da oficina*
+
+- Capacidade diária (minutos)
+- Limite de máquinas simultâneas
+- Dias de funcionamento (1 = segunda ... 7 = domingo)
+- Fuso horário (padrão: America/Fortaleza)
+
+**PRIORIDADE:** Alta\
+**FREQUÊNCIA DE USO:** Na implantação da oficina e sempre que tabela de serviços, preços ou expediente mudarem.\
+**OUTRAS INFORMAÇÕES:** Introduzido na Unidade III (ADR-006); alimenta CSU04 e CSU05. Requisitos: RF06, RF08.
+
 # Diagrama de classes
 
 ## Diagrama
 
 ![Figura 2 — Diagrama de classes de domínio do CosturaOS](img/02-diagrama-classes.png){width=100%}
 
-O diagrama mostra os atributos e operações principais de cada classe. A lista completa de campos está no dicionário de dados (Apêndice A).
+O diagrama mostra os atributos e operações principais das sete classes centrais da Unidade II. Na Unidade III, o domínio incorporou `Servico` e `ConfiguracaoOficina` (ADR-006) para o catálogo configurável e a capacidade da bancada. A lista completa de campos está no dicionário de dados (Apêndice A).
 
 ## Classes
 
 | Classe              | Responsabilidade                                                         |
 |---------------------|--------------------------------------------------------------------------|
-| OrdemServico        | Centro do sistema: guarda status, triagem, defeito, laudo e valores; muda de estado e calcula o total. |
+| OrdemServico        | Centro do sistema: guarda status, serviço, triagem, duração prevista, defeito, laudo e valores; muda de estado e calcula o total. |
 | Cliente             | Dono da máquina; é encontrado pelo telefone.                             |
 | Equipamento         | Máquina do cliente; guarda o número de série e o histórico de OS.        |
 | ChecklistAcessorios | Lista de acessórios conferida na entrada e na devolução.                 |
-| ItemServicoPeca     | Linha do orçamento: um serviço ou uma peça, com quantidade e valor.       |
+| ItemServicoPeca     | Linha do orçamento: um serviço ou uma peça, com quantidade e valor.      |
 | HistoricoStatus     | Registro de cada mudança de status (auditoria).                          |
 | Pagamento           | Recebimento da OS em dinheiro, PIX ou cartão.                            |
+| Servico             | Item do catálogo da oficina: nome, modalidade, duração estimada e preço base (ADR-006). |
+| ConfiguracaoOficina | Parâmetros operacionais da oficina: capacidade diária, limite de máquinas, expediente e fuso (ADR-006). |
 
 ## Relacionamentos
 
-| Relação                                   | Multiplicidade | Leitura                                                   |
-|-------------------------------------------|----------------|-----------------------------------------------------------|
-| Cliente — Equipamento                     | 1 para 0..*    | Um cliente possui zero ou mais máquinas.                  |
-| Cliente — OrdemServico                    | 1 para 0..*    | Um cliente solicita zero ou mais OS.                      |
-| Equipamento — OrdemServico                | 1 para 0..*    | Uma máquina é objeto de zero ou mais OS.                  |
-| OrdemServico ◆ ChecklistAcessorios        | 1 para 1       | Composição: o checklist não existe sem a OS.              |
+| Relação                                   | Multiplicidade | Leitura                                                      |
+|-------------------------------------------|----------------|--------------------------------------------------------------|
+| Cliente — Equipamento                     | 1 para 0..*    | Um cliente possui zero ou mais máquinas.                     |
+| Cliente — OrdemServico                    | 1 para 0..*    | Um cliente solicita zero ou mais OS.                         |
+| Equipamento — OrdemServico                | 1 para 0..*    | Uma máquina é objeto de zero ou mais OS.                     |
+| Servico — OrdemServico                    | 1 para 0..*    | Um serviço do catálogo classifica zero ou mais OS.           |
+| Servico — ItemServicoPeca                 | 0..1 para 0..* | Um item de orçamento pode referenciar um serviço do catálogo. |
+| OrdemServico ◆ ChecklistAcessorios        | 1 para 1       | Composição: o checklist não existe sem a OS.                 |
 | OrdemServico ◆ ItemServicoPeca            | 1 para 0..*    | Composição: a OS nasce sem itens; eles entram no diagnóstico. |
-| OrdemServico — HistoricoStatus            | 1 para 1..*    | A OS registra pelo menos a mudança inicial (Recebida).    |
-| OrdemServico — Pagamento                  | 1 para 0..*    | Uma OS pode ter zero ou mais pagamentos.                  |
+| OrdemServico — HistoricoStatus            | 1 para 1..*    | A OS registra pelo menos a mudança inicial (Recebida).       |
+| OrdemServico — Pagamento                  | 1 para 0..*    | Uma OS pode ter zero ou mais pagamentos.                     |
 
 ## Enumerações
 
@@ -954,30 +1038,77 @@ O diagrama mostra os atributos e operações principais de cada classe. A lista 
 
 ![Figura 3 — DER lógico do CosturaOS (colunas principais)](img/05-der-logico.png){width=100%}
 
-A figura mostra as chaves e as colunas principais de cada tabela, com os mesmos nomes do script do banco (`schema.sql`). Todas as colunas, tipos e obrigatoriedades estão no Apêndice A.
+A figura mostra as chaves e as colunas principais das sete tabelas centrais do script do banco (`schema.sql`). Na Unidade III, seis migrações acrescentaram o catálogo (`servicos`), a capacidade (`configuracao_oficina`) e as tabelas de segurança e cadastro (`portal_tentativas_consulta`, `perfis_operadores`, `convites_cadastro` e `convite_tentativas`). Todas as colunas, tipos e obrigatoriedades estão no Apêndice A.
 
 **Como ler as linhas (notação pé de galinha):** dois traços (‖) significam **exatamente um**; círculo com pé de galinha significa **zero ou muitos**; traço com pé de galinha significa **um ou muitos**. **PK** é chave primária, **FK** é chave estrangeira e **AK** é valor único.
 
 ## Relacionamentos
 
-| Tabela de origem | Tabela relacionada      | Cardinalidade | Chave estrangeira                     |
-|------------------|-------------------------|---------------|---------------------------------------|
-| clientes         | equipamentos            | 1 : 0..N      | `equipamentos.cliente_id`             |
-| clientes         | ordens_servico          | 1 : 0..N      | `ordens_servico.cliente_id`           |
-| equipamentos     | ordens_servico          | 1 : 0..N      | `ordens_servico.equipamento_id`       |
+| Tabela de origem | Tabela relacionada      | Cardinalidade | Chave estrangeira                                |
+|------------------|-------------------------|---------------|--------------------------------------------------|
+| clientes         | equipamentos            | 1 : 0..N      | `equipamentos.cliente_id`                        |
+| clientes         | ordens_servico          | 1 : 0..N      | `ordens_servico.cliente_id`                      |
+| equipamentos     | ordens_servico          | 1 : 0..N      | `ordens_servico.equipamento_id`                  |
+| servicos         | ordens_servico          | 1 : 0..N      | `ordens_servico.servico_id`                      |
+| servicos         | itens_servico_peca      | 0..1 : 0..N   | `itens_servico_peca.servico_id`                  |
 | ordens_servico   | checklists_acessorios   | 1 : 1         | `checklists_acessorios.ordem_servico_id` (única) |
-| ordens_servico   | itens_servico_peca      | 1 : 0..N      | `itens_servico_peca.ordem_servico_id` |
-| ordens_servico   | historico_status        | 1 : 1..N      | `historico_status.ordem_servico_id`   |
-| ordens_servico   | pagamentos              | 1 : 0..N      | `pagamentos.ordem_servico_id`         |
+| ordens_servico   | itens_servico_peca      | 1 : 0..N      | `itens_servico_peca.ordem_servico_id`            |
+| ordens_servico   | historico_status        | 1 : 1..N      | `historico_status.ordem_servico_id`              |
+| ordens_servico   | pagamentos              | 1 : 0..N      | `pagamentos.ordem_servico_id`                    |
 
 ## Regras de integridade
 
-- Todas as tabelas usam `id` do tipo UUID como chave primária.
+- As tabelas de negócio usam `id` do tipo UUID como chave primária (`configuracao_oficina` usa linha única `id = 1`; tabelas auxiliares de tentativas usam `BIGSERIAL`).
 - `numero_os` é único: não existem duas OS com o mesmo número.
 - O checklist tem chave estrangeira única, o que garante uma ficha por OS.
 - Status, tipo de tempo, tipo de máquina, tipo de item e forma de pagamento só aceitam os valores das enumerações (restrições `CHECK`).
-- Itens, checklist e histórico são apagados junto com a OS (`CASCADE`); clientes, máquinas e OS com pagamento não podem ser apagados enquanto tiverem vínculos (`RESTRICT`).
-- O banco só libera os dados a operadores autenticados. O portal público usa uma consulta própria, que devolve apenas dados não sensíveis.
+- Um gatilho (`preencher_triagem_pelo_servico`) sincroniza `classificacao_tempo` e a duração padrão a partir de `servicos`, impedindo vínculo com serviços inativos.
+- Itens, checklist e histórico são apagados junto com a OS (`CASCADE`); clientes, máquinas, serviços usados e OS com pagamento não podem ser apagados enquanto tiverem vínculos (`RESTRICT`).
+- Todas as tabelas operam com Row Level Security (RLS) restrito a operadores autenticados. O portal público e a verificação de convites acessam apenas funções `SECURITY DEFINER` controladas, com limite de 5 tentativas inválidas por IP a cada 15 minutos e sem expor dados pessoais.
+- A tabela `ordens_servico` participa da publicação `supabase_realtime`, atualizando automaticamente a bancada e a agenda em tempo real.
+
+# Implementação e entrega da Unidade III
+
+## Arquitetura entregue
+
+O sistema foi implementado em um monorepo TypeScript com **Clean Architecture simplificada**, separando domínio, regras de aplicação, adaptadores de infraestrutura e interface:
+
+| Camada / Módulo | Localização no repositório | Responsabilidade |
+|---|---|---|
+| Domínio compartilhado | `packages/shared/` | Entidades puras, enumerações, tipos e contratos usados pelo desktop e pelo portal. |
+| Casos de uso (Application) | `apps/desktop/src/application/` | Transições válidas da OS, cálculo de orçamento com centavos exatos, formatação de mensagens `wa.me` e geração de número de OS. |
+| Infraestrutura | `apps/desktop/src/infrastructure/` e `apps/desktop/src-tauri/` | Gateways Supabase, assinatura Realtime, comandos nativos Rust (etiqueta térmica 58/80 mm) e atualizador assinado (Ed25519). |
+| Interface Desktop | `apps/desktop/src/features/` | Aplicativo de balcão Tauri v2 + React 19 + Tailwind CSS 4 + shadcn/ui. |
+| Portal Web e Agenda Online | `apps/portal/` | Aplicação mobile-first publicada em `costuraos-portal.vercel.app` (Vercel). |
+| Banco de dados | `supabase/migrations/` e `supabase/seed/` | 6 migrações incrementais no Supabase (`costuraos`), RLS, gatilhos, RPCs e dados de demonstração. |
+
+## Aplicativo desktop (v1.0.0) e portal web
+
+- **Operação de balcão no Windows (Tauri v2):** janela desktop própria sem piscar na abertura, trava de viewport sem rolagem externa (mínimo `1080×680 px`), barra superior operacional com resumo ao vivo de máquinas e ocupação do dia, e versão clicável na barra da janela.
+- **Bancada simplificada em 4 colunas:** agrupa visualmente os 8 estados internos em *Entrada e Orçamento*, *Em Conserto*, *Aguardando Peça* e *Pronta*, sem rolagem horizontal, com rolagem vertical independente por coluna, avanço em 1 clique de *Recebida* para *Em Diagnóstico* ao abrir o orçamento e modal *Finalizadas* para *Entregue* e *Recusada*.
+- **Modal sobreposto Abrir Serviço:** acionado por botão principal na Bancada e atalhos em Clientes, Máquinas e Agenda, mantendo triagem pelo catálogo, sugestão de dia livre, checklist obrigatório, etiqueta térmica (58 mm / 80 mm) e comprovante no WhatsApp, sem siglas técnicas na interface.
+- **Agenda em Calendário Mapa de Calor e 3 Próximas Entregas:** consulta mensal via `ocupacao_bancada`, intensidade visual progressiva até vermelho conforme a lotação do dia, modal com as demandas do dia e painel lateral ao vivo com as 3 entregas mais próximas a partir de hoje.
+- **Distribuição e atualização automática:** instalador NSIS personalizado em português, notas de versão integradas (`docs/release/NOVIDADES.md`), publicação automatizada no repositório público `Gil4s/costuraos-releases` e verificação de assinatura criptográfica Ed25519 em cada atualização.
+- **Portal do Cliente e Agenda Online (`costuraos-portal.vercel.app`):** interface mobile-first com 3 abas (*Acompanhar OS*, *Agenda Online* pública + fila Realtime para operários autenticados e *Conta* com cadastro protegido por convite e confirmação via código OTP de 6 dígitos por SMTP customizado).
+
+## Principais decisões arquiteturais (ADRs)
+
+| ADR | Decisão registrada |
+|---|---|
+| ADR-001 | React, Vite e TypeScript em modo estrito (`strict: true`) para desktop e portal. |
+| ADR-002 | Supabase (PostgreSQL, Auth, RLS e Realtime) como backend centralizado. |
+| ADR-003 | Tauri v2 (Rust) para executável leve no balcão (< 50 MB RAM) e acesso à impressão térmica. |
+| ADR-004 | WhatsApp via link universal `wa.me`, com custo zero e revisão pelo operador. |
+| ADR-005 | Pagamentos PIX e cartão no Sandbox do Mercado Pago; dinheiro registrado no balcão. |
+| ADR-006 | Catálogo configurável de serviços (`servicos`) e capacidade da bancada (`configuracao_oficina`). |
+| ADR-007 | Uma oficina por banco no MVP, com arquitetura preparada para evolução multi-oficina. |
+| ADR-008 | Publicação de releases assinadas no repositório público `Gil4s/costuraos-releases`. |
+
+## Processo Kanban, qualidade e verificação
+
+- **Gestão contínua (Kanban):** a equipe adotou fluxo contínuo em quadro único no Trello (`CosturaOS`), com limite de 2 cards em andamento por integrante, miniquadros internos de Back end e Front end e entregas incrementais (`v0.1.0` a `v0.6.0` na `develop`, culminando na `v1.0.0` na `main`).
+- **Git Flow e revisão:** branches protegidas (`main` e `develop`), uma branch pessoal por integrante (`dev/<nome>`), Conventional Commits validados por hook local e CI, merge exclusivamente por *merge commit* e revisão obrigatória do Tech Lead.
+- **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, 39 suítes com 186 testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
 
 # Apêndice A — Dicionário de dados {-}
 
@@ -1017,9 +1148,11 @@ Convenções: chaves primárias `id` do tipo UUID; datas em `TIMESTAMPTZ` (UTC);
 | numero_os           | VARCHAR(30)   | Sim         | Número único da OS (ex.: OS-2026-0042)         |
 | cliente_id          | UUID          | Sim         | FK para `clientes`                             |
 | equipamento_id      | UUID          | Sim         | FK para `equipamentos`                         |
-| status              | VARCHAR(30)   | Sim         | Valor de StatusOS (padrão: recebida)           |
-| classificacao_tempo | VARCHAR(30)   | Sim         | Rápido ou Complexo, sem valor padrão (RN02)    |
-| defeito_relatado    | TEXT          | Sim         | Relato do cliente                              |
+| status              | VARCHAR(30)   | Sim         | Valor de StatusOS (padrão: recebida)                 |
+| servico_id          | UUID          | Sim         | FK para `servicos` (`ON DELETE RESTRICT`, RN02)      |
+| classificacao_tempo | VARCHAR(30)   | Sim         | Rápido ou Complexo, copiada do serviço por gatilho   |
+| duracao_prevista_min | INT          | Sim         | Minutos previstos de bancada (soma na agenda, RF08)  |
+| defeito_relatado    | TEXT          | Sim         | Relato do cliente                                    |
 | laudo_tecnico       | TEXT          | Não         | Diagnóstico do técnico                         |
 | data_entrada        | TIMESTAMPTZ   | Sim         | Data de abertura                               |
 | previsao_entrega    | TIMESTAMPTZ   | Não         | Previsão de conclusão                          |
@@ -1053,8 +1186,9 @@ Convenções: chaves primárias `id` do tipo UUID; datas em `TIMESTAMPTZ` (UTC);
 |------------------|---------------|-------------|----------------------------------|
 | id               | UUID          | Sim         | Chave primária                   |
 | ordem_servico_id | UUID          | Sim         | FK para `ordens_servico`         |
-| tipo             | VARCHAR(20)   | Sim         | Serviço ou peça                  |
-| descricao        | VARCHAR(150)  | Sim         | Descrição do item                |
+| tipo             | VARCHAR(20)   | Sim         | Serviço ou peça                                     |
+| servico_id       | UUID          | Não         | FK para `servicos` (quando vem do catálogo)         |
+| descricao        | VARCHAR(150)  | Sim         | Descrição do item                                   |
 | quantidade       | INT           | Sim         | Quantidade                       |
 | valor_unitario   | NUMERIC(10,2) | Sim         | Preço unitário                   |
 | subtotal         | NUMERIC(10,2) | Sim         | Quantidade × valor unitário      |
@@ -1082,6 +1216,63 @@ Convenções: chaves primárias `id` do tipo UUID; datas em `TIMESTAMPTZ` (UTC);
 | id_gateway_sandbox | VARCHAR(100)  | Não         | Identificador do Mercado Pago (vazio em dinheiro) |
 | valor              | NUMERIC(10,2) | Sim         | Valor recebido                                |
 | data_pagamento     | TIMESTAMPTZ   | Sim         | Data do registro                              |
+
+## servicos {-}
+
+| Coluna              | Tipo          | Obrigatório | Descrição                                          |
+|---------------------|---------------|-------------|----------------------------------------------------|
+| id                  | UUID          | Sim         | Chave primária                                     |
+| nome                | VARCHAR(100)  | Sim         | Nome único do serviço (ex.: Troca de motor)        |
+| classificacao_tempo | VARCHAR(30)   | Sim         | Modalidade de triagem: rápido ou complexo          |
+| duracao_minutos     | INT           | Sim         | Duração estimada de bancada (> 0)                  |
+| preco_base          | NUMERIC(10,2) | Sim         | Preço sugerido para o orçamento                    |
+| ativo               | BOOLEAN       | Sim         | Serviço inativo não entra em OS nova               |
+| criado_em           | TIMESTAMPTZ   | Sim         | Data de cadastro                                   |
+
+## configuracao_oficina {-}
+
+| Coluna                      | Tipo        | Obrigatório | Descrição                                         |
+|-----------------------------|-------------|-------------|---------------------------------------------------|
+| id                          | SMALLINT    | Sim         | Chave primária, linha única (`id = 1`)            |
+| capacidade_diaria_min       | INT         | Sim         | Minutos de bancada por dia (padrão: 480)          |
+| limite_maquinas_simultaneas | INT         | Sim         | Máquinas simultâneas na oficina (padrão: 8)       |
+| dias_funcionamento          | SMALLINT[]  | Sim         | Dias de expediente (1 = seg ... 7 = dom)          |
+| fuso_horario                | VARCHAR(50) | Sim         | Fuso da agenda (padrão: America/Fortaleza)        |
+| atualizado_em               | TIMESTAMPTZ | Sim         | Data da última alteração                          |
+
+## portal_tentativas_consulta {-}
+
+Tabela privada com RLS sem acesso direto; somente a função `consultar_os_publica` lê e grava registros (RNF04).
+
+| Coluna    | Tipo        | Obrigatório | Descrição                                          |
+|-----------|-------------|-------------|----------------------------------------------------|
+| id        | BIGSERIAL   | Sim         | Chave primária                                     |
+| ip_hash   | TEXT        | Sim         | Hash MD5 do IP de origem (sem IP em texto claro)   |
+| criado_em | TIMESTAMPTZ | Sim         | Momento da tentativa inválida (limpeza após 1 h)   |
+
+## Cadastro de operadores e convites {-}
+
+Três tabelas dão suporte ao cadastro por convite com confirmação OTP de 6 dígitos por e-mail (RF01 / RNF04):
+
+| Tabela              | Colunas principais                                     | Papel                                                                 |
+|---------------------|--------------------------------------------------------|-----------------------------------------------------------------------|
+| perfis_operadores   | `user_id`, `nome`, `email`, `criado_em`                | Perfil do operador preenchido por gatilho em `auth.users`.            |
+| convites_cadastro   | `id`, `codigo_hash`, `rotulo`, `ativo`, `atualizado_em` | Guarda o hash SHA-256 do convite ativo (sem leitura pública).         |
+| convite_tentativas  | `id`, `ip_hash`, `tentado_em`                          | Rate limit de 5 códigos inválidos por IP a cada 15 minutos.           |
+
+## Funções e gatilhos do banco {-}
+
+| Função / Gatilho                | Acesso        | O que faz                                                                    |
+|---------------------------------|---------------|------------------------------------------------------------------------------|
+| consultar_os_publica            | Público (RPC) | Consulta status, máquina, laudo e previsão sem PII, com rate limit por IP.   |
+| disponibilidade_publica_bancada | Público (RPC) | Retorna nível de lotação por dia na agenda online pública, sem PII.          |
+| validar_convite_cadastro        | Público (RPC) | Valida código de convite (SHA-256) com rate limit por IP antes do cadastro.  |
+| status_convite_cadastro         | Autenticado   | Informa metadados do convite ativo na tela Ajustes, sem expor o código.      |
+| definir_convite_cadastro        | Autenticado   | Rotaciona o código de convite da oficina (mínimo 6 caracteres).              |
+| ocupacao_bancada                | Autenticado   | Calcula OS agendadas, minutos ocupados, livres e lotação por dia (até 90 d). |
+| sugerir_dia_bancada             | Autenticado   | Sugere o primeiro dia útil nos próximos 60 dias com espaço para o serviço.   |
+| lotacao_oficina                 | Autenticado   | Conta máquinas fisicamente na oficina frente ao limite configurado (RN05).   |
+| preencher_triagem_pelo_servico  | Gatilho       | Copia modalidade e duração padrão do serviço escolhido na abertura (RN02).   |
 
 # Referências {-}
 

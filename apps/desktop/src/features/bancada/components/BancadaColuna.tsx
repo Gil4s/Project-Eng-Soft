@@ -11,6 +11,17 @@ interface BancadaColunaProps {
   onMover: (ordem: OrdemNaBancada, novoStatus: StatusOS) => void;
 }
 
+const COR_PONTO_COLUNA: Record<StatusOS, string> = {
+  recebida: "bg-slate-400",
+  diagnostico: "bg-sky-500",
+  aguardando_aprovacao: "bg-amber-500",
+  em_bancada: "bg-navy",
+  aguardando_peca: "bg-orange-500",
+  pronta: "bg-emerald-500",
+  entregue: "bg-green-text",
+  recusada: "bg-red-500",
+};
+
 export function BancadaColuna({
   status,
   ordens,
@@ -24,19 +35,27 @@ export function BancadaColuna({
   return (
     <section
       aria-labelledby={tituloId}
-      className="flex w-72 shrink-0 flex-col gap-3 rounded-lg bg-navy/5 p-3"
+      className="flex w-[17.5rem] shrink-0 flex-col gap-3 rounded-xl border border-border bg-secondary/60 p-3 sm:w-72"
     >
-      <h2 id={tituloId} className="flex items-center justify-between font-semibold text-navy">
-        {STATUS_OS_LABEL[status]}
-        <span className="rounded-full bg-white px-2 text-sm" aria-label={`${ordens.length} OS`}>
+      <h2 id={tituloId} className="flex items-center justify-between gap-2 text-sm font-semibold text-navy">
+        <span className="flex items-center gap-2 truncate">
+          <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${COR_PONTO_COLUNA[status]}`} />
+          <span className="truncate">{STATUS_OS_LABEL[status]}</span>
+        </span>
+        <span
+          className="rounded-full border border-border bg-card px-2 py-0.5 text-xs font-semibold tabular-nums text-navy"
+          aria-label={`${ordens.length} OS`}
+        >
           {ordens.length}
         </span>
       </h2>
 
       {ordens.length === 0 ? (
-        <p className="text-sm text-ink/60">Nenhuma OS.</p>
+        <p className="rounded-lg border border-dashed border-border/80 py-5 text-center text-xs text-muted-foreground">
+          Nenhuma OS.
+        </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-2.5">
           {ordens.map((ordem) => (
             <li key={ordem.id}>
               <OrdemCartao

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatCpfCnpj } from "@/lib/format";
 import { abrirUrlExternaEntrega } from "../entrega.externo";
 import {
   METODO_PAGAMENTO_LABEL,
@@ -111,7 +112,9 @@ export function TermoGarantiaCard({
               <dt className="text-xs font-medium text-muted-foreground">Cliente</dt>
               <dd className="mt-1 font-semibold text-ink">{termo.clienteNome}</dd>
               {termo.clienteCpfCnpj && (
-                <dd className="text-xs text-muted-foreground">CPF/CNPJ: {termo.clienteCpfCnpj}</dd>
+                <dd className="text-xs text-muted-foreground">
+                  CPF/CNPJ: {formatCpfCnpj(termo.clienteCpfCnpj)}
+                </dd>
               )}
             </div>
 

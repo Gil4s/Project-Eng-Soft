@@ -1,5 +1,6 @@
-import { TIPO_TEMPO_LABEL } from "@costuraos/shared";
+import { TIPO_TEMPO_LABEL, type StatusOS } from "@costuraos/shared";
 import { AlertTriangle, CalendarDays, Clock, Radio, RefreshCw } from "lucide-react";
+import { Link } from "react-router";
 import { StatusOSBadge } from "@/components/StatusOSBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,17 @@ function formatarDiaAgenda(diaIso: string): string {
   }).format(data);
 }
 
+function destinoOrdemNaAgenda(ordem: OrdemNaAgenda): string {
+  const status: StatusOS = ordem.status;
+  if (status === "diagnostico" || status === "aguardando_aprovacao") {
+    return `/orcamento?os=${encodeURIComponent(ordem.id)}`;
+  }
+  if (status === "pronta" || status === "recusada") {
+    return `/entrega?os=${encodeURIComponent(ordem.id)}`;
+  }
+  return "/bancada";
+}
+
 // Agenda do técnico (RF08): visão somente leitura, atualizada em tempo real pelo Realtime do Supabase.
 export function AgendaPage() {
   const { data, isLoading, isError, error, isFetching, refetch } = useAgendaTecnico(JANELA_DIAS);
@@ -45,9 +57,17 @@ export function AgendaPage() {
 
   if (isError || !data) {
     return (
-      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-        Não foi possível carregar a agenda do técnico.{" "}
-        {error instanceof Error ? error.message : "Tente novamente."}
+      <div
+        role="alert"
+        className="flex flex-col items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+      >
+        <p>
+          Não foi possível carregar a agenda do técnico.{" "}
+          {error instanceof Error ? error.message : "Tente novamente."}
+        </p>
+        <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>
+          Tentar novamente
+        </Button>
       </div>
     );
   }
@@ -240,25 +260,27 @@ export function AgendaPage() {
                   ) : (
                     <ul className="flex flex-col gap-2">
                       {ordensDia.map((ordem) => (
-                        <li
-                          key={ordem.id}
-                          className="flex flex-col gap-1 rounded-lg border border-border bg-paper px-3 py-2 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-navy">{ordem.numero_os}</span>
-                            <StatusOSBadge status={ordem.status} />
-                          </div>
-                          <div className="text-ink">
-                            {ordem.maquina} ·{" "}
-                            <span className="text-muted-foreground">{ordem.cliente_nome}</span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 text-muted-foreground">
-                            <span>{ordem.servico_nome}</span>
-                            <span className="font-medium text-ink">
-                              {formatarMinutos(ordem.duracao_prevista_min)} ·{" "}
-                              {TIPO_TEMPO_LABEL[ordem.classificacao_tempo]}
-                            </span>
-                          </div>
+                        <li key={ordem.id}>
+                          <Link
+                            to={destinoOrdemNaAgenda(ordem)}
+                            className="flex flex-col gap-1 rounded-lg border border-border bg-paper px-3 py-2 text-xs transition-colors hover:border-navy/40 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-navy"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono font-semibold text-navy">{ordem.numero_os}</span>
+                              <StatusOSBadge status={ordem.status} />
+                            </div>
+                            <div className="text-ink">
+                              {ordem.maquina} ·{" "}
+                              <span className="text-muted-foreground">{ordem.cliente_nome}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                              <span className="truncate">{ordem.servico_nome}</span>
+                              <span className="shrink-0 font-medium text-ink">
+                                {formatarMinutos(ordem.duracao_prevista_min)} ·{" "}
+                                {TIPO_TEMPO_LABEL[ordem.classificacao_tempo]}
+                              </span>
+                            </div>
+                          </Link>
                         </li>
                       ))}
                     </ul>

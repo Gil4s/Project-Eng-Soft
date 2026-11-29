@@ -154,6 +154,24 @@ export function criarBancadaGatewaySupabase({
         );
       }
 
+      // RN01: nenhuma OS avança de Recebida para Em Diagnóstico sem checklist de entrada conferido.
+      if (statusAtual === "recebida" && novoStatus === "diagnostico") {
+        const { data: checklist, error: erroChecklist } = await client
+          .from("checklists_acessorios")
+          .select("id, conferido_entrada_em")
+          .eq("ordem_servico_id", ordemId)
+          .maybeSingle();
+
+        if (erroChecklist) {
+          throw new Error(`Não foi possível validar o checklist de entrada: ${erroChecklist.message}`);
+        }
+        if (!checklist || !checklist.conferido_entrada_em) {
+          throw new Error(
+            "A OS não pode ir para Em Diagnóstico sem o checklist de acessórios preenchido na entrada (RN01).",
+          );
+        }
+      }
+
       const agoraIso = agora().toISOString();
       const patch: Record<string, unknown> = { status: novoStatus };
       if ((novoStatus === "pronta" || novoStatus === "entregue") && !atual.data_conclusao) {

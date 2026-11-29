@@ -90,3 +90,84 @@ export function formatarMinutos(minutos: number): string {
   if (horas === 0) return `${resto} min`;
   return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
 }
+
+// Agrupamento simplificado de 4 colunas para o balcão (v0.6.0):
+// preserva todos os 8 status internos no banco/UML e reduz atrito visual na bancada.
+export const COLUNAS_BANCADA_SIMPLIFICADA = [
+  "entrada_orcamento",
+  "em_conserto",
+  "aguardando_peca",
+  "pronta",
+] as const;
+
+export type ColunaBancadaSimplificada = (typeof COLUNAS_BANCADA_SIMPLIFICADA)[number];
+
+export const COLUNA_BANCADA_LABEL: Record<ColunaBancadaSimplificada, string> = {
+  entrada_orcamento: "Entrada e Orçamento",
+  em_conserto: "Em Conserto",
+  aguardando_peca: "Aguardando Peça",
+  pronta: "Pronta",
+};
+
+export const SUBETAPA_ENTRADA_LABEL: Partial<Record<StatusOS, string>> = {
+  recebida: "Chegou",
+  diagnostico: "Em análise",
+  aguardando_aprovacao: "Esperando cliente",
+};
+
+export interface GruposBancadaSimplificada {
+  ativas: Record<ColunaBancadaSimplificada, OrdemNaBancada[]>;
+  finalizadas: OrdemNaBancada[];
+}
+
+export function mapearStatusParaColunaSimplificada(status: StatusOS): ColunaBancadaSimplificada | null {
+  switch (status) {
+    case "recebida":
+    case "diagnostico":
+    case "aguardando_aprovacao":
+      return "entrada_orcamento";
+    case "em_bancada":
+      return "em_conserto";
+    case "aguardando_peca":
+      return "aguardando_peca";
+    case "pronta":
+      return "pronta";
+    case "entregue":
+    case "recusada":
+      return null;
+  }
+}
+
+export function agruparPorColunaSimplificada(ordens: readonly OrdemNaBancada[]): GruposBancadaSimplificada {
+  const ativas: Record<ColunaBancadaSimplificada, OrdemNaBancada[]> = {
+    entrada_orcamento: [],
+    em_conserto: [],
+    aguardando_peca: [],
+    pronta: [],
+  };
+  const finalizadas: OrdemNaBancada[] = [];
+
+  for (const ordem of ordens) {
+    const coluna = mapearStatusParaColunaSimplificada(ordem.status);
+    if (coluna) {
+      ativas[coluna].push(ordem);
+    } else {
+      finalizadas.push(ordem);
+    }
+  }
+
+  for (const coluna of COLUNAS_BANCADA_SIMPLIFICADA) {
+    ativas[coluna].sort(compararPorPrevisao);
+  }
+  finalizadas.sort(compararPorPrevisao);
+
+  return { ativas, finalizadas };
+}
+
+/**
+ * Indica se o cartão precisa avançar automaticamente de Recebida → Em Diagnóstico
+ * antes de abrir o orçamento (evita um clique manual intermediário para o balconista).
+ */
+export function precisaIniciarDiagnosticoParaOrcamento(status: StatusOS): boolean {
+  return status === "recebida";
+}

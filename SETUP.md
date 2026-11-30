@@ -95,7 +95,9 @@ Quem só quer usar o app, sem programar, instala a última versão publicada em 
 
 ### Cadastro de operadores e e-mail de confirmação
 
-O app possui tela de cadastro (`/cadastro`) protegida pelo **código de convite da oficina** (inicialmente `COSTURA-2026`, alterável em **Serviços → Convite para novos operadores**). Para ativar o envio real de e-mail no Supabase:
+O app possui tela de cadastro (`/cadastro`) protegida pelo **código de convite da oficina**. Não existe código padrão: um operador define o convite em **Serviços → Convite para novos operadores** e passa somente à equipe. O banco confere o convite no cadastro, e conta sem convite válido não acessa os dados (ADR-009). Nunca escreva o código no repositório, no Trello ou em mensagem aberta.
+
+Para ativar o envio real de e-mail no Supabase:
 
 1. No painel do Supabase (`Authentication → Sign In / Providers`), habilite **Allow new users to sign up** mantendo **Confirm email** ativo.
 2. Em `Authentication → Email Templates → Confirm signup`, cole o template pronto em `docs/04-banco-dados/email-confirmacao-cadastro.html` (que exibe o código de 6 dígitos `{{ .Token }}` para confirmar direto no app desktop).

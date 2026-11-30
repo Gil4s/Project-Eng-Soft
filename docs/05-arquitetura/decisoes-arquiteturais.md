@@ -95,3 +95,20 @@
   - As atualizações chegam a qualquer computador sem login no GitHub, e o app só instala o que vier assinado com a chave da oficina.
   - O token expira e precisa ser renovado antes do vencimento, senão a próxima release falha.
   - As alternativas descartadas foram tornar o código público, que expõe os documentos e a equipe, e o Supabase Storage, que exigiria um script próprio para subir os arquivos e reescrever os links.
+
+---
+
+### ADR-009: Autorização de Operadores no Banco
+- **Status:** Aprovado e implementado em 30/11/2026.
+- **Contexto:** As políticas RLS liberavam todas as tabelas para qualquer conta autenticada, e o código de convite era conferido só pelos aplicativos. Com o cadastro público ligado e a chave anônima publicada no portal, quem chamasse a API de cadastro diretamente criava uma conta sem convite e acessava os dados de clientes, ordens e pagamentos.
+- **Decisão:** Separar autenticação de autorização, com a regra no banco:
+  - `perfis_operadores.autorizado` marca quem é operador, e `eh_operador()` é a condição de todas as políticas;
+  - o gatilho de cadastro autoriza a conta somente quando o convite enviado em `raw_user_meta_data` confere, e o convite é removido dos metadados em seguida;
+  - ninguém altera `perfis_operadores` pela API;
+  - o convite inicial, que estava exposto nas telas, foi desativado.
+- **Consequências:**
+  - Contas que já existiam continuam autorizadas.
+  - Aplicativos anteriores à `v1.0.1` não enviam o convite no cadastro: a conta é criada sem acesso. O login das contas antigas continua funcionando.
+  - Um operador precisa definir um convite novo em **Serviços**. Num banco novo, a primeira conta é liberada pelo SQL Editor (veja `supabase/README.md`).
+  - Voltar atrás exige recriar as políticas antigas, o que reabre o acesso. Correções devem vir em uma migração nova.
+  - Para várias oficinas (ADR-007), `eh_operador()` passa a considerar a oficina da conta.

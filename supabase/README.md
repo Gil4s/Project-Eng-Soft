@@ -11,6 +11,20 @@ Cada mudança no banco é um arquivo novo em `migrations/`, com o nome `AAAAMMDD
 | `20261120000000_schema_inicial.sql` | As 7 tabelas, índices, RLS e a função `consultar_os_publica` (cópia de `docs/04-banco-dados/schema.sql`) |
 | `20261121193000_realtime_ordens_servico.sql` | Liga o tempo real (Realtime) na tabela `ordens_servico`, para a agenda do técnico (RF08) se atualizar sozinha |
 | `20261121200000_catalogo_servicos_agenda.sql` | Catálogo de serviços, configuração da oficina, serviço e duração prevista na OS e as funções da agenda (`ocupacao_bancada`, `sugerir_dia_bancada`, `lotacao_oficina`). Veja a ADR-006 |
+| `20261129000000_rate_limit_portal_publico.sql` | Limite de tentativas inválidas na consulta pública do portal |
+| `20261129150000_cadastro_operadores_convite.sql` | Perfis de operadores e cadastro com código de convite |
+| `20261129170000_disponibilidade_publica_bancada.sql` | Disponibilidade pública da bancada para a agenda online |
+| `20261130200000_acesso_por_operador_autorizado.sql` | Só operadores autorizados acessam os dados, com o convite conferido no banco. Veja a ADR-009 |
+
+## Quem tem acesso
+
+Estar autenticado não basta: a conta precisa estar autorizada (`perfis_operadores.autorizado`). Ela é autorizada no cadastro quando o convite confere. Para liberar uma conta à mão (a primeira de um banco novo, ou alguém que se cadastrou por uma versão antiga), confira o e-mail e rode no SQL Editor:
+
+```sql
+UPDATE perfis_operadores SET autorizado = true WHERE email = 'pessoa@exemplo.com';
+```
+
+Para tirar o acesso de alguém, use `autorizado = false`.
 
 ## Dados de demonstração
 

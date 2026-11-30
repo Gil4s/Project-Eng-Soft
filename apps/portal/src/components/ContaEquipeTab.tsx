@@ -449,7 +449,7 @@ export function ContaEquipeTab({
                     id="portal-convite"
                     type="text"
                     autoCapitalize="characters"
-                    placeholder="Ex.: COSTURA-2026"
+                    placeholder="Código fornecido pela oficina"
                     value={convite}
                     onChange={(e) => setConvite(e.target.value.toUpperCase())}
                     disabled={enviando}

@@ -4,7 +4,7 @@ subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modela
 author:
   - "Guilherme Silva Aguiar · João Victor Ferreira da Silva · Lucas Assis da Costa Pereira"
   - "Anderson da Cruz Almeida · Roniere Freire de Oliveira Junior"
-date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.0 · 29/11/2026"
+date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.1 · 30/11/2026"
 lang: pt-BR
 toc-title: "Sumário"
 ---
@@ -21,6 +21,7 @@ toc-title: "Sumário"
 | 3.1    | 03/11/2026 | Plataforma explícita no escopo: aplicativo desktop no balcão da oficina e portal web no celular do cliente.  |
 | 3.2    | 09/11/2026 | Detalhamento dos casos de uso no template do SIGAA.                                                          |
 | 4.0    | 29/11/2026 | Consolidação da Unidade III (primeiro merge na main · v1.0.0): catálogo de serviços (CSU12), agenda por capacidade, cadastro por convite com OTP, bancada simplificada, portal na Vercel e seção de implementação. |
+| 4.1    | 30/11/2026 | Correção de segurança (v1.0.1): acesso restrito a operadores autorizados no banco, com o convite conferido no cadastro. |
 
 ## Equipe {-}
 
@@ -182,7 +183,7 @@ Os requisitos vieram de uma **entrevista estruturada**, feita em 29/09/2026 com 
 
 | ID   | Requisito                     | Descrição                                                                                                   | Prioridade |
 |------|-------------------------------|-------------------------------------------------------------------------------------------------------------|------------|
-| RF01 | Autenticação e cadastro       | Operadores e técnicos entram com e-mail e senha; novos operadores criam conta com código de convite da oficina e confirmação por código OTP de 6 dígitos enviado por e-mail. | Essencial  |
+| RF01 | Autenticação e cadastro       | Operadores e técnicos entram com e-mail e senha; novos operadores criam conta com código de convite da oficina, conferido pelo banco, e confirmação por código OTP de 6 dígitos enviado por e-mail. Só contas autorizadas acessam os dados. | Essencial  |
 | RF02 | Cadastro de clientes          | Cadastrar e buscar clientes por telefone/WhatsApp, nome e CPF/CNPJ.                                         | Essencial  |
 | RF03 | Cadastro de máquinas          | Cadastrar máquinas do cliente com tipo, marca, modelo e número de série.                                    | Essencial  |
 | RF04 | Checklist de acessórios       | Registrar os acessórios deixados na entrada e conferi-los na devolução.                                     | Essencial  |
@@ -204,7 +205,7 @@ Os requisitos vieram de uma **entrevista estruturada**, feita em 29/09/2026 com 
 | RNF01 | Desempenho        | O aplicativo desktop (Tauri v2) usa menos de 50 MB de memória RAM.                                | Gerenciador de Tarefas com o aplicativo em uso            |
 | RNF02 | Tempo de resposta | A consulta no portal público responde em menos de 800 ms em rede 4G.                              | Ferramentas do navegador com perfil de rede 4G            |
 | RNF03 | Usabilidade       | O portal adapta-se de celulares (360 px) a monitores Full HD (1920 px); o app desktop opera em janela fixa sem rolagem externa, com mínimo de 1080×680 px. | Teste em 360, 768, 1080×680, 1366 e 1920 px               |
-| RNF04 | Segurança         | O portal exige OS + 4 dígitos, limita a 5 tentativas a cada 15 min por IP com mensagem genérica; o convite de cadastro usa hash SHA-256 com limite equivalente; todas as tabelas têm RLS ativo no Supabase. | Tentativas inválidas seguidas e acesso sem login ao banco |
+| RNF04 | Segurança         | O portal exige OS + 4 dígitos, limita a 5 tentativas a cada 15 min por IP com mensagem genérica; o convite de cadastro usa hash SHA-256 e limite de tentativas; todas as tabelas têm RLS e exigem operador autorizado. | Tentativas inválidas seguidas e acesso sem login ao banco |
 | RNF05 | Persistência      | Dados guardados em PostgreSQL na nuvem (Supabase), com backup gerenciado e sincronização Realtime. | Painel do Supabase                                        |
 | RNF06 | Manutenibilidade  | Código em TypeScript no modo estrito, validado por lint, formatação e testes automatizados em CI. | `strict: true`, `oxlint`, Vitest, Cargo e CI verde        |
 
@@ -1038,7 +1039,7 @@ O diagrama mostra os atributos e operações principais das sete classes centrai
 
 ![Figura 3 — DER lógico do CosturaOS (colunas principais)](img/05-der-logico.png){width=100%}
 
-A figura mostra as chaves e as colunas principais das sete tabelas centrais do script do banco (`schema.sql`). Na Unidade III, seis migrações acrescentaram o catálogo (`servicos`), a capacidade (`configuracao_oficina`) e as tabelas de segurança e cadastro (`portal_tentativas_consulta`, `perfis_operadores`, `convites_cadastro` e `convite_tentativas`). Todas as colunas, tipos e obrigatoriedades estão no Apêndice A.
+A figura mostra as chaves e as colunas principais das sete tabelas centrais do script do banco (`schema.sql`). Na Unidade III, seis migrações acrescentaram o catálogo (`servicos`), a capacidade (`configuracao_oficina`) e as tabelas de segurança e cadastro (`portal_tentativas_consulta`, `perfis_operadores`, `convites_cadastro` e `convite_tentativas`). Uma sétima migração restringiu o acesso a operadores autorizados. Todas as colunas, tipos e obrigatoriedades estão no Apêndice A.
 
 **Como ler as linhas (notação pé de galinha):** dois traços (‖) significam **exatamente um**; círculo com pé de galinha significa **zero ou muitos**; traço com pé de galinha significa **um ou muitos**. **PK** é chave primária, **FK** é chave estrangeira e **AK** é valor único.
 
@@ -1064,7 +1065,7 @@ A figura mostra as chaves e as colunas principais das sete tabelas centrais do s
 - Status, tipo de tempo, tipo de máquina, tipo de item e forma de pagamento só aceitam os valores das enumerações (restrições `CHECK`).
 - Um gatilho (`preencher_triagem_pelo_servico`) sincroniza `classificacao_tempo` e a duração padrão a partir de `servicos`, impedindo vínculo com serviços inativos.
 - Itens, checklist e histórico são apagados junto com a OS (`CASCADE`); clientes, máquinas, serviços usados e OS com pagamento não podem ser apagados enquanto tiverem vínculos (`RESTRICT`).
-- Todas as tabelas operam com Row Level Security (RLS) restrito a operadores autenticados. O portal público e a verificação de convites acessam apenas funções `SECURITY DEFINER` controladas, com limite de 5 tentativas inválidas por IP a cada 15 minutos e sem expor dados pessoais.
+- Todas as tabelas operam com Row Level Security (RLS) restrito a operadores autorizados: estar autenticado não basta, e a autorização é decidida pelo banco a partir do convite. O portal público e a verificação de convites acessam apenas funções `SECURITY DEFINER` controladas, com limite de 5 tentativas inválidas por IP a cada 15 minutos e sem expor dados pessoais.
 - A tabela `ordens_servico` participa da publicação `supabase_realtime`, atualizando automaticamente a bancada e a agenda em tempo real.
 
 # Implementação e entrega da Unidade III
@@ -1080,7 +1081,7 @@ O sistema foi implementado em um monorepo TypeScript com **Clean Architecture si
 | Infraestrutura | `apps/desktop/src/infrastructure/` e `apps/desktop/src-tauri/` | Gateways Supabase, assinatura Realtime, comandos nativos Rust (etiqueta térmica 58/80 mm) e atualizador assinado (Ed25519). |
 | Interface Desktop | `apps/desktop/src/features/` | Aplicativo de balcão Tauri v2 + React 19 + Tailwind CSS 4 + shadcn/ui. |
 | Portal Web e Agenda Online | `apps/portal/` | Aplicação mobile-first publicada em `costuraos-portal.vercel.app` (Vercel). |
-| Banco de dados | `supabase/migrations/` e `supabase/seed/` | 6 migrações incrementais no Supabase (`costuraos`), RLS, gatilhos, RPCs e dados de demonstração. |
+| Banco de dados | `supabase/migrations/` e `supabase/seed/` | 7 migrações incrementais no Supabase (`costuraos`), RLS, gatilhos, RPCs e dados de demonstração. |
 
 ## Aplicativo desktop (v1.0.0) e portal web
 
@@ -1256,9 +1257,9 @@ Três tabelas dão suporte ao cadastro por convite com confirmação OTP de 6 d�
 
 | Tabela              | Colunas principais                                     | Papel                                                                 |
 |---------------------|--------------------------------------------------------|-----------------------------------------------------------------------|
-| perfis_operadores   | `user_id`, `nome`, `email`, `criado_em`                | Perfil do operador preenchido por gatilho em `auth.users`.            |
+| perfis_operadores   | `user_id`, `nome`, `email`, `criado_em`, `autorizado`  | Perfil criado por gatilho; `autorizado` libera o acesso aos dados.    |
 | convites_cadastro   | `id`, `codigo_hash`, `rotulo`, `ativo`, `atualizado_em` | Guarda o hash SHA-256 do convite ativo (sem leitura pública).         |
-| convite_tentativas  | `id`, `ip_hash`, `tentado_em`                          | Rate limit de 5 códigos inválidos por IP a cada 15 minutos.           |
+| convite_tentativas  | `id`, `ip_hash`, `tentado_em`                          | Limite em 15 minutos: 5 códigos inválidos por IP e 10 no cadastro.    |
 
 ## Funções e gatilhos do banco {-}
 
@@ -1267,8 +1268,11 @@ Três tabelas dão suporte ao cadastro por convite com confirmação OTP de 6 d�
 | consultar_os_publica            | Público (RPC) | Consulta status, máquina, laudo e previsão sem PII, com rate limit por IP.   |
 | disponibilidade_publica_bancada | Público (RPC) | Retorna nível de lotação por dia na agenda online pública, sem PII.          |
 | validar_convite_cadastro        | Público (RPC) | Valida código de convite (SHA-256) com rate limit por IP antes do cadastro.  |
-| status_convite_cadastro         | Autenticado   | Informa metadados do convite ativo na tela Ajustes, sem expor o código.      |
-| definir_convite_cadastro        | Autenticado   | Rotaciona o código de convite da oficina (mínimo 6 caracteres).              |
+| status_convite_cadastro         | Operador      | Informa metadados do convite ativo na tela Ajustes, sem expor o código.      |
+| definir_convite_cadastro        | Operador      | Rotaciona o código de convite da oficina (mínimo 6 caracteres).              |
+| eh_operador                     | Autenticado   | Diz se a conta está autorizada; é a condição de todas as políticas RLS.      |
+| registrar_perfil_operador       | Gatilho       | Cria o perfil e autoriza a conta somente se o convite conferir.              |
+| descartar_convite_dos_metadados | Gatilho       | Remove o convite dos metadados da conta.                                     |
 | ocupacao_bancada                | Autenticado   | Calcula OS agendadas, minutos ocupados, livres e lotação por dia (até 90 d). |
 | sugerir_dia_bancada             | Autenticado   | Sugere o primeiro dia útil nos próximos 60 dias com espaço para o serviço.   |
 | lotacao_oficina                 | Autenticado   | Conta máquinas fisicamente na oficina frente ao limite configurado (RN05).   |

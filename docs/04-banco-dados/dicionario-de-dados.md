@@ -179,23 +179,28 @@ Controle interno de tentativas inválidas no portal público (RNF04). Possui RLS
 ## 11. Tabelas de Cadastro de Operadores (`perfis_operadores`, `convites_cadastro`, `convite_tentativas`)
 Suportam a tela de cadastro com código de convite da oficina e confirmação por e-mail (RF01 / RNF04).
 
-- `perfis_operadores` (`user_id`, `nome`, `email`, `criado_em`): preenchida automaticamente por gatilho em `auth.users`.
+- `perfis_operadores` (`user_id`, `nome`, `email`, `criado_em`, `autorizado`): preenchida por gatilho em `auth.users`. `autorizado` (`BOOLEAN`, padrão `false`) só fica verdadeiro quando o cadastro traz o convite ativo, ou quando o responsável libera a conta pelo SQL Editor. Cada conta lê o próprio perfil, operadores leem todos e ninguém altera pela API.
 - `convites_cadastro` (`id`, `codigo_hash`, `rotulo`, `ativo`, `criado_em`, `atualizado_em`): tabela privada (sem acesso público/direto) com hash SHA-256 do código de convite ativo.
-- `convite_tentativas` (`id`, `ip_hash`, `tentado_em`): tabela privada de rate limit (máximo de 5 códigos inválidos por IP a cada 15 minutos).
+- `convite_tentativas` (`id`, `ip_hash`, `tentado_em`): tabela privada de rate limit. Na conferência prévia são 5 códigos inválidos por IP a cada 15 minutos; no cadastro, 10 no total (linhas com `ip_hash = 'cadastro'`).
 
 ---
 
 ## Funções do banco
 
-Todas exigem usuário autenticado, menos `consultar_os_publica` e `validar_convite_cadastro`.
+`consultar_os_publica`, `disponibilidade_publica_bancada` e `validar_convite_cadastro` são públicas. As demais exigem usuário autenticado e só entregam dados a operadores autorizados (ADR-009).
+
+**Regra de acesso (RLS):** todas as tabelas exigem `eh_operador()`. Uma conta sem autorização não lê nem altera dados da oficina.
 
 | Função | Retorno | O que faz |
 |---|---|---|
 | `consultar_os_publica(p_numero_os, p_ultimos4)` | linhas | Portal do cliente (RN07 / RNF04): status, máquina, laudo e previsão, sem dados pessoais, limitando a 5 tentativas inválidas por IP a cada 15 minutos. |
 | `disponibilidade_publica_bancada(p_dias)` | linhas por dia | Agenda online pública (RF08 / RNF04): nível de lotação por dia (`livre`, `parcial`, `lotado`, `fechado`) e disponibilidade para serviços rápido/complexo, sem dados pessoais. |
 | `validar_convite_cadastro(p_codigo)` | `BOOLEAN` | Valida o código de convite da oficina antes do cadastro no Supabase Auth, com limite de 5 tentativas inválidas por IP a cada 15 minutos. |
-| `status_convite_cadastro()` | 1 linha | Retorna metadados do convite ativo (`ativo`, `rotulo`, `atualizado_em`) para operadores autenticados sem expor o segredo. |
-| `definir_convite_cadastro(p_novo_codigo, p_rotulo)` | `TIMESTAMPTZ` | Redefine o código de convite da oficina (mínimo 6 caracteres) pela tela Serviços > Configurações. |
+| `status_convite_cadastro()` | 1 linha | Retorna metadados do convite ativo (`ativo`, `rotulo`, `atualizado_em`) para operadores autorizados sem expor o segredo. |
+| `eh_operador()` | `BOOLEAN` | Diz se a conta autenticada está autorizada. É a condição de todas as políticas RLS. |
+| `registrar_perfil_operador()` | gatilho | Cria o perfil no cadastro e autoriza a conta somente se o convite conferir. |
+| `descartar_convite_dos_metadados()` | gatilho | Remove o convite dos metadados da conta, para ele não ir para o token de acesso. |
+| `definir_convite_cadastro(p_novo_codigo, p_rotulo)` | `TIMESTAMPTZ` | Redefine o código de convite da oficina (mínimo 6 caracteres, diferente do inicial) pela tela Serviços > Configurações. Só operadores autorizados. |
 | `ocupacao_bancada(p_inicio, p_dias)` | linhas por dia | Agenda (RF08): OS agendadas, minutos ocupados, capacidade, minutos livres e se o dia lotou. Padrão: hoje e os próximos 14 dias. |
 | `sugerir_dia_bancada(p_duracao_min, p_a_partir)` | `DATE` | Primeiro dia de funcionamento, nos próximos 60, com espaço para a duração pedida. |
 | `lotacao_oficina()` | 1 linha | Espaço físico (RN05): máquinas ainda na oficina, limite e se passou do limite. |

@@ -7,6 +7,15 @@ Uma seção por versão, a mais nova no topo, com título exatamente `# X.Y.Z`.
 Frases diretas e claras para quem opera o balcão da oficina.
 -->
 
+# 1.0.1
+
+Correção de segurança no acesso aos dados da oficina.
+
+O que muda:
+- Só contas autorizadas veem clientes, ordens de serviço e pagamentos. Quem já usava o sistema continua com acesso.
+- O convite antigo deixou de valer. Defina um novo em Serviços e passe somente à equipe.
+- Para criar uma conta nova, use esta versão do aplicativo ou o portal atualizado.
+
 # 1.0.0
 
 Primeira versão oficial de produção do CosturaOS na branch `main` (Unidade III — UFERSA 2026.2), reunindo todas as entregas da equipe e a documentação consolidada v4.0.

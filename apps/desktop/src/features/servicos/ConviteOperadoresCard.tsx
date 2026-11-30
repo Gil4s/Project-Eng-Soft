@@ -100,6 +100,16 @@ export function ConviteOperadoresCard() {
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {statusQuery.isSuccess && !statusQuery.data && (
+          <p
+            role="status"
+            className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900"
+          >
+            Nenhum convite ativo: ninguém consegue criar conta. Defina um código novo e passe somente à equipe
+            da oficina.
+          </p>
+        )}
+
         {statusQuery.data && (
           <div className="rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
             <span className="font-semibold text-ink">{statusQuery.data.rotulo}</span> · atualizado em{" "}

@@ -118,7 +118,7 @@ export function PagamentoEntregaCard({
             Devolução conferida — Pagamento e Garantia
           </CardTitle>
           <Badge variant="outline" className="border-green/70 bg-white text-green-text">
-            CSU09 · CSU10
+            Pagamento e garantia
           </Badge>
         </div>
         <CardDescription className="text-ink/80">

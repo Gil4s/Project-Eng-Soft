@@ -48,7 +48,7 @@ export class DevolucaoIncompletaError extends Error {
   readonly itensFaltantes: readonly string[];
 
   constructor(itensFaltantes: readonly string[]) {
-    super("Confira todos os acessórios registrados na entrada antes de confirmar a devolução (RN01).");
+    super("Confira todos os acessórios registrados na entrada antes de confirmar a devolução.");
     this.name = "DevolucaoIncompletaError";
     this.itensFaltantes = itensFaltantes;
   }
@@ -56,7 +56,7 @@ export class DevolucaoIncompletaError extends Error {
 
 export class DevolucaoNaoConferidaError extends Error {
   constructor() {
-    super("Confirme a devolução dos acessórios antes de registrar o pagamento da OS (RN01).");
+    super("Confirme a devolução dos acessórios antes de registrar o pagamento da OS.");
     this.name = "DevolucaoNaoConferidaError";
   }
 }

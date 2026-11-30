@@ -24,10 +24,10 @@ function textoOpcional(valor?: string | null): string | null {
 function validarAbertura(input: AbrirOrdemInput): void {
   if (!input.cliente_id) throw new Error("Selecione o cliente.");
   if (!input.equipamento_id) throw new Error("Selecione a máquina do cliente.");
-  if (!input.servico_id) throw new Error("Selecione um serviço ativo do catálogo (RN02).");
+  if (!input.servico_id) throw new Error("Selecione um serviço ativo do catálogo.");
   if (!input.defeito_relatado.trim()) throw new Error("Descreva o defeito relatado pelo cliente.");
   if (!input.checklistConfirmado) {
-    throw new Error("Confirme a conferência obrigatória dos acessórios na entrada (RN01).");
+    throw new Error("Confirme a conferência obrigatória dos acessórios na entrada.");
   }
   if (!Number.isInteger(input.checklist.quantidade_bobinas) || input.checklist.quantidade_bobinas < 0) {
     throw new Error("A quantidade de bobinas deve ser zero ou maior.");
@@ -146,7 +146,7 @@ export function criarOrdensGatewaySupabase({
         throw new Error("Máquina selecionada não foi encontrada.");
       }
       if (servicoRes.error || !servicoRes.data || !servicoRes.data.ativo) {
-        throw new Error("Escolha um serviço ativo do catálogo para abrir a OS (RN02).");
+        throw new Error("Escolha um serviço ativo do catálogo para abrir o serviço.");
       }
 
       let ordemCriada: OrdemServico | null = null;

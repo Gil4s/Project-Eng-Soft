@@ -167,7 +167,7 @@ export function criarBancadaGatewaySupabase({
         }
         if (!checklist || !checklist.conferido_entrada_em) {
           throw new Error(
-            "A OS não pode ir para Em Diagnóstico sem o checklist de acessórios preenchido na entrada (RN01).",
+            "A OS não pode ir para Em Diagnóstico sem o checklist de acessórios preenchido na entrada.",
           );
         }
       }

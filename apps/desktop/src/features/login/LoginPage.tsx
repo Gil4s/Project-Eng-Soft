@@ -101,7 +101,7 @@ export function LoginPage({ version, onSignIn }: LoginPageProps = {}) {
           <CardHeader className="border-b">
             <CardTitle className="text-lg">Acesso ao balcão</CardTitle>
             <CardDescription>
-              Entre com o e-mail e a senha do operador para abrir OS, gerenciar a bancada e registrar
+              Entre com o e-mail e a senha do operador para abrir serviços, gerenciar a bancada e registrar
               entregas.
             </CardDescription>
           </CardHeader>

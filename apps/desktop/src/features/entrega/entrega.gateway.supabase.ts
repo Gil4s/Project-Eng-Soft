@@ -149,7 +149,7 @@ export function criarEntregaGatewaySupabase({
   function exigirProntaConferida(ordem: OrdemParaEntrega): void {
     if (ordem.status !== "pronta") {
       throw new PagamentoNaoPermitidoError(
-        "OS recusada não gera cobrança de reparo nem emissão de termo de garantia (RN06).",
+        "OS recusada não gera cobrança de reparo nem emissão de termo de garantia.",
       );
     }
     if (!ordem.checklist.conferido_devolucao_em) {

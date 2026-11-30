@@ -6,6 +6,21 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 Nada ainda.
 
+## [1.0.1] — 30/11/2026
+
+Correção urgente de segurança no acesso aos dados.
+
+### Segurança
+
+- **Só operadores autorizados acessam os dados (migração `20261130200000_acesso_por_operador_autorizado.sql`, ADR-009):** antes, qualquer conta autenticada lia e alterava todas as tabelas, e o convite era conferido apenas pelos aplicativos. Agora a conta precisa estar autorizada no banco, e o convite é conferido no cadastro.
+- O convite inicial, que aparecia como exemplo nas telas, foi desativado. Um operador define o novo em **Serviços**.
+- O limite de tentativas do convite passou a usar primeiro o IP informado pela borda da rede.
+
+### Alterado
+
+- Desktop e portal enviam o convite no cadastro para o banco autorizar a conta. Contas criadas por versões anteriores ficam sem acesso até serem liberadas.
+- A tela de Serviços avisa quando não há convite ativo.
+
 ## [1.0.0] — 29/11/2026
 
 Primeira versão oficial de produção promovida de `develop` para `main`, consolidando todas as entregas da Unidade III e a documentação de entrega **v4.0** (`CosturaOS_Documentacao_Engenharia_Software.pdf` e os 5 PDFs separados).
@@ -138,4 +153,6 @@ Primeira versão publicada em `Gil4s/costuraos-releases`, gerada pelo workflow d
 | Versão | Data | Marco |
 |---|---|---|
 | 3.2 | 09/11/2026 | Entrega da Unidade II |
+| 4.0 | 29/11/2026 | Consolidação da Unidade III (v1.0.0) |
+| 4.1 | 30/11/2026 | Acesso restrito a operadores autorizados (v1.0.1) |
 | 4.0 | 29/11/2026 | Consolidação final da Unidade III (primeiro merge na `main` · `v1.0.0`) |

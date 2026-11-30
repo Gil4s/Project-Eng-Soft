@@ -179,8 +179,8 @@ CREATE INDEX IF NOT EXISTS idx_pagamentos_os ON pagamentos(ordem_servico_id);
 
 -- 8. SEGURANÇA: ROW LEVEL SECURITY (RNF04 / LGPD)
 -- Sem RLS, a chave pública (anon) do Supabase lê e altera todas as tabelas pela API REST.
--- Só operadores autenticados (RF01) acessam os dados. Desative o cadastro público de
--- usuários no painel do Supabase para que "authenticated" signifique "operador da oficina".
+-- Estas políticas são a base. Estar autenticado NÃO basta: a seção 14 as substitui para que só
+-- operadores autorizados (RF01) acessem os dados.
 DO $$
 DECLARE
     tabela TEXT;
@@ -453,3 +453,12 @@ GRANT EXECUTE ON FUNCTION lotacao_oficina() TO authenticated;
 -- - Função SECURITY DEFINER `disponibilidade_publica_bancada(p_dias INT DEFAULT 14)` (anon/authenticated),
 --   que devolve apenas o nível de ocupação por dia (`livre`, `parcial`, `lotado`, `fechado`) e se aceita
 --   serviço rápido ou complexo, sem expor nenhum dado pessoal ou número de OS.
+
+-- 14. ACESSO SOMENTE PARA OPERADORES AUTORIZADOS (RF01 / RNF04 / ADR-009)
+-- Ver migração supabase/migrations/20261130200000_acesso_por_operador_autorizado.sql:
+-- - coluna `perfis_operadores.autorizado` e função `eh_operador()`;
+-- - todas as políticas das seções 8 e 12 passam a exigir `eh_operador()`, e ninguém altera
+--   `perfis_operadores` pela API;
+-- - o gatilho de cadastro confere o convite no banco (máximo de 10 códigos errados a cada 15 min)
+--   e o convite sai dos metadados da conta;
+-- - o convite inicial é desativado.

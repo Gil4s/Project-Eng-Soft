@@ -39,7 +39,7 @@ docs/
 ├── 06-metodologia-cronograma/
 │   ├── cronograma-ufersa.md                   # Calendário acadêmico, sprints e datas de entrega
 │   └── equipe-e-papeis.md                     # Atribuições dos 5 membros e regras de review
-├── entrega/                                   # Documentação oficial de entrega (versão 3.2)
+├── entrega/                                   # Documentação oficial de entrega (versão 4.1)
 │   ├── documentacao-costuraos.md              # Fonte do documento (editar aqui)
 │   ├── CosturaOS_Documentacao_Engenharia_Software.docx / .pdf  # Gerados por scripts/build_documentacao.py
 │   └── img/                                   # Diagramas exportados do Lucidchart (versão enxuta)

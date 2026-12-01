@@ -113,7 +113,6 @@ export function MaquinasPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Máquina</TableHead>
-                  <TableHead>Cliente</TableHead>
                   <TableHead>Descrição</TableHead>
                   <TableHead className="text-right">Ações</TableHead>
                 </TableRow>
@@ -131,7 +130,6 @@ export function MaquinasPage() {
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell>{maquina.cliente_nome}</TableCell>
                     <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
                       {descricaoDaMaquina(maquina) || "—"}
                     </TableCell>

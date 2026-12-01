@@ -1,5 +1,4 @@
 import type { StatusPagamento } from "@costuraos/shared";
-import { ValorPedido } from "@/components/ValorPedido";
 import { formatarData, formatarMoeda, METODO_PAGAMENTO_LABEL } from "@/features/entrega/entrega.model";
 import type { Pedido } from "./usePedidos";
 
@@ -12,11 +11,7 @@ const SITUACAO_PAGAMENTO: Record<StatusPagamento, string> = {
 
 export function FinanceiroPedido({ pedido }: { pedido: Pedido }) {
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-4" aria-label="Financeiro do pedido">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="font-semibold text-navy">Financeiro</h3>
-        <ValorPedido status={pedido.status} total={pedido.valor_total} className="text-right" />
-      </div>
+    <section className="space-y-4" aria-label="Financeiro do pedido">
       <dl className="grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3 text-sm sm:grid-cols-4">
         {(
           [

@@ -29,12 +29,19 @@ Máquinas vinculadas a cada cliente.
 |---|---|---|---|---|
 | `id` | `UUID` | NÃO | `uuid_generate_v4()` | Chave primária. |
 | `cliente_id` | `UUID` | NÃO | — | FK para `clientes.id` (`ON DELETE RESTRICT`). |
-| `tipo_maquina` | `VARCHAR(50)` | NÃO | — | `domestica_mecanica`, `domestica_eletronica`, `industrial_reta`, `overlock_interlock`, `galoneira`, `bordadeira_computadorizada` ou `outra`. |
+| `tipo_maquina` | `VARCHAR(50)` | NÃO | — | Um dos códigos listados abaixo. |
 | `marca` | `VARCHAR(80)` | NÃO | — | Fabricante (Singer, Brother, Janome, Elgin...). |
 | `modelo` | `VARCHAR(80)` | NÃO | — | Modelo comercial. |
 | `numero_serie` | `VARCHAR(100)` | SIM | — | Número gravado na carcaça; base do histórico por máquina (RF14). |
 | `estado_conservacao` | `TEXT` | SIM | — | Avarias e desgaste já existentes na entrada. |
 | `criado_em` | `TIMESTAMPTZ` | NÃO | agora | Data de cadastro. |
+
+Tipos aceitos em `tipo_maquina`:
+
+- Domésticas: `domestica_mecanica`, `domestica_eletronica`.
+- Industriais: `industrial_reta`, `industrial_zigue_zague`, `industrial_transporte_duplo_triplo`.
+- Outros tipos específicos: `overlock_interlock`, `galoneira`, `caseadeira`, `botoneira`, `travete`, `ponto_invisivel`, `bordadeira_computadorizada`, `quilting`.
+- Tipo genérico: `outra`.
 
 ---
 

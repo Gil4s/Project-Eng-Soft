@@ -17,7 +17,7 @@ export interface DesktopTitlebarProps {
 
 /**
  * Barra superior própria da janela do CosturaOS no Windows:
- * esquerda com marca, versão, data e hora (arrastável); centro com a tela atual;
+ * esquerda com marca, versão, data, hora e contexto da tela (arrastável);
  * direita com indicadores do sistema e controles da janela.
  */
 export function DesktopTitlebar({
@@ -37,7 +37,7 @@ export function DesktopTitlebar({
     <header
       aria-label="Janela do CosturaOS"
       className={cn(
-        "relative z-50 grid h-[38px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] items-stretch border-b border-white/10 bg-[#1a2e50] text-paper select-none print:hidden",
+        "costura-window-titlebar relative z-20 grid shrink-0 grid-cols-[minmax(0,1fr)_minmax(max-content,1fr)] items-stretch text-paper select-none print:hidden",
         !focused && "opacity-85",
       )}
     >
@@ -75,11 +75,8 @@ export function DesktopTitlebar({
             {date} · <time className="text-paper">{time}</time>
           </span>
         </div>
-      </div>
-
-      <div data-tauri-drag-region className="flex items-center justify-center px-3 *:pointer-events-none">
-        {contextLabel && (
-          <span className="max-w-[38vw] truncate rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold whitespace-nowrap text-paper/95 ring-1 ring-white/15">
+        {contextLabel && contextLabel !== "Bancada" && (
+          <span className="pointer-events-none max-w-[22vw] truncate rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold whitespace-nowrap text-paper/95 ring-1 ring-white/15">
             {contextLabel}
           </span>
         )}

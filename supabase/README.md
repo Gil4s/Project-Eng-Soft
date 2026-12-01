@@ -18,6 +18,9 @@ Cada mudança no banco é um arquivo novo em `migrations/`, com o nome `AAAAMMDD
 | `20261130230000_simulador_cenario_demonstracao.sql` | Simulador temporário com trava de configuração |
 | `20261201033032_abrir_pedido_aprovado.sql` | Abertura transacional com orçamento, conferência e histórico |
 | `20261201033641_ocupacao_servicos_multidia.sql` | Distribuição de carga por várias jornadas na agenda interna e pública |
+| `20261201093623_expandir_tipos_maquina.sql` | Aceita sete novos tipos de máquina e preserva os cadastros existentes |
+
+Aplique a expansão dos tipos antes de distribuir a versão que os oferece no cadastro. A migração foi validada em PostgreSQL local, em um banco novo e em outro com o esquema anterior e dados de demonstração. Os dois aceitaram os 14 tipos em inclusão e edição e recusaram um tipo inválido. Os cadastros de demonstração foram preservados.
 
 ## Quem tem acesso
 

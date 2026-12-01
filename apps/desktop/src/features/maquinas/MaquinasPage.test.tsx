@@ -87,7 +87,8 @@ describe("MaquinasPage (CSU02 / RF14)", () => {
     const gateway = criarGatewayFake();
     renderizar(gateway);
 
-    await screen.findByText("BR-JX-55021");
+    await screen.findByText("Número de série: BR-JX-55021");
+    expect(screen.queryByRole("columnheader", { name: "Nº de série" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Histórico" }));
 
     await screen.findByText("OS-2026-9002");
@@ -99,13 +100,14 @@ describe("MaquinasPage (CSU02 / RF14)", () => {
     const gateway = criarGatewayFake();
     renderizar(gateway);
 
-    await screen.findByText("BR-JX-55021");
+    await screen.findByText("Número de série: BR-JX-55021");
     fireEvent.click(screen.getByRole("button", { name: "Nova máquina" }));
 
+    await screen.findByRole("option", { name: "José Arimatéia Costa" });
     fireEvent.change(screen.getByLabelText("Marca"), { target: { value: "Singer" } });
     fireEvent.change(screen.getByLabelText("Modelo"), { target: { value: "Facilita Pro" } });
-    fireEvent.change(screen.getByLabelText("Número de série (opcional)"), {
-      target: { value: "SG-2968-999" },
+    fireEvent.change(screen.getByLabelText("Descrição da máquina (opcional)"), {
+      target: { value: "Número de série: SG-2968-999\nPintura gasta na base" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Cadastrar máquina" }));
 
@@ -116,8 +118,17 @@ describe("MaquinasPage (CSU02 / RF14)", () => {
           marca: "Singer",
           modelo: "Facilita Pro",
           numero_serie: "SG-2968-999",
+          estado_conservacao: "Número de série: SG-2968-999\nPintura gasta na base",
         }),
       );
     });
+  });
+  it("recupera a série anterior na descrição quando a máquina é editada", async () => {
+    const gateway = criarGatewayFake();
+    renderizar(gateway);
+    fireEvent.click(await screen.findByRole("button", { name: "Editar" }));
+    expect((screen.getByLabelText("Descrição da máquina (opcional)") as HTMLTextAreaElement).value).toBe(
+      "Número de série: BR-JX-55021",
+    );
   });
 });

@@ -88,14 +88,18 @@ export function OrcamentoPage() {
 
 interface EditorOrcamentoProps {
   ordem: OrdemParaOrcamento;
+  mostrarEnvio?: boolean;
   onConcluido: (mensagem: string, sairDaOrdem: boolean) => void;
 }
 
-function EditorOrcamento({ ordem, onConcluido }: EditorOrcamentoProps) {
+export function EditorOrcamento({ ordem, onConcluido, mostrarEnvio = true }: EditorOrcamentoProps) {
   const orcamentoQuery = useOrcamentoDaOrdem(ordem.id);
   const salvar = useSalvarOrcamento();
   const decidir = useRegistrarDecisao();
-  const mensagemQuery = useMensagemWhatsApp(ordem.id, ordem.status === "aguardando_aprovacao");
+  const mensagemQuery = useMensagemWhatsApp(
+    ordem.id,
+    mostrarEnvio && ordem.status === "aguardando_aprovacao",
+  );
   const registrarEnvio = useRegistrarEnvioWhatsApp();
   const [erroAoAbrir, setErroAoAbrir] = useState<string | null>(null);
 
@@ -183,15 +187,19 @@ function EditorOrcamento({ ordem, onConcluido }: EditorOrcamentoProps) {
               registrandoDecisao={decidir.isPending}
               onSalvar={handleSalvar}
               onDecidir={handleDecidir}
-              renderEnvio={(temAlteracaoNaoSalva) => (
-                <EnvioWhatsApp
-                  mensagem={mensagemQuery.data}
-                  erroAoCarregar={mensagemQuery.error?.message ?? null}
-                  bloqueado={temAlteracaoNaoSalva}
-                  enviado={registrarEnvio.isSuccess}
-                  onEnviar={handleEnviarWhatsApp}
-                />
-              )}
+              renderEnvio={
+                mostrarEnvio
+                  ? (temAlteracaoNaoSalva) => (
+                      <EnvioWhatsApp
+                        mensagem={mensagemQuery.data}
+                        erroAoCarregar={mensagemQuery.error?.message ?? null}
+                        bloqueado={temAlteracaoNaoSalva}
+                        enviado={registrarEnvio.isSuccess}
+                        onEnviar={handleEnviarWhatsApp}
+                      />
+                    )
+                  : undefined
+              }
             />
           )}
         </CardContent>

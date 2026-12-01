@@ -49,14 +49,14 @@ function criarGatewayFake(): OrdensGateway {
         numero_os: "OS-2026-0001",
         cliente_id: input.cliente_id,
         equipamento_id: input.equipamento_id,
-        status: "recebida" as const,
+        status: "em_bancada" as const,
         servico_id: input.servico_id,
         classificacao_tempo: "rapido_40min" as const,
-        duracao_prevista_min: input.duracao_prevista_min ?? 40,
+        duracao_prevista_min: 40,
         defeito_relatado: input.defeito_relatado,
         laudo_tecnico: null,
         data_entrada: "2026-11-29T12:00:00.000Z",
-        previsao_entrega: input.previsao_entrega ?? null,
+        previsao_entrega: input.previsao_dia ? input.previsao_dia + "T20:00:00Z" : null,
         data_conclusao: null,
         valor_servicos: 0,
         valor_pecas: 0,
@@ -67,14 +67,14 @@ function criarGatewayFake(): OrdensGateway {
       checklist: {
         id: "chk-1",
         ordem_servico_id: "os-nova",
-        pedal_eletrico: input.checklist.pedal_eletrico,
-        cabo_forca: input.checklist.cabo_forca,
-        caixa_bobina: input.checklist.caixa_bobina,
-        quantidade_bobinas: input.checklist.quantidade_bobinas,
-        calcador_instalado: input.checklist.calcador_instalado,
-        calcadores_adicionais: input.checklist.calcadores_adicionais ?? null,
-        bastidores_bordar: input.checklist.bastidores_bordar ?? null,
-        outros_itens: input.checklist.outros_itens ?? null,
+        pedal_eletrico: false,
+        cabo_forca: false,
+        caixa_bobina: false,
+        quantidade_bobinas: 0,
+        calcador_instalado: false,
+        calcadores_adicionais: null,
+        bastidores_bordar: null,
+        outros_itens: input.acessorios ?? null,
         conferido_entrada_em: "2026-11-29T12:00:00.000Z",
         conferido_devolucao_em: null,
       },
@@ -101,7 +101,7 @@ function renderizar(gateway: OrdensGateway) {
 }
 
 describe("OrdensPage (CSU03 / CSU04 / RN01 / RN02 / RN05)", () => {
-  it("exibe aviso de lotação, exige confirmação do checklist (RN01) e abre a OS com triagem e sugestão de dia", async () => {
+  it("exibe aviso de lotação, exige aprovação do orçamento e abre a OS com triagem e sugestão de dia", async () => {
     const gateway = criarGatewayFake();
     renderizar(gateway);
 
@@ -129,14 +129,22 @@ describe("OrdensPage (CSU03 / CSU04 / RN01 / RN02 / RN05)", () => {
       target: { value: "Linha embolando por baixo do tecido." },
     });
 
-    fireEvent.click(
-      screen.getByLabelText(/Confirmo que conferi todos os acessórios recebidos com o cliente no balcão/),
-    );
+    const acessorios = screen.getByRole("textbox", { name: "Descreva os acessórios" }) as HTMLTextAreaElement;
+    expect(acessorios.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText("A máquina veio com acessórios"));
+    fireEvent.change(acessorios, { target: { value: "Pedal e cabo" } });
+    fireEvent.click(screen.getByLabelText("Cliente aprovou o orçamento"));
     expect((botaoAbrir as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.click(botaoAbrir);
 
     await screen.findByText("OS-2026-0001");
+    expect(gateway.abrirOrdem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        acessorios: "Pedal e cabo",
+        previsao_dia: "2026-12-01",
+      }),
+    );
     expect(screen.getByRole("button", { name: "Imprimir etiqueta de balcão" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Enviar comprovante no WhatsApp" })).toBeTruthy();
   });

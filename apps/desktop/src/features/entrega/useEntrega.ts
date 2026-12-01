@@ -26,6 +26,8 @@ export function useConfirmarDevolucao() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CHAVE_FILA_ENTREGA });
       void queryClient.invalidateQueries({ queryKey: CHAVE_BANCADA });
+      void queryClient.invalidateQueries({ queryKey: ["pedidos"] });
+      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
     },
   });
 }
@@ -47,6 +49,8 @@ export function useConfirmarPagamento() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CHAVE_FILA_ENTREGA });
       void queryClient.invalidateQueries({ queryKey: CHAVE_BANCADA });
+      void queryClient.invalidateQueries({ queryKey: ["pedidos"] });
+      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
     },
   });
 }

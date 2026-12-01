@@ -103,7 +103,7 @@ describe("ServicosPage (CSU12)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Novo serviço" }));
     fireEvent.change(screen.getByLabelText("Nome do serviço"), { target: { value: "Troca de correia" } });
-    fireEvent.change(screen.getByLabelText("Duração estimada (min)"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText("Duração"), { target: { value: "0.5" } });
     fireEvent.change(screen.getByLabelText("Preço base (R$)"), { target: { value: "45" } });
     fireEvent.click(screen.getByRole("button", { name: "Cadastrar serviço" }));
 
@@ -116,6 +116,7 @@ describe("ServicosPage (CSU12)", () => {
       });
     });
 
+    fireEvent.click(screen.getByText("Funcionamento da oficina"));
     fireEvent.change(screen.getByLabelText("Tempo de bancada por dia (minutos)"), {
       target: { value: "420" },
     });
@@ -132,5 +133,28 @@ describe("ServicosPage (CSU12)", () => {
         }),
       );
     });
+  });
+  it("mantém os 40 minutos de um serviço anterior e converte dias pela jornada configurada", async () => {
+    const gateway = criarGatewayFake();
+    const config = await gateway.obterConfiguracao();
+    vi.mocked(gateway.obterConfiguracao).mockResolvedValue({ ...config, capacidade_diaria_min: 420 });
+    renderizar(gateway);
+    await screen.findByText("Regulagem de ponto e tensão");
+    fireEvent.click(screen.getAllByRole("button", { name: "Editar" })[0]);
+    expect((screen.getByLabelText("Unidade de tempo") as HTMLSelectElement).value).toBe("minutos");
+    expect((screen.getByLabelText("Duração") as HTMLInputElement).value).toBe("40");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    await waitFor(() =>
+      expect(gateway.atualizarServico).toHaveBeenCalledWith(expect.objectContaining({ duracao_minutos: 40 })),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Novo serviço" }));
+    fireEvent.change(screen.getByLabelText("Nome do serviço"), { target: { value: "Revisão" } });
+    fireEvent.change(screen.getByLabelText("Unidade de tempo"), { target: { value: "dias" } });
+    fireEvent.change(screen.getByLabelText("Duração"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("Preço base (R$)"), { target: { value: "125" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cadastrar serviço" }));
+    await waitFor(() =>
+      expect(gateway.criarServico).toHaveBeenCalledWith(expect.objectContaining({ duracao_minutos: 840 })),
+    );
   });
 });

@@ -17,12 +17,13 @@ import {
 } from "./useEntrega";
 
 export interface EntregaPageProps {
+  ordemId?: string;
   onAbrirWhatsApp?: (url: string) => Promise<void> | void;
   onImprimir?: () => void;
 }
 
 // Tela de Entrega (CSU11, CSU09, CSU10): fila de retirada, conferência de devolução, pagamento e garantia.
-export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = {}) {
+export function EntregaPage({ ordemId, onAbrirWhatsApp, onImprimir }: EntregaPageProps = {}) {
   const { data: ordens = [], isLoading, isError, error, refetch } = useOrdensParaEntrega();
   const confirmarDevolucao = useConfirmarDevolucao();
   const iniciarSandbox = useIniciarPagamentoSandbox();
@@ -37,8 +38,9 @@ export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = 
 
   const ordensFiltradas = filtro === "todas" ? ordens : ordens.filter((ordem) => ordem.status === filtro);
 
-  const ordemSelecionada =
-    ordensFiltradas.find((ordem) => ordem.id === selecionadaId) ?? ordensFiltradas[0] ?? null;
+  const ordemSelecionada = ordemId
+    ? (ordens.find((ordem) => ordem.id === ordemId) ?? null)
+    : (ordensFiltradas.find((ordem) => ordem.id === selecionadaId) ?? ordensFiltradas[0] ?? null);
 
   function limparEstadoTransacao() {
     confirmarDevolucao.reset();
@@ -185,11 +187,13 @@ export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = 
         </div>
       )}
 
-      {ordens.length === 0 ? (
+      {(ordemId ? !ordemSelecionada && !ultimaEntregueSemCobranca : ordens.length === 0) ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
             <PackageCheck className="size-8 text-navy/50" aria-hidden="true" />
-            <p className="font-semibold text-navy">Nenhuma máquina aguardando retirada</p>
+            <p className="font-semibold text-navy">
+              {ordemId ? "Este pedido não está aguardando retirada" : "Nenhuma máquina aguardando retirada"}
+            </p>
             <p className="max-w-md text-sm text-muted-foreground">
               Quando uma ordem de serviço chegar ao status Pronta ou Recusada, ela aparecerá aqui para
               conferência de devolução.
@@ -197,21 +201,23 @@ export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = 
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
-          <ListaOrdensEntrega
-            ordens={ordens}
-            filtro={filtro}
-            onMudarFiltro={(novoFiltro) => {
-              setFiltro(novoFiltro);
-              limparEstadoTransacao();
-            }}
-            ordemSelecionadaId={ordemSelecionada?.id ?? null}
-            onSelecionar={(id) => {
-              setSelecionadaId(id);
-              setSearchParams({ os: id }, { replace: true });
-              limparEstadoTransacao();
-            }}
-          />
+        <div className={ordemId ? "" : "grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]"}>
+          {!ordemId && (
+            <ListaOrdensEntrega
+              ordens={ordens}
+              filtro={filtro}
+              onMudarFiltro={(novoFiltro) => {
+                setFiltro(novoFiltro);
+                limparEstadoTransacao();
+              }}
+              ordemSelecionadaId={ordemSelecionada?.id ?? null}
+              onSelecionar={(id) => {
+                setSelecionadaId(id);
+                setSearchParams({ os: id }, { replace: true });
+                limparEstadoTransacao();
+              }}
+            />
+          )}
 
           {ordemSelecionada ? (
             <ChecklistDevolucaoCard
@@ -241,11 +247,13 @@ export function EntregaPage({ onAbrirWhatsApp, onImprimir }: EntregaPageProps = 
               }}
             />
           ) : (
-            <Card>
-              <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                Selecione uma ordem de serviço na fila à esquerda para conferir a devolução.
-              </CardContent>
-            </Card>
+            !ordemId && (
+              <Card>
+                <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                  Selecione uma ordem de serviço na fila à esquerda para conferir a devolução.
+                </CardContent>
+              </Card>
+            )
           )}
         </div>
       )}

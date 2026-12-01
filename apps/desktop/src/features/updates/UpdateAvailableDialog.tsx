@@ -53,7 +53,7 @@ export function UpdateAvailableDialog({ authenticated }: UpdateAvailableDialogPr
         </>
       }
     >
-      <p className="text-center text-sm leading-relaxed text-muted-foreground">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         Baixar não interrompe o atendimento no balcão. Quando o download e a verificação da assinatura
         terminarem, você escolhe a hora de reiniciar.
       </p>

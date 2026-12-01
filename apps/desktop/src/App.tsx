@@ -10,6 +10,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { WindowFrame } from "@/components/window/WindowFrame";
 import { LoginPage } from "@/features/login/LoginPage";
 import { RegisterPage } from "@/features/login/RegisterPage";
+import { SimuladorButton } from "@/features/simulador/SimuladorButton";
+import { SIMULADOR_DISPONIVEL } from "@/features/simulador/simulador.config";
 import { UpdateAvailableDialog } from "@/features/updates/UpdateAvailableDialog";
 import { UpdateIndicator } from "@/features/updates/UpdateIndicator";
 import { UpdateProvider } from "@/features/updates/UpdateProvider";
@@ -122,7 +124,14 @@ function AppShell() {
           userEmail={userEmail}
           summarySlot={<WorkshopSummaryPill />}
           onOpenUpdates={openPanel}
-          headerActions={!runningInTauri ? <UpdateIndicator variant="titlebar" /> : undefined}
+          headerActions={
+            !runningInTauri ? (
+              <div className="flex items-center gap-1.5">
+                {SIMULADOR_DISPONIVEL && <SimuladorButton />}
+                <UpdateIndicator variant="titlebar" />
+              </div>
+            ) : undefined
+          }
           onSignOut={() => {
             void handleSignOut();
           }}
@@ -147,7 +156,12 @@ function AppShell() {
       version={__APP_VERSION__}
       contextLabel={contextLabel}
       onOpenAbout={openPanel}
-      titlebarActions={<UpdateIndicator variant="titlebar" />}
+      titlebarActions={
+        <>
+          {SIMULADOR_DISPONIVEL && authenticated && <SimuladorButton />}
+          <UpdateIndicator variant="titlebar" />
+        </>
+      }
     >
       {content}
       <UpdateAvailableDialog authenticated={authenticated} />

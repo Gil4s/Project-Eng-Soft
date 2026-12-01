@@ -126,7 +126,7 @@ pub fn formatar_etiqueta_termica(dados: &DadosEtiquetaOs) -> Result<String, Stri
     }
 
     linhas.push(divisor_simples);
-    linhas.push("Acessorios (RN01):".to_string());
+    linhas.push("Acessorios:".to_string());
 
     let acessorios_limpos: Vec<&str> = dados
         .acessorios
@@ -192,6 +192,8 @@ mod tests {
         assert!(texto.contains("Serie: SG-2968-10483"));
         assert!(texto.contains("- Pedal elétrico"));
         assert!(texto.contains("- Cabo de força"));
+        assert!(texto.lines().any(|linha| linha == "Acessorios:"));
+        assert!(!texto.contains("RN0"));
     }
 
     #[test]

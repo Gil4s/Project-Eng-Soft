@@ -1,4 +1,5 @@
 import type { StatusOS } from "@costuraos/shared";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { COLUNA_BANCADA_LABEL, type ColunaBancadaSimplificada, type OrdemNaBancada } from "../bancada.model";
 import { OrdemCartao } from "./OrdemCartao";
 
@@ -10,6 +11,14 @@ interface BancadaColunaProps {
   transicoesPermitidas: (status: StatusOS) => readonly StatusOS[];
   onMover: (ordem: OrdemNaBancada, novoStatus: StatusOS) => void;
   onAbrirOrcamento: (ordem: OrdemNaBancada) => void;
+  // Situação da coluna durante um arraste: de onde saiu, onde pode soltar e onde está agora.
+  estadoArraste?: "origem" | "valida" | "alvo" | "invalida";
+  ordemArrastadaId?: string | null;
+  onIniciarArraste?: (
+    evento: ReactPointerEvent<HTMLElement>,
+    ordem: OrdemNaBancada,
+    coluna: ColunaBancadaSimplificada,
+  ) => void;
 }
 
 const COR_PONTO_COLUNA: Record<ColunaBancadaSimplificada, string> = {
@@ -27,13 +36,18 @@ export function BancadaColuna({
   transicoesPermitidas,
   onMover,
   onAbrirOrcamento,
+  estadoArraste,
+  ordemArrastadaId,
+  onIniciarArraste,
 }: BancadaColunaProps) {
   const tituloId = `coluna-${coluna}-titulo`;
 
   return (
     <section
       aria-labelledby={tituloId}
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border/90 bg-secondary/50 shadow-2xs"
+      data-coluna={coluna}
+      data-arraste={estadoArraste}
+      className="bancada-coluna flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border/90 bg-secondary/50 shadow-2xs"
     >
       <header className="shrink-0 border-b border-border/75 bg-secondary/80 px-3 py-2.5">
         <h2 id={tituloId} className="flex items-center justify-between gap-2 text-sm font-semibold text-navy">
@@ -70,6 +84,12 @@ export function BancadaColuna({
                   desabilitado={ordemMovendoId !== null}
                   onMover={onMover}
                   onAbrirOrcamento={onAbrirOrcamento}
+                  arrastando={ordemArrastadaId === ordem.id}
+                  onIniciarArraste={
+                    onIniciarArraste
+                      ? (evento, arrastada) => onIniciarArraste(evento, arrastada, coluna)
+                      : undefined
+                  }
                 />
               </li>
             ))}

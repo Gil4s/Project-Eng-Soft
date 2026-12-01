@@ -1,0 +1,179 @@
+/*
+ * Cartão preenchido da bancada: a cor do cartão inteiro diz a etapa do serviço, e o brilho é
+ * só gradiente e sombra (sem desfoque nem animação contínua), para a tela de operação seguir leve.
+ */
+.ordem-cartao {
+  --cartao-fundo: #e6ebf2;
+  --cartao-borda: #98a8bd;
+  --cartao-forte: #3f536b;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Altura única, calculada pelo cartão com mais opções (aguardando o cliente). */
+  height: 12.5rem;
+  cursor: grab;
+  border: 1px solid var(--cartao-borda);
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 52%), var(--cartao-fundo);
+  box-shadow:
+    0 4px 12px rgb(21 33 43 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.75);
+  color: #17242d;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms ease,
+    opacity 140ms ease;
+}
+
+/* Reflexo no alto do cartão. */
+.ordem-cartao::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1px 1px auto;
+  height: 42%;
+  border-radius: 11px 11px 40% 40% / 11px 11px 18px 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.04));
+  content: "";
+  pointer-events: none;
+}
+
+.ordem-cartao[data-tom="recebida"] {
+  --cartao-fundo: #e2e9f3;
+  --cartao-borda: #8ea3c0;
+  --cartao-forte: #34496a;
+}
+
+.ordem-cartao[data-tom="diagnostico"] {
+  --cartao-fundo: #d6ecfd;
+  --cartao-borda: #5fa8e3;
+  --cartao-forte: #0b5488;
+}
+
+.ordem-cartao[data-tom="aguardando_aprovacao"] {
+  --cartao-fundo: #ffefb8;
+  --cartao-borda: #dcb033;
+  --cartao-forte: #7a4e03;
+}
+
+.ordem-cartao[data-tom="em_bancada"] {
+  --cartao-fundo: #dbe2fb;
+  --cartao-borda: #7289d8;
+  --cartao-forte: #243e6a;
+}
+
+.ordem-cartao[data-tom="aguardando_peca"] {
+  --cartao-fundo: #ffdfc4;
+  --cartao-borda: #ec8f45;
+  --cartao-forte: #8a3f06;
+}
+
+.ordem-cartao[data-tom="pronta"] {
+  --cartao-fundo: #d3f3df;
+  --cartao-borda: #43ac68;
+  --cartao-forte: #0f5e33;
+}
+
+.ordem-cartao[data-tom="entregue"] {
+  --cartao-fundo: #e8edef;
+  --cartao-borda: #a3b0b9;
+  --cartao-forte: #3f4f5a;
+}
+
+.ordem-cartao[data-tom="recusada"] {
+  --cartao-fundo: #efe5eb;
+  --cartao-borda: #b995a8;
+  --cartao-forte: #643a52;
+}
+
+/* O atraso vence a cor da etapa. */
+.ordem-cartao[data-tom="atrasada"] {
+  --cartao-fundo: #ffd9dd;
+  --cartao-borda: #e25a67;
+  --cartao-forte: #99182a;
+}
+
+@media (hover: hover) {
+  .ordem-cartao:hover {
+    box-shadow:
+      0 10px 22px rgb(21 33 43 / 0.16),
+      inset 0 1px 0 rgb(255 255 255 / 0.85);
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ordem-cartao {
+    transition: none;
+  }
+
+  .ordem-cartao:hover {
+    transform: none;
+  }
+}
+
+/* Duas linhas de botões (32 px + 6 px + 28 px) mais o espaço da divisória. */
+.ordem-acoes {
+  min-height: 4.7rem;
+}
+
+/* Cartão de origem enquanto está sendo arrastado. */
+.ordem-cartao[data-arrastando="true"] {
+  border-style: dashed;
+  border-width: 2px;
+  box-shadow: none;
+  opacity: 0.5;
+  transform: none;
+}
+
+.ordem-selo {
+  border: 1px solid color-mix(in srgb, var(--cartao-borda) 65%, white);
+  background: rgb(255 255 255 / 0.78);
+  color: var(--cartao-forte);
+}
+
+/* Botões em relevo, legíveis sobre qualquer cor de cartão. */
+.ordem-acao {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 1px 3px rgb(21 33 43 / 0.14);
+  transition:
+    filter 150ms ease,
+    transform 150ms ease;
+}
+
+.ordem-acao:hover {
+  filter: brightness(1.06);
+}
+
+.ordem-acao-principal {
+  background: linear-gradient(180deg, #36558a, #223a63);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    0 2px 6px rgb(34 58 99 / 0.35);
+  color: #fff;
+}
+
+.ordem-acao-sucesso {
+  background: linear-gradient(180deg, #1c7f46, #115c31);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    0 2px 6px rgb(17 92 49 / 0.32);
+  color: #fff;
+}
+
+.ordem-acao-clara {
+  border: 1px solid color-mix(in srgb, var(--cartao-borda) 70%, white);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.74));
+  color: var(--cartao-forte);
+}
+
+.ordem-acao-peca {
+  border: 1px solid #ee9d5c;
+  background: linear-gradient(180deg, #fff8f1, #ffe8d4);
+  color: #8a3f06;
+}
+
+.ordem-acao-recusar {
+  border: 1px solid #e7a2aa;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.74));
+  color: #99182a;
+}

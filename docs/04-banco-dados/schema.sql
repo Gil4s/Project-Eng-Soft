@@ -462,3 +462,10 @@ GRANT EXECUTE ON FUNCTION lotacao_oficina() TO authenticated;
 -- - o gatilho de cadastro confere o convite no banco (máximo de 10 códigos errados a cada 15 min)
 --   e o convite sai dos metadados da conta;
 -- - o convite inicial é desativado.
+
+-- 15. SIMULADOR DE DEMONSTRAÇÃO (recurso temporário / ADR-011)
+-- Ver migração supabase/migrations/20261130230000_simulador_cenario_demonstracao.sql:
+-- - coluna `configuracao_oficina.permite_simulador` (trava; desligada quando há clientes reais);
+-- - função interna `inserir_cenario_demonstracao()`, também usada por supabase/seed/demo.sql;
+-- - função `montar_cenario_demonstracao()` (operador autorizado), que apaga o movimento da oficina
+--   e recria o cenário numa única transação.

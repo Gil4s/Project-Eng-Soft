@@ -44,3 +44,11 @@ Mudou o banco? Atualize no mesmo PR:
 1. a migração nova em `migrations/`;
 2. os tipos em `packages/shared/src/domain/`;
 3. o `docs/04-banco-dados/dicionario-de-dados.md` e, se mudar a estrutura, o DER.
+
+## Simulador de demonstração (temporário)
+
+O botão **Simulador** do aplicativo chama `montar_cenario_demonstracao()`, que **apaga clientes, máquinas e ordens** e recria o cenário de `seed/demo.sql` (ADR-011). Ele só funciona com a trava ligada. Antes de a oficina usar dados reais, desligue no SQL Editor:
+
+```sql
+UPDATE configuracao_oficina SET permite_simulador = false WHERE id = 1;
+```

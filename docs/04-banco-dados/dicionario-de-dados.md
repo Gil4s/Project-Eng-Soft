@@ -161,6 +161,7 @@ Linha única (`id = 1`) com a capacidade da bancada (RN05). Pode ser lida e alte
 | `limite_maquinas_simultaneas` | `INT` | NÃO | `8` | Máquinas que cabem na oficina ao mesmo tempo. |
 | `dias_funcionamento` | `SMALLINT[]` | NÃO | `{1,2,3,4,5,6}` | Dias da semana em que a bancada funciona (1 = segunda ... 7 = domingo). |
 | `fuso_horario` | `VARCHAR(50)` | NÃO | `'America/Fortaleza'` | Fuso usado para saber o dia de cada OS. |
+| `permite_simulador` | `BOOLEAN` | NÃO | `false` | Trava do simulador de demonstração (ADR-011). Ligada só quando o banco não tem clientes fora da demonstração. |
 | `atualizado_em` | `TIMESTAMPTZ` | NÃO | agora | Data da última alteração. |
 
 ---
@@ -198,6 +199,7 @@ Suportam a tela de cadastro com código de convite da oficina e confirmação po
 | `validar_convite_cadastro(p_codigo)` | `BOOLEAN` | Valida o código de convite da oficina antes do cadastro no Supabase Auth, com limite de 5 tentativas inválidas por IP a cada 15 minutos. |
 | `status_convite_cadastro()` | 1 linha | Retorna metadados do convite ativo (`ativo`, `rotulo`, `atualizado_em`) para operadores autorizados sem expor o segredo. |
 | `eh_operador()` | `BOOLEAN` | Diz se a conta autenticada está autorizada. É a condição de todas as políticas RLS. |
+| `montar_cenario_demonstracao()` | `JSONB` | Simulador (ADR-011, temporário): apaga clientes, máquinas e ordens e recria o cenário de demonstração. Só operador autorizado, e só com `configuracao_oficina.permite_simulador` ligado. |
 | `registrar_perfil_operador()` | gatilho | Cria o perfil no cadastro e autoriza a conta somente se o convite conferir. |
 | `descartar_convite_dos_metadados()` | gatilho | Remove o convite dos metadados da conta, para ele não ir para o token de acesso. |
 | `definir_convite_cadastro(p_novo_codigo, p_rotulo)` | `TIMESTAMPTZ` | Redefine o código de convite da oficina (mínimo 6 caracteres, diferente do inicial) pela tela Serviços > Configurações. Só operadores autorizados. |

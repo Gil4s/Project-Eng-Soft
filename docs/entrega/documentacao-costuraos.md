@@ -4,7 +4,7 @@ subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modela
 author:
   - "Guilherme Silva Aguiar · João Victor Ferreira da Silva · Lucas Assis da Costa Pereira"
   - "Anderson da Cruz Almeida · Roniere Freire de Oliveira Junior"
-date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.1 · 30/11/2026"
+date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.2 · 30/11/2026"
 lang: pt-BR
 toc-title: "Sumário"
 ---
@@ -22,6 +22,7 @@ toc-title: "Sumário"
 | 3.2    | 09/11/2026 | Detalhamento dos casos de uso no template do SIGAA.                                                          |
 | 4.0    | 29/11/2026 | Consolidação da Unidade III (primeiro merge na main · v1.0.0): catálogo de serviços (CSU12), agenda por capacidade, cadastro por convite com OTP, bancada simplificada, portal na Vercel e seção de implementação. |
 | 4.1    | 30/11/2026 | Correção de segurança (v1.0.1): acesso restrito a operadores autorizados no banco, com o convite conferido no cadastro. |
+| 4.2    | 30/11/2026 | Versão v1.1.0: cartões padronizados e arraste na bancada, aviso de atualização em formato largo, publicação com hora marcada (ADR-010) e simulador de demonstração (ADR-011). |
 
 ## Equipe {-}
 
@@ -545,7 +546,7 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 1. O atendente abre a Bancada (4 colunas: Entrada e Orçamento, Em Conserto, Aguardando Peça e Pronta) ou a Agenda mensal (mapa de calor + 3 próximas entregas).
 2. O sistema mostra as OS, a lotação física da oficina e a ocupação diária em minutos (A1).
-3. O atendente move a OS para o próximo status permitido (A2) (E1); ao acionar "Fazer orçamento" em uma OS Recebida, o sistema inicia Em Diagnóstico em 1 clique após validar o checklist.
+3. O atendente move a OS para o próximo status permitido, pelo botão do cartão ou arrastando o cartão até a coluna de destino (A2) (E1); ao acionar "Fazer orçamento" em uma OS Recebida, o sistema inicia Em Diagnóstico em 1 clique após validar o checklist.
 4. O sistema registra a mudança no histórico (ED1).
 
 **FLUXO ALTERNATIVO:**
@@ -1081,12 +1082,14 @@ O sistema foi implementado em um monorepo TypeScript com **Clean Architecture si
 | Infraestrutura | `apps/desktop/src/infrastructure/` e `apps/desktop/src-tauri/` | Gateways Supabase, assinatura Realtime, comandos nativos Rust (etiqueta térmica 58/80 mm) e atualizador assinado (Ed25519). |
 | Interface Desktop | `apps/desktop/src/features/` | Aplicativo de balcão Tauri v2 + React 19 + Tailwind CSS 4 + shadcn/ui. |
 | Portal Web e Agenda Online | `apps/portal/` | Aplicação mobile-first publicada em `costuraos-portal.vercel.app` (Vercel). |
-| Banco de dados | `supabase/migrations/` e `supabase/seed/` | 7 migrações incrementais no Supabase (`costuraos`), RLS, gatilhos, RPCs e dados de demonstração. |
+| Banco de dados | `supabase/migrations/` e `supabase/seed/` | 8 migrações incrementais no Supabase (`costuraos`), RLS, gatilhos, RPCs e dados de demonstração. |
 
-## Aplicativo desktop (v1.0.0) e portal web
+## Aplicativo desktop (v1.1.0) e portal web
 
 - **Operação de balcão no Windows (Tauri v2):** janela desktop própria sem piscar na abertura, trava de viewport sem rolagem externa (mínimo `1080×680 px`), barra superior operacional com resumo ao vivo de máquinas e ocupação do dia, e versão clicável na barra da janela.
 - **Bancada simplificada em 4 colunas:** agrupa visualmente os 8 estados internos em *Entrada e Orçamento*, *Em Conserto*, *Aguardando Peça* e *Pronta*, sem rolagem horizontal, com rolagem vertical independente por coluna, avanço em 1 clique de *Recebida* para *Em Diagnóstico* ao abrir o orçamento e modal *Finalizadas* para *Entregue* e *Recusada*.
+- **Cartões e arraste:** todos os cartões têm o mesmo tamanho e são pintados pela situação do serviço. Ao arrastar, um rastro liga o ponto de origem ao ponteiro, as colunas permitidas ficam destacadas e o aviso explica onde soltar ou por que não é possível.
+- **Simulador (temporário):** botão na barra da janela que, depois de confirmar, apaga o movimento da oficina e monta um cenário com ordens em todas as etapas (ADR-011).
 - **Modal sobreposto Abrir Serviço:** acionado por botão principal na Bancada e atalhos em Clientes, Máquinas e Agenda, mantendo triagem pelo catálogo, sugestão de dia livre, checklist obrigatório, etiqueta térmica (58 mm / 80 mm) e comprovante no WhatsApp, sem siglas técnicas na interface.
 - **Agenda em Calendário Mapa de Calor e 3 Próximas Entregas:** consulta mensal via `ocupacao_bancada`, intensidade visual progressiva até vermelho conforme a lotação do dia, modal com as demandas do dia e painel lateral ao vivo com as 3 entregas mais próximas a partir de hoje.
 - **Distribuição e atualização automática:** instalador NSIS personalizado em português, notas de versão integradas (`docs/release/NOVIDADES.md`), publicação automatizada no repositório público `Gil4s/costuraos-releases` e verificação de assinatura criptográfica Ed25519 em cada atualização.
@@ -1104,12 +1107,15 @@ O sistema foi implementado em um monorepo TypeScript com **Clean Architecture si
 | ADR-006 | Catálogo configurável de serviços (`servicos`) e capacidade da bancada (`configuracao_oficina`). |
 | ADR-007 | Uma oficina por banco no MVP, com arquitetura preparada para evolução multi-oficina. |
 | ADR-008 | Publicação de releases assinadas no repositório público `Gil4s/costuraos-releases`. |
+| ADR-009 | Autorização de operadores no banco: estar autenticado não basta. |
+| ADR-010 | Publicação com hora marcada: a versão é gerada como rascunho e publicada no horário. |
+| ADR-011 | Simulador temporário que monta o cenário de demonstração, com trava no banco. |
 
 ## Processo Kanban, qualidade e verificação
 
 - **Gestão contínua (Kanban):** a equipe adotou fluxo contínuo em quadro único no Trello (`CosturaOS`), com limite de 2 cards em andamento por integrante, miniquadros internos de Back end e Front end e entregas incrementais (`v0.1.0` a `v0.6.0` na `develop`, culminando na `v1.0.0` na `main`).
 - **Git Flow e revisão:** branches protegidas (`main` e `develop`), uma branch pessoal por integrante (`dev/<nome>`), Conventional Commits validados por hook local e CI, merge exclusivamente por *merge commit* e revisão obrigatória do Tech Lead.
-- **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, 39 suítes com 186 testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
+- **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, 42 suítes com 198 testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
 
 # Apêndice A — Dicionário de dados {-}
 
@@ -1239,6 +1245,7 @@ Convenções: chaves primárias `id` do tipo UUID; datas em `TIMESTAMPTZ` (UTC);
 | limite_maquinas_simultaneas | INT         | Sim         | Máquinas simultâneas na oficina (padrão: 8)       |
 | dias_funcionamento          | SMALLINT[]  | Sim         | Dias de expediente (1 = seg ... 7 = dom)          |
 | fuso_horario                | VARCHAR(50) | Sim         | Fuso da agenda (padrão: America/Fortaleza)        |
+| permite_simulador           | BOOLEAN     | Sim         | Trava do simulador de demonstração (ADR-011)      |
 | atualizado_em               | TIMESTAMPTZ | Sim         | Data da última alteração                          |
 
 ## portal_tentativas_consulta {-}
@@ -1271,6 +1278,7 @@ Três tabelas dão suporte ao cadastro por convite com confirmação OTP de 6 d�
 | status_convite_cadastro         | Operador      | Informa metadados do convite ativo na tela Ajustes, sem expor o código.      |
 | definir_convite_cadastro        | Operador      | Rotaciona o código de convite da oficina (mínimo 6 caracteres).              |
 | eh_operador                     | Autenticado   | Diz se a conta está autorizada; é a condição de todas as políticas RLS.      |
+| montar_cenario_demonstracao     | Operador      | Simulador: apaga o movimento da oficina e recria o cenário de demonstração.  |
 | registrar_perfil_operador       | Gatilho       | Cria o perfil e autoriza a conta somente se o convite conferir.              |
 | descartar_convite_dos_metadados | Gatilho       | Remove o convite dos metadados da conta.                                     |
 | ocupacao_bancada                | Autenticado   | Calcula OS agendadas, minutos ocupados, livres e lotação por dia (até 90 d). |

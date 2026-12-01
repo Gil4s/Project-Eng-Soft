@@ -171,3 +171,29 @@ export function agruparPorColunaSimplificada(ordens: readonly OrdemNaBancada[]):
 export function precisaIniciarDiagnosticoParaOrcamento(status: StatusOS): boolean {
   return status === "recebida";
 }
+
+// Arraste na bancada: cada coluna recebe um status. A entrada não recebe cartão de volta.
+export const STATUS_AO_SOLTAR: Record<ColunaBancadaSimplificada, StatusOS | null> = {
+  entrada_orcamento: null,
+  em_conserto: "em_bancada",
+  aguardando_peca: "aguardando_peca",
+  pronta: "pronta",
+};
+
+// Status que a OS passa a ter se for solta na coluna, ou null quando a regra não deixa (RN03, RN04).
+export function destinoDoArraste(
+  coluna: ColunaBancadaSimplificada,
+  permitidas: readonly StatusOS[],
+): StatusOS | null {
+  const alvo = STATUS_AO_SOLTAR[coluna];
+  return alvo !== null && permitidas.includes(alvo) ? alvo : null;
+}
+
+export function motivoSemDestino(status: StatusOS): string {
+  if (status === "recebida" || status === "diagnostico") {
+    return "Falta o orçamento. Use o botão do cartão.";
+  }
+  if (status === "pronta") return "A entrega é feita pelo botão Registrar entrega.";
+  if (status === "aguardando_aprovacao") return "Com o orçamento aprovado, solte em Em Conserto.";
+  return "Solte em uma coluna destacada.";
+}

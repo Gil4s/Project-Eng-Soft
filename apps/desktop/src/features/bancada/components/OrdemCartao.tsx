@@ -11,6 +11,7 @@ import {
   Play,
   Check,
 } from "lucide-react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router";
 import { cn } from "../../../lib/utils";
 import {
@@ -20,6 +21,7 @@ import {
   precisaIniciarDiagnosticoParaOrcamento,
   type OrdemNaBancada,
 } from "../bancada.model";
+import "./OrdemCartao.css";
 
 interface OrdemCartaoProps {
   ordem: OrdemNaBancada;
@@ -29,6 +31,8 @@ interface OrdemCartaoProps {
   desabilitado: boolean;
   onMover: (ordem: OrdemNaBancada, novoStatus: StatusOS) => void;
   onAbrirOrcamento: (ordem: OrdemNaBancada) => void;
+  arrastando?: boolean;
+  onIniciarArraste?: (evento: ReactPointerEvent<HTMLElement>, ordem: OrdemNaBancada) => void;
 }
 
 function formatarPrevisaoCurta(iso: string | null): string {
@@ -38,11 +42,9 @@ function formatarPrevisaoCurta(iso: string | null): string {
   return format(data, "dd/MM 'às' HH'h'", { locale: ptBR });
 }
 
-const SUBETAPA_ESTILO: Partial<Record<StatusOS, string>> = {
-  recebida: "bg-slate-100 text-slate-700 border-slate-200",
-  diagnostico: "bg-sky-50 text-sky-800 border-sky-200",
-  aguardando_aprovacao: "bg-amber-50 text-amber-900 border-amber-200",
-};
+// Base dos botões; a cor vem das classes ordem-acao-* do CSS.
+const ACAO =
+  "ordem-acao inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 font-semibold focus-visible:outline-2 focus-visible:outline-navy active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 
 export function OrdemCartao({
   ordem,
@@ -52,6 +54,8 @@ export function OrdemCartao({
   desabilitado,
   onMover,
   onAbrirOrcamento,
+  arrastando = false,
+  onIniciarArraste,
 }: OrdemCartaoProps) {
   const atrasada = estaAtrasada(ordem, agora);
   const subetapa = SUBETAPA_ENTRADA_LABEL[ordem.status];
@@ -66,43 +70,25 @@ export function OrdemCartao({
     <article
       aria-labelledby={tituloId}
       aria-busy={movendo}
-      className={cn(
-        "flex flex-col gap-2 rounded-xl border border-l-[3px] bg-card p-3 shadow-2xs transition-[border-color,box-shadow,opacity] duration-150 hover:shadow-sm",
-        atrasada
-          ? "border-red-300 border-l-red-500 bg-red-50/35"
-          : ordem.status === "pronta"
-            ? "border-border border-l-emerald-500 hover:border-emerald-300"
-            : ordem.status === "aguardando_peca"
-              ? "border-border border-l-orange-500 hover:border-orange-300"
-              : ordem.classificacao_tempo === "rapido_40min"
-                ? "border-border border-l-green-text hover:border-navy/35"
-                : "border-border border-l-navy hover:border-navy/40",
-        movendo && "opacity-60",
-      )}
+      data-tom={atrasada ? "atrasada" : ordem.status}
+      data-arrastando={arrastando || undefined}
+      onPointerDown={onIniciarArraste ? (evento) => onIniciarArraste(evento, ordem) : undefined}
+      className={cn("ordem-cartao flex flex-col gap-2 rounded-xl p-3", movendo && "opacity-60")}
     >
       <header className="flex items-center justify-between gap-1.5">
-        <h3 id={tituloId} className="font-mono text-xs font-bold tracking-tight text-navy tabular-nums">
+        <h3
+          id={tituloId}
+          className="shrink-0 font-mono text-xs font-bold tracking-tight text-navy tabular-nums"
+        >
           {ordem.numero_os}
         </h3>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           {subetapa && (
-            <span
-              className={cn(
-                "rounded-full border px-1.5 py-0.5 text-[10px] font-semibold",
-                SUBETAPA_ESTILO[ordem.status] ?? "border-border bg-muted text-ink",
-              )}
-            >
+            <span className="ordem-selo truncate rounded-full px-1.5 py-0.5 text-[10px] font-bold">
               {subetapa}
             </span>
           )}
-          <span
-            className={cn(
-              "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
-              ordem.classificacao_tempo === "rapido_40min"
-                ? "bg-green/25 text-green-text"
-                : "bg-navy/10 text-navy",
-            )}
-          >
+          <span className="ordem-selo shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold">
             {ordem.classificacao_tempo === "rapido_40min" ? "Rápido" : "Complexo"}
             <span className="sr-only">: {TIPO_TEMPO_LABEL[ordem.classificacao_tempo]}</span>
           </span>
@@ -110,34 +96,37 @@ export function OrdemCartao({
       </header>
 
       <div className="min-w-0">
-        <p className="truncate text-sm leading-snug font-semibold text-ink" title={ordem.cliente_nome}>
+        <p className="truncate text-sm leading-snug font-bold text-ink" title={ordem.cliente_nome}>
           {ordem.cliente_nome}
         </p>
-        <p className="truncate text-xs text-muted-foreground" title={ordem.maquina}>
+        <p className="truncate text-xs text-ink/80" title={ordem.maquina}>
           {ordem.maquina}
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          <Clock className="size-3 shrink-0 text-navy/70" aria-hidden="true" />
+      <div className="flex items-center gap-x-3 overflow-hidden text-[11px] whitespace-nowrap text-ink/80">
+        <span className="inline-flex shrink-0 items-center gap-1">
+          <Clock className="size-3 shrink-0" aria-hidden="true" />
           {formatarMinutos(ordem.duracao_prevista_min)}
         </span>
-        <span className={cn("inline-flex items-center gap-1", atrasada && "font-semibold text-red-700")}>
-          <CalendarClock className="size-3 shrink-0 text-navy/70" aria-hidden="true" />
-          {formatarPrevisaoCurta(ordem.previsao_entrega)}
-          {atrasada && " · Atrasada"}
+        <span className={cn("inline-flex min-w-0 items-center gap-1", atrasada && "font-bold text-red-900")}>
+          <CalendarClock className="size-3 shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {formatarPrevisaoCurta(ordem.previsao_entrega)}
+            {atrasada && " · Atrasada"}
+          </span>
         </span>
       </div>
 
       {/* Ações simplificadas e diretas para cada etapa */}
-      <div className="flex flex-col gap-1.5 border-t border-border/80 pt-2">
+      {/* Altura reservada para duas ações: todos os cartões ficam do mesmo tamanho. */}
+      <div className="ordem-acoes mt-auto flex flex-col justify-end gap-1.5 border-t border-ink/10 pt-2">
         {(ordem.status === "recebida" || ordem.status === "diagnostico") && (
           <button
             type="button"
             disabled={desabilitado}
             onClick={() => onAbrirOrcamento(ordem)}
-            className="inline-flex h-8 cursor-pointer items-center justify-between gap-1.5 rounded-lg bg-navy/8 px-2.5 text-xs font-semibold text-navy transition-[background-color,transform] duration-150 hover:bg-navy/15 focus-visible:outline-2 focus-visible:outline-navy active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className={cn(ACAO, "ordem-acao-clara h-8 justify-between text-xs")}
           >
             <span className="inline-flex items-center gap-1.5">
               <FileText className="size-3.5 shrink-0" aria-hidden="true" />
@@ -155,7 +144,7 @@ export function OrdemCartao({
                 type="button"
                 disabled={desabilitado}
                 onClick={() => onMover(ordem, "em_bancada")}
-                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-navy px-2.5 text-xs font-semibold text-paper transition-[background-color,transform] duration-150 hover:bg-navy/90 focus-visible:outline-2 focus-visible:outline-navy active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                className={cn(ACAO, "ordem-acao-principal h-8 justify-center text-xs")}
               >
                 <Play className="size-3 shrink-0" aria-hidden="true" />
                 Iniciar conserto
@@ -165,7 +154,7 @@ export function OrdemCartao({
             <div className="grid grid-cols-2 gap-1.5">
               <Link
                 to={`/orcamento?os=${encodeURIComponent(ordem.id)}`}
-                className="inline-flex h-7 items-center justify-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-medium text-navy transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-navy"
+                className={cn(ACAO, "ordem-acao-clara h-7 justify-center text-[11px]")}
               >
                 Ver orçamento
               </Link>
@@ -174,7 +163,7 @@ export function OrdemCartao({
                   type="button"
                   disabled={desabilitado}
                   onClick={() => onMover(ordem, "recusada")}
-                  className="inline-flex h-7 cursor-pointer items-center justify-center rounded-lg border border-red-200 bg-card px-2 text-[11px] font-medium text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
+                  className={cn(ACAO, "ordem-acao-recusar h-7 justify-center text-[11px]")}
                 >
                   Recusar
                   <span className="sr-only"> ({ordem.numero_os})</span>
@@ -191,7 +180,7 @@ export function OrdemCartao({
                 type="button"
                 disabled={desabilitado}
                 onClick={() => onMover(ordem, "pronta")}
-                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-navy px-2.5 text-xs font-semibold text-paper transition-[background-color,transform] duration-150 hover:bg-navy/90 focus-visible:outline-2 focus-visible:outline-navy active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                className={cn(ACAO, "ordem-acao-principal h-8 justify-center text-xs")}
               >
                 <Check className="size-3.5 shrink-0" aria-hidden="true" />
                 Marcar pronta
@@ -203,7 +192,7 @@ export function OrdemCartao({
                 type="button"
                 disabled={desabilitado}
                 onClick={() => onMover(ordem, "aguardando_peca")}
-                className="inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-orange-300 bg-orange-50/70 px-2.5 text-[11px] font-semibold text-orange-900 transition-[background-color,transform] duration-150 hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-navy active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                className={cn(ACAO, "ordem-acao-peca h-7 justify-center text-[11px]")}
               >
                 <PauseCircle className="size-3.5 shrink-0" aria-hidden="true" />
                 Falta peça
@@ -218,7 +207,7 @@ export function OrdemCartao({
             type="button"
             disabled={desabilitado}
             onClick={() => onMover(ordem, "em_bancada")}
-            className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-navy/30 bg-card px-2.5 text-xs font-semibold text-navy transition-[background-color,transform] duration-150 hover:bg-navy/5 focus-visible:outline-2 focus-visible:outline-navy active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className={cn(ACAO, "ordem-acao-principal h-8 justify-center text-xs")}
           >
             <Play className="size-3 shrink-0" aria-hidden="true" />
             Peça chegou · Retomar
@@ -229,7 +218,7 @@ export function OrdemCartao({
         {vaiParaEntrega && (
           <Link
             to={`/entrega?os=${encodeURIComponent(ordem.id)}`}
-            className="inline-flex h-8 items-center justify-between gap-1.5 rounded-lg bg-green/25 px-2.5 text-xs font-semibold text-green-text transition-colors hover:bg-green/35 focus-visible:outline-2 focus-visible:outline-navy"
+            className={cn(ACAO, "ordem-acao-sucesso h-8 justify-between text-xs")}
           >
             <span className="inline-flex items-center gap-1.5">
               <PackageCheck className="size-3.5 shrink-0" aria-hidden="true" />

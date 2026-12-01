@@ -7,6 +7,17 @@ Uma seção por versão, a mais nova no topo, com título exatamente `# X.Y.Z`.
 Frases diretas e claras para quem opera o balcão da oficina.
 -->
 
+# 1.1.0
+
+Bancada mais fácil de usar e aviso de atualização em formato largo.
+
+O que muda:
+- Cartões da bancada: todos do mesmo tamanho e pintados pela situação do serviço.
+- Arraste para mover: segure um cartão e leve até a coluna de destino. Um rastro mostra de onde ele saiu e onde vai ficar.
+- Simulador: botão temporário na barra da janela que apaga os cadastros e monta um cenário pronto para demonstração, sempre pedindo confirmação.
+- Aviso de atualização mais largo e baixo, com as novidades ao lado.
+- Etiqueta térmica sem o código interno no título dos acessórios.
+
 # 1.0.1
 
 Correção de segurança no acesso aos dados da oficina.
@@ -18,10 +29,10 @@ O que muda:
 
 # 1.0.0
 
-Primeira versão oficial de produção do CosturaOS na branch `main` (Unidade III — UFERSA 2026.2), reunindo todas as entregas da equipe e a documentação consolidada v4.0.
+Primeira versão oficial de produção do CosturaOS (Unidade III, UFERSA 2026.2), reunindo todas as entregas da equipe e a documentação consolidada v4.0.
 
 O que muda:
-- Lançamento oficial `v1.0.0`: consolida a operação completa do balcão (Clientes, Máquinas com histórico, Abrir Serviço em modal com checklist obrigatório e etiqueta térmica, Bancada simplificada em 4 colunas, Orçamento + WhatsApp, Entrega + Pagamento Sandbox + Garantia de 90 dias, Catálogo de Serviços e Agenda Mapa de Calor com as 3 próximas entregas).
+- Lançamento oficial 1.0.0: consolida a operação completa do balcão (Clientes, Máquinas com histórico, Abrir Serviço em modal com checklist obrigatório e etiqueta térmica, Bancada simplificada em 4 colunas, Orçamento + WhatsApp, Entrega + Pagamento Sandbox + Garantia de 90 dias, Catálogo de Serviços e Agenda Mapa de Calor com as 3 próximas entregas).
 - Aplicativo desktop estável e leve (Tauri v2): janela própria sem piscar, viewport travado em 1080×680 mínimo, instalador NSIS personalizado e atualizações automáticas assinadas com Ed25519.
 - Portal web e agenda online integrados: acompanhamento da OS pelo cliente, disponibilidade pública sem dados pessoais, fila em tempo real para operários autenticados e cadastro protegido por convite com código OTP de 6 dígitos por e-mail.
 

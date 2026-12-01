@@ -139,4 +139,4 @@ Para ter dados na tela, entre com o login de teste. Sem login, o banco não devo
 - A duração vem do catálogo. Em **Ajustes**, um dia equivale a uma jornada da oficina. A sugestão de entrega procura jornadas de trabalho com espaço e o calendário distribui os serviços longos pelos dias de funcionamento.
 - O operador confirma o orçamento na abertura e o pedido entra em **Em Conserto**. Quem ainda tem pedidos nas etapas anteriores pode concluir o orçamento pelo detalhe em **Pedidos**.
 - Ao mover um pedido para **Pronta**, o operador pode copiar uma mensagem com o cliente, o serviço e o dia da conclusão. A retirada, o pagamento e a garantia são acessados pelo pedido.
-- **Pedidos** lista as ordens paginadas de todas as etapas, com detalhes e movimentações. **Histórico** abre a lista geral das movimentações.
+- **Pedidos** e **Histórico** listam os serviços por pedido e mostram o orçamento, o valor cobrado ou o pagamento recebido conforme a situação. Selecionar um pedido abre o detalhe com peças, serviços, desconto, pagamentos e movimentações. O número nos cartões da **Bancada** também abre o detalhe.

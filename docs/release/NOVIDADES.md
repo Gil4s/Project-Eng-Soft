@@ -14,6 +14,7 @@ O balcão reúne os cadastros, os pedidos e a agenda sem sair da Bancada.
 O que muda:
 - Abra Clientes, Máquinas, Pedidos, Histórico e Ajustes em janelas sobre a Bancada. O calendário central abre a Agenda e sinaliza os novos pedidos.
 - Em Abrir Serviço, cadastre cliente ou máquina sem perder o formulário, descreva os acessórios e confirme o orçamento. O prazo usa a duração do catálogo.
+- Veja o valor de cada serviço na Bancada, em Pedidos e no Histórico. Ao selecionar um serviço, confira os itens, o desconto e os pagamentos.
 - Ao marcar um pedido como Pronta, copie a mensagem de retirada. Registre a entrega no painel Pedidos.
 - O botão de download fica verde quando o aplicativo está em dia e azul quando chega uma versão. O cartão permite baixar agora ou adiar.
 - O login dá mais destaque ao botão Criar conta com convite.

@@ -10,7 +10,7 @@
   isolation: isolate;
   overflow: hidden;
   /* Altura única, calculada pelo cartão com mais opções (aguardando o cliente). */
-  height: 12.5rem;
+  height: 13.5rem;
   cursor: grab;
   border: 1px solid var(--cartao-borda);
   background: linear-gradient(145deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 52%), var(--cartao-fundo);

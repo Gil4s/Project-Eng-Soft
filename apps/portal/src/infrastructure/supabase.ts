@@ -255,7 +255,8 @@ export const portalAuthGateway: PortalAuthGateway = {
     const { data, error } = await client.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { nome: name.trim() } },
+      // O banco confere o convite e autoriza a conta; sem ele, a conta não acessa nada.
+      options: { data: { nome: name.trim(), convite: inviteCode.trim() } },
     });
 
     if (error) {

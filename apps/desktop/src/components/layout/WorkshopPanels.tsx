@@ -17,6 +17,7 @@ export function WorkshopPanels({ routes, board }: Props) {
   const panel = routes.find((route) => route.path === location.pathname && route.path !== "/bancada");
   const pedidos = panel?.path === "/pedidos" || panel?.path === "/historico";
   const amplo = pedidos || panel?.path === "/agenda";
+  const ajustes = panel?.path === "/ajustes";
   const onBoard = location.pathname === "/bancada";
   const boardLocation = onBoard ? location : "/bancada";
   let redirect: string | undefined;
@@ -67,10 +68,14 @@ export function WorkshopPanels({ routes, board }: Props) {
                 );
               }}
               className={cn(
-                "workshop-panel flex max-h-dvh max-w-none flex-col gap-0 overflow-hidden p-0 max-sm:h-dvh max-sm:w-screen max-sm:rounded-none sm:max-w-none",
-                amplo
-                  ? "h-[min(97dvh,1100px)] w-[min(98vw,1650px)]"
-                  : "h-[min(90dvh,900px)] w-[min(96vw,1400px)]",
+                "workshop-panel flex max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none",
+                ajustes
+                  ? "max-h-[90dvh] w-[min(94vw,760px)]"
+                  : "max-h-dvh max-sm:h-dvh max-sm:w-screen max-sm:rounded-none",
+                !ajustes &&
+                  (amplo
+                    ? "h-[min(97dvh,1100px)] w-[min(98vw,1650px)]"
+                    : "h-[min(90dvh,900px)] w-[min(96vw,1400px)]"),
               )}
             >
               <DialogHeader className="shrink-0 border-b border-border bg-card px-4 py-4 sm:px-6">

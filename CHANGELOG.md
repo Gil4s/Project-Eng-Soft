@@ -4,6 +4,14 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
+## [1.4.0] — 01/12/2026
+
+- Novidades com cabeçalho fixo, rolagem no conteúdo e botão Entendi.
+- Agenda encaixada na barra da janela e sem selo duplicado da Bancada.
+- Pedidos com detalhe compacto e rolagem no campo de descrição quando necessário.
+- Formulários sobrepostos com mais contraste e Ajustes em janela compacta.
+- Cadastro com 14 tipos de máquina e migração que preserva os cadastros existentes.
+
 ## [1.3.0] — 01/12/2026
 
 - Pedidos e Histórico com janelas ampliadas, miniatura de data no cartão e calendário mensal no detalhe.

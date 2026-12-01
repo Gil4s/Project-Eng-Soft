@@ -7,6 +7,17 @@ Uma seção por versão, a mais nova no topo, com título exatamente `# X.Y.Z`.
 Frases diretas e claras para quem opera o balcão da oficina.
 -->
 
+# 1.4.0
+
+O detalhe dos pedidos ficou mais compacto e os cadastros ficaram mais fáceis de distinguir da tela ao fundo.
+
+O que muda:
+- Em Novidades, o cabeçalho e o botão Entendi ficam sempre visíveis enquanto você rola as notas.
+- A Agenda começa na barra da janela do Windows e a Bancada fica acessível pelo menu.
+- Em Pedidos, descrições longas rolam dentro do próprio campo.
+- Os formulários ganharam mais contraste e Ajustes abre em uma janela que ocupa menos espaço.
+- O cadastro oferece 14 tipos de máquina, incluindo caseadeira, botoneira, travete e quilting.
+
 # 1.3.0
 
 Pedidos e Histórico ganharam mais espaço para consultar o calendário e os dados do serviço.

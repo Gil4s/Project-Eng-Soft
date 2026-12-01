@@ -25,7 +25,22 @@ describe("enums do domínio", () => {
   });
 
   it("tem rótulo em português para todos os tipos de máquina", () => {
-    expect(TIPO_MAQUINA).toHaveLength(7);
+    expect(TIPO_MAQUINA).toEqual([
+      "domestica_mecanica",
+      "domestica_eletronica",
+      "industrial_reta",
+      "industrial_zigue_zague",
+      "industrial_transporte_duplo_triplo",
+      "overlock_interlock",
+      "galoneira",
+      "caseadeira",
+      "botoneira",
+      "travete",
+      "ponto_invisivel",
+      "bordadeira_computadorizada",
+      "quilting",
+      "outra",
+    ]);
     for (const tipo of TIPO_MAQUINA) {
       expect(TIPO_MAQUINA_LABEL[tipo]).toBeTruthy();
     }

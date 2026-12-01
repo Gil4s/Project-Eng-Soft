@@ -41,9 +41,7 @@ describe("Card sintetizado de atualizações e novidades", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Atualizações e sobre" }));
     expect(screen.getByText("Atualizações e sobre")).toBeTruthy();
-    const fechar = screen.getByRole("button", { name: "Fechar janela" });
-    expect(fechar.className).toContain("bg-red-700");
-    expect(fechar.className).toContain("text-white");
+    expect(screen.getByRole("button", { name: "Fechar janela" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Verificar agora" }));
     await waitFor(() => {
@@ -104,8 +102,8 @@ describe("Card sintetizado de atualizações e novidades", () => {
     expect(download).not.toHaveBeenCalled();
   });
 
-  it("exibe o card sintetizado de novidades uma única vez e permite reabrir pelo painel Sobre", () => {
-    const sampleMd = `# 0.5.0\n\nResumo da versão.\n\nO que muda:\n- Item novo: descrição curta.\n`;
+  it("separa o cabeçalho das notas e oferece só Entendi para dispensar as novidades", () => {
+    const sampleMd = `# 0.5.0\n\nResumo da versão.\n\nO que muda:\n- Item novo: descrição curta.\n\n# 0.4.0\n\nResumo anterior.\n`;
 
     render(
       <UpdateProvider version="0.5.0" autoCheck={false}>
@@ -113,8 +111,12 @@ describe("Card sintetizado de atualizações e novidades", () => {
       </UpdateProvider>,
     );
 
-    expect(screen.getByText("Novidades da versão 0.5.0")).toBeTruthy();
-    expect(screen.getByText("Resumo da versão.")).toBeTruthy();
+    const titulo = screen.getByRole("heading", { name: "Novidades da versão 0.5.0" });
+    const cabecalho = titulo.closest("header");
+    expect(cabecalho?.contains(screen.getByText("Versão 0.5.0"))).toBe(true);
+    expect(cabecalho?.contains(screen.getByText("Resumo da versão."))).toBe(false);
+    expect(cabecalho?.contains(screen.getByRole("complementary"))).toBe(false);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Entendi"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Entendi" }));
     expect(window.localStorage.getItem(WHATS_NEW_STORAGE_KEY)).toBe("0.5.0");

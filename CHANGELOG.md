@@ -4,6 +4,14 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
+## [1.3.0] — 01/12/2026
+
+- Pedidos e Histórico com janelas ampliadas, miniatura de data no cartão e calendário mensal no detalhe.
+- Cópia do número da OS com aviso no topo. Histórico começa nos finalizados e pode mostrar todos os pedidos.
+- Catálogo na aba Serviços, funcionamento e equipe em Ajustes, e Agenda central com botão redondo separado do cabeçalho.
+- A listagem de Máquinas concentra os dados do equipamento. O vínculo com o cliente continua no cadastro e nos detalhes.
+- Cartão de atualização mais alto, com novidades e histórico de versões em colunas distintas e botão de fechar vermelho.
+
 ## [1.2.0] — 01/12/2026
 
 Operação da oficina em painéis sobre a Bancada. Documentação de entrega **v4.3**.

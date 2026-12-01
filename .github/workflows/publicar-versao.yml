@@ -1,0 +1,36 @@
+# Publica uma versão que o workflow Release gerou como rascunho, na hora marcada ou na hora do
+# clique (ADR-010). A espera acontece dentro da própria execução porque o agendamento por cron do
+# GitHub pode atrasar vários minutos. Rodar de novo substitui a execução que estava esperando.
+name: Publicar versão
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão em rascunho, sem o v (exemplo: 1.2.0)"
+        type: string
+        required: true
+      horario:
+        description: "Hora de Mossoró, AAAA-MM-DD HH:MM, até 5h50 à frente. Vazio publica agora"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-versao
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    name: publicar a versão
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/publicar-versao.sh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          VERSAO: ${{ inputs.versao }}
+          HORARIO: ${{ inputs.horario }}

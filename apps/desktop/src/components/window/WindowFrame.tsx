@@ -10,6 +10,7 @@ let startupPromise: Promise<boolean> | null = null;
 export interface WindowFrameProps {
   version: string;
   contextLabel?: string | null;
+  calendarDocked?: boolean;
   titlebarActions?: ReactNode;
   onOpenAbout?: () => void;
   children: ReactNode;
@@ -23,6 +24,7 @@ export interface WindowFrameProps {
 export function WindowFrame({
   version,
   contextLabel,
+  calendarDocked = false,
   titlebarActions,
   onOpenAbout,
   children,
@@ -93,7 +95,10 @@ export function WindowFrame({
   }
 
   return (
-    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-paper print:h-auto print:w-auto print:overflow-visible">
+    <div
+      data-calendar-docked={calendarDocked || undefined}
+      className="costura-window-frame flex h-dvh w-screen flex-col overflow-hidden bg-paper print:h-auto print:w-auto print:overflow-visible"
+    >
       <DesktopTitlebar
         version={version}
         contextLabel={contextLabel}
@@ -111,7 +116,7 @@ export function WindowFrame({
         }}
         actions={titlebarActions}
       />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden print:overflow-visible">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-visible">{children}</div>
     </div>
   );
 }

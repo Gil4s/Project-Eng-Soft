@@ -60,7 +60,7 @@ export function WhatsNewDialog({
       title={`Novidades da versão ${notes.version}`}
       singleVersion={notes.version}
       waves
-      onClose={handleClose}
+      dismissible={false}
       history={
         priorVersions.length > 0 ? (
           <ReleaseHistory releases={priorVersions} installedVersion={version} />

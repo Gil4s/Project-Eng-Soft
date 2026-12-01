@@ -45,9 +45,16 @@ export const TIPO_MAQUINA = [
   "domestica_mecanica",
   "domestica_eletronica",
   "industrial_reta",
+  "industrial_zigue_zague",
+  "industrial_transporte_duplo_triplo",
   "overlock_interlock",
   "galoneira",
+  "caseadeira",
+  "botoneira",
+  "travete",
+  "ponto_invisivel",
   "bordadeira_computadorizada",
+  "quilting",
   "outra",
 ] as const;
 export type TipoMaquina = (typeof TIPO_MAQUINA)[number];
@@ -56,9 +63,16 @@ export const TIPO_MAQUINA_LABEL: Record<TipoMaquina, string> = {
   domestica_mecanica: "Doméstica mecânica",
   domestica_eletronica: "Doméstica eletrônica",
   industrial_reta: "Industrial reta",
+  industrial_zigue_zague: "Industrial zigue-zague",
+  industrial_transporte_duplo_triplo: "Industrial com transporte duplo ou triplo",
   overlock_interlock: "Overlock / Interlock",
   galoneira: "Galoneira",
+  caseadeira: "Caseadeira",
+  botoneira: "Botoneira",
+  travete: "Travete",
+  ponto_invisivel: "Máquina de ponto invisível",
   bordadeira_computadorizada: "Bordadeira computadorizada",
+  quilting: "Máquina de quilting",
   outra: "Outra",
 };
 

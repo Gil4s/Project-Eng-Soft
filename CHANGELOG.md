@@ -4,6 +4,16 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
+## [1.2.0] — 01/12/2026
+
+Operação da oficina em painéis sobre a Bancada. Documentação de entrega **v4.3**.
+
+- Abertura de pedido com orçamento aprovado, acessórios em texto e cadastros no mesmo formulário. A ordem, os itens e o histórico são gravados juntos.
+- Duração configurada no catálogo em minutos, horas ou dias de trabalho. A agenda distribui a carga pelos dias de funcionamento.
+- Calendário central com sinal de novo pedido, painel de Pedidos com entrega e histórico e mensagem de retirada para copiar.
+- Atualizador com ícone de download, indicador verde ou azul e checagem a cada cinco minutos. O pacote baixado é preservado entre checagens.
+- Botão de criação de conta com convite em destaque no login.
+
 ## [1.1.0] — 30/11/2026
 
 Bancada mais fácil de operar, aviso de atualização em formato largo e recursos para a demonstração. Documentação de entrega **v4.2**.

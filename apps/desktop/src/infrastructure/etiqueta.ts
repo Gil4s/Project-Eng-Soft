@@ -60,7 +60,7 @@ export function formatarEtiquetaLocal(dados: DadosEtiquetaOs): string {
     linhas.push(...quebrarLinha(`Previsao: ${dados.previsao_entrega.trim()}`, largura));
   }
 
-  linhas.push(divisorSimples, "Acessorios (RN01):");
+  linhas.push(divisorSimples, "Acessorios:");
   const acessoriosLimpos = dados.acessorios.map((item) => item.trim()).filter(Boolean);
   if (acessoriosLimpos.length === 0) {
     linhas.push("- Somente a maquina");

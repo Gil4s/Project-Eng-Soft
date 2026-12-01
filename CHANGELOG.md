@@ -4,7 +4,9 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
-Nada ainda.
+### Corrigido
+
+- **Etiqueta térmica:** a lista de acessórios deixou de imprimir o código de requisito ao lado do título (`etiqueta.rs` e a pré-visualização em `etiqueta.ts`).
 
 ## [1.0.1] — 30/11/2026
 

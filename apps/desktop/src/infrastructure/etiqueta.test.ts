@@ -18,6 +18,8 @@ describe("etiqueta térmica", () => {
     expect(texto).toContain("OS-2026-0001");
     expect(texto).toContain("Serie: SG-10483");
     expect(texto).toContain("- Pedal elétrico");
+    expect(texto.split(/\r?\n/)).toContain("Acessorios:");
+    expect(texto).not.toContain("RN0");
     expect(texto).toContain("=".repeat(32));
   });
 

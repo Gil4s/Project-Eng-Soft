@@ -4,6 +4,22 @@ Mudanças de cada versão do CosturaOS. A versão do app segue `apps/desktop/pac
 
 ## [Não lançado]
 
+## [1.1.0] — 30/11/2026
+
+Bancada mais fácil de operar, aviso de atualização em formato largo e recursos para a demonstração. Documentação de entrega **v4.2**.
+
+### Adicionado
+
+- **Arraste na bancada:** o cartão pode ser levado até a coluna de destino; um rastro mostra a origem e o destino, e só as transições permitidas aceitam a soltura (RN01, RN03, RN04).
+- **Simulador (temporário, ADR-011, migração `20261130230000_simulador_cenario_demonstracao.sql`):** botão que apaga o movimento da oficina e monta o cenário de demonstração, depois de confirmação. Protegido por trava no banco.
+- **Publicação com hora marcada (ADR-010):** o workflow Release gera rascunhos e o workflow Publicar versão distribui no horário escolhido. Merge com versão já gerada não refaz o instalador.
+
+### Alterado
+
+- Cartões da bancada com o mesmo tamanho, pintados pela situação do serviço.
+- Aviso de atualização, Atualizações e sobre e Novidades em formato horizontal, com o resumo à esquerda e as novidades à direita.
+- `supabase/seed/demo.sql` passa a usar o mesmo cenário do Simulador.
+
 ### Corrigido
 
 - **Etiqueta térmica:** a lista de acessórios deixou de imprimir o código de requisito ao lado do título (`etiqueta.rs` e a pré-visualização em `etiqueta.ts`).

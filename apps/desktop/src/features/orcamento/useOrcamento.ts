@@ -34,6 +34,8 @@ export function useSalvarOrcamento() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: orcamentoKeys.todas });
       await queryClient.invalidateQueries({ queryKey: CHAVE_BANCADA });
+      void queryClient.invalidateQueries({ queryKey: ["pedidos"] });
+      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
     },
   });
 }
@@ -47,6 +49,8 @@ export function useRegistrarDecisao() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: orcamentoKeys.todas });
       await queryClient.invalidateQueries({ queryKey: CHAVE_BANCADA });
+      void queryClient.invalidateQueries({ queryKey: ["pedidos"] });
+      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
     },
   });
 }

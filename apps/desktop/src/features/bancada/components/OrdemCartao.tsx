@@ -153,7 +153,7 @@ export function OrdemCartao({
             )}
             <div className="grid grid-cols-2 gap-1.5">
               <Link
-                to={`/orcamento?os=${encodeURIComponent(ordem.id)}`}
+                to={`/pedidos?os=${encodeURIComponent(ordem.id)}`}
                 className={cn(ACAO, "ordem-acao-clara h-7 justify-center text-[11px]")}
               >
                 Ver orçamento
@@ -217,7 +217,7 @@ export function OrdemCartao({
 
         {vaiParaEntrega && (
           <Link
-            to={`/entrega?os=${encodeURIComponent(ordem.id)}`}
+            to={`/pedidos?retirada=1&os=${encodeURIComponent(ordem.id)}`}
             className={cn(ACAO, "ordem-acao-sucesso h-8 justify-between text-xs")}
           >
             <span className="inline-flex items-center gap-1.5">

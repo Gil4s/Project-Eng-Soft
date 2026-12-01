@@ -1,18 +1,15 @@
 import { STATUS_OS_LABEL, type StatusOS } from "@costuraos/shared";
-import { Archive, ClipboardPlus, LoaderCircle, RefreshCw, Search } from "lucide-react";
+import { ClipboardPlus, LoaderCircle, RefreshCw, Search } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
-import { StatusOSBadge } from "@/components/StatusOSBadge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { AbrirServicoDialog } from "@/features/ordens/components/AbrirServicoDialog";
 import {
   COLUNAS_BANCADA_SIMPLIFICADA,
   agruparPorColunaSimplificada,
   estaAtrasada,
-  formatarMinutos,
   motivoSemDestino,
   precisaIniciarDiagnosticoParaOrcamento,
   type ColunaBancadaSimplificada,
@@ -21,6 +18,7 @@ import {
 import { useBancadaGateway } from "./bancada.context";
 import { AvisoCapacidade } from "./components/AvisoCapacidade";
 import { BancadaColuna } from "./components/BancadaColuna";
+import { MensagemRetiradaDialog } from "./components/MensagemRetiradaDialog";
 import { RastroArraste } from "./components/RastroArraste";
 import { useArrasteDeCartao, type SessaoArraste } from "./useArrasteDeCartao";
 import { useCapacidadeDaBancada, useMoverOrdem, useOrdensDaBancada } from "./useBancada";
@@ -47,7 +45,7 @@ export function BancadaPage() {
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<FiltroRapido>("todas");
-  const [finalizadasAberto, setFinalizadasAberto] = useState(false);
+  const [avisoRetirada, setAvisoRetirada] = useState<{ ordem: OrdemNaBancada; data: string } | null>(null);
 
   const abrirPelaUrl = searchParams.get("abrirServico") === "1";
   const [modalServicoAberto, setModalServicoAberto] = useState(abrirPelaUrl);
@@ -83,17 +81,15 @@ export function BancadaPage() {
     });
   }, [ordensQuery.data, busca, filtro, agora]);
 
-  const { ativas, finalizadas } = useMemo(
-    () => agruparPorColunaSimplificada(ordensFiltradas),
-    [ordensFiltradas],
-  );
+  const { ativas } = useMemo(() => agruparPorColunaSimplificada(ordensFiltradas), [ordensFiltradas]);
 
   function handleMover(ordem: OrdemNaBancada, novoStatus: StatusOS) {
     setMensagem(null);
     moverOrdem.mutate(
       { ordemId: ordem.id, novoStatus },
       {
-        onSuccess: () => {
+        onSuccess: (historico) => {
+          if (novoStatus === "pronta") setAvisoRetirada({ ordem, data: historico.data_mudanca });
           const texto = `${ordem.numero_os} movida para ${STATUS_OS_LABEL[novoStatus]}.`;
           setMensagem(texto);
           toast.success(texto);
@@ -115,7 +111,7 @@ export function BancadaPage() {
 
   function handleAbrirOrcamento(ordem: OrdemNaBancada) {
     if (!precisaIniciarDiagnosticoParaOrcamento(ordem.status)) {
-      navigate(`/orcamento?os=${encodeURIComponent(ordem.id)}`);
+      navigate(`/pedidos?os=${encodeURIComponent(ordem.id)}`);
       return;
     }
 
@@ -126,7 +122,7 @@ export function BancadaPage() {
       {
         onSuccess: () => {
           setMensagem(`${ordem.numero_os} movida para Em Diagnóstico.`);
-          navigate(`/orcamento?os=${encodeURIComponent(ordem.id)}`);
+          navigate(`/pedidos?os=${encodeURIComponent(ordem.id)}`);
         },
         onError: (erro) => {
           toast.error(erro instanceof Error ? erro.message : "Não foi possível iniciar o orçamento.");
@@ -184,20 +180,6 @@ export function BancadaPage() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setFinalizadasAberto(true)}
-            title="Consultar serviços entregues ou recusados"
-          >
-            <Archive aria-hidden="true" className="size-3.5" />
-            Finalizadas
-            <span className="rounded-full bg-secondary px-1.5 py-0.2 text-[11px] font-bold text-navy tabular-nums">
-              {finalizadas.length}
-            </span>
-          </Button>
-
           <Button
             type="button"
             variant="outline"
@@ -298,57 +280,7 @@ export function BancadaPage() {
 
       {sessao && <RastroArraste sessao={sessao} />}
 
-      {/* Modal de serviços finalizados (Entregue / Recusada) */}
-      <Dialog open={finalizadasAberto} onOpenChange={setFinalizadasAberto}>
-        <DialogContent className="flex max-h-[82dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-          <DialogHeader className="shrink-0 border-b border-border bg-paper px-6 py-4">
-            <DialogTitle className="flex items-center gap-2 text-navy">
-              <Archive className="size-4 text-navy" aria-hidden="true" />
-              Serviços finalizados ({finalizadas.length})
-            </DialogTitle>
-            <DialogDescription>
-              Ordens já entregues ou com orçamento recusado (retirada pela tela de Entrega).
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
-            {finalizadas.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                Nenhum serviço entregue ou recusado no filtro atual.
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-2.5">
-                {finalizadas.map((ordem) => (
-                  <li
-                    key={ordem.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-mono text-xs font-bold text-navy">{ordem.numero_os}</p>
-                      <p className="truncate font-semibold text-ink">{ordem.cliente_nome}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {ordem.maquina} · {formatarMinutos(ordem.duracao_prevista_min)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <StatusOSBadge status={ordem.status} />
-                      {ordem.status === "recusada" && (
-                        <Link
-                          to={`/entrega?os=${encodeURIComponent(ordem.id)}`}
-                          onClick={() => setFinalizadasAberto(false)}
-                          className="rounded-lg bg-navy/8 px-2.5 py-1 text-xs font-semibold text-navy hover:bg-navy/15"
-                        >
-                          Entrega →
-                        </Link>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {avisoRetirada && <MensagemRetiradaDialog {...avisoRetirada} onFechar={() => setAvisoRetirada(null)} />}
 
       {/* Modal sobreposto Abrir Serviço */}
       <AbrirServicoDialog

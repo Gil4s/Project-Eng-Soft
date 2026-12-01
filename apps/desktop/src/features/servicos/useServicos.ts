@@ -36,6 +36,7 @@ export function useCriarServico() {
     mutationFn: (input: CriarServicoInput) => gateway.criarServico(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: servicosKeys.lista });
+      void qc.invalidateQueries({ queryKey: ["ordens", "servicos-ativos"] });
     },
   });
 }
@@ -48,6 +49,7 @@ export function useAtualizarServico() {
     mutationFn: (input: AtualizarServicoInput) => gateway.atualizarServico(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: servicosKeys.lista });
+      void qc.invalidateQueries({ queryKey: ["ordens", "servicos-ativos"] });
     },
   });
 }
@@ -60,6 +62,7 @@ export function useAlternarAtivoServico() {
     mutationFn: ({ id, ativo }: { id: string; ativo: boolean }) => gateway.alternarAtivo(id, ativo),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: servicosKeys.lista });
+      void qc.invalidateQueries({ queryKey: ["ordens", "servicos-ativos"] });
     },
   });
 }

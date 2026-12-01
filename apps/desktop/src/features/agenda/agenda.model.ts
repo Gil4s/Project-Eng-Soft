@@ -242,12 +242,5 @@ export function calcularCargaFilaMinutos(ordens: readonly OrdemNaAgenda[]): numb
 
 /** Define a rota mais direta para atuar sobre uma OS listada na Agenda. */
 export function destinoOrdemNaAgenda(ordem: OrdemNaAgenda): string {
-  const status: StatusOS = ordem.status;
-  if (status === "diagnostico" || status === "aguardando_aprovacao") {
-    return `/orcamento?os=${encodeURIComponent(ordem.id)}`;
-  }
-  if (status === "pronta" || status === "recusada") {
-    return `/entrega?os=${encodeURIComponent(ordem.id)}`;
-  }
-  return "/bancada";
+  return `/pedidos?os=${encodeURIComponent(ordem.id)}`;
 }

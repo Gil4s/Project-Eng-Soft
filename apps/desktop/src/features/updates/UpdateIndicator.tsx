@@ -1,4 +1,4 @@
-import { ArrowDownToLine, LoaderCircle, PackageCheck, RefreshCw, TriangleAlert } from "lucide-react";
+import { Download, LoaderCircle, TriangleAlert } from "lucide-react";
 import { calculateProgressPercent } from "@/application/appUpdates";
 import { cn } from "@/lib/utils";
 import { useUpdates } from "./updateContext";
@@ -27,12 +27,17 @@ export function UpdateIndicator({ variant = "header" }: UpdateIndicatorProps) {
     ? "text-paper/80 hover:bg-white/12 hover:text-paper"
     : "border-border bg-card text-navy hover:bg-muted";
 
-  if (state.kind === "available") {
+  if (state.kind === "up_to_date") {
+    label = "CosturaOS atualizado. Ver detalhes";
+    accentClass = isTitlebar
+      ? "bg-green/15 text-green hover:bg-green/25"
+      : "border-green/50 bg-accent text-green-text";
+  } else if (state.kind === "available") {
     label = `Nova versão ${state.update.version} disponível`;
     shortTag = `v${state.update.version}`;
     accentClass = isTitlebar
-      ? "bg-green/20 text-green hover:bg-green/30 ring-1 ring-green/40"
-      : "border-green/50 bg-accent text-green-text hover:bg-accent/80";
+      ? "bg-blue-600 text-white hover:bg-blue-700 ring-1 ring-blue-300"
+      : "border-blue-700 bg-blue-600 text-white hover:bg-blue-700";
   } else if (state.kind === "downloading") {
     label = progress !== null ? `Baixando atualização (${progress}%)` : "Baixando atualização";
     shortTag = progress !== null ? `${progress}%` : "Baixando";
@@ -43,8 +48,8 @@ export function UpdateIndicator({ variant = "header" }: UpdateIndicatorProps) {
     label = `Atualização ${state.update.version} pronta para instalar`;
     shortTag = "Instalar";
     accentClass = isTitlebar
-      ? "bg-green text-[#142544] font-semibold hover:brightness-105"
-      : "border-green-text/40 bg-green text-[#142544] font-semibold hover:brightness-95";
+      ? "bg-blue-600 text-white hover:bg-blue-700"
+      : "border-blue-700 bg-blue-600 text-white hover:bg-blue-700";
   } else if (state.kind === "installing") {
     label = "Instalando atualização";
     shortTag = "Instalando";
@@ -95,14 +100,10 @@ export function UpdateIndicator({ variant = "header" }: UpdateIndicatorProps) {
         </span>
       ) : state.kind === "checking" || state.kind === "installing" ? (
         <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-      ) : state.kind === "ready_to_install" ? (
-        <PackageCheck className="size-3.5" aria-hidden="true" />
-      ) : state.kind === "available" ? (
-        <ArrowDownToLine className="size-3.5" aria-hidden="true" />
       ) : state.kind === "error" ? (
         <TriangleAlert className="size-3.5" aria-hidden="true" />
       ) : (
-        <RefreshCw className="size-3.5" aria-hidden="true" />
+        <Download className="size-3.5" aria-hidden="true" />
       )}
 
       {shortTag ? (

@@ -57,10 +57,13 @@ export function useAbrirOrdem() {
   const qc = useQueryClient();
 
   return useMutation({
+    mutationKey: ["ordens", "abrir"],
     mutationFn: (input: AbrirOrdemInput) => gateway.abrirOrdem(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["bancada"] });
       void qc.invalidateQueries({ queryKey: ["agenda"] });
+      void qc.invalidateQueries({ queryKey: ["entrega"] });
+      void qc.invalidateQueries({ queryKey: ["ordens", "sugestao-dia"] });
       void qc.invalidateQueries({ queryKey: ["maquinas"] });
       void qc.invalidateQueries({ queryKey: ordensKeys.lotacao });
     },

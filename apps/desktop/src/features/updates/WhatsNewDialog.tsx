@@ -26,12 +26,14 @@ export function WhatsNewDialog({
   authenticated,
   markdown = novidadesMarkdown,
 }: WhatsNewDialogProps) {
-  const { whatsNewPreviewOpen, closeWhatsNewPreview } = useUpdates();
+  const { state, panelOpen, whatsNewPreviewOpen, closeWhatsNewPreview } = useUpdates();
   const [notes] = useState(() => parseReleaseNotes(markdown, version));
   const [dismissed, setDismissed] = useState(false);
 
   const autoOpen =
     !dismissed &&
+    !panelOpen &&
+    state.kind !== "available" &&
     notes !== null &&
     shouldShowWhatsNew({
       lastSeenVersion: readLastSeenWhatsNew(),

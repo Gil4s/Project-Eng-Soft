@@ -27,6 +27,11 @@ export function useMoverOrdem() {
   return useMutation({
     mutationFn: (input: MoverOrdemInput) => gateway.moverOrdem(input),
     // Mudar o status mexe nas colunas e na lotação: recarrega as duas.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: bancadaKeys.todas }),
+    onSettled: () =>
+      Promise.all(
+        [bancadaKeys.todas, ["entrega"], ["agenda"], ["orcamento"], ["pedidos"]].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 }

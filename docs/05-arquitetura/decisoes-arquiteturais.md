@@ -109,7 +109,7 @@
 - **Consequências:**
   - Contas que já existiam continuam autorizadas.
   - Aplicativos anteriores à `v1.0.1` não enviam o convite no cadastro: a conta é criada sem acesso. O login das contas antigas continua funcionando.
-  - Um operador precisa definir um convite novo em **Serviços**. Num banco novo, a primeira conta é liberada pelo SQL Editor (veja `supabase/README.md`).
+  - Um operador precisa definir um convite novo em **Ajustes → Acesso da equipe**. Num banco novo, a primeira conta é liberada pelo SQL Editor (veja `supabase/README.md`).
   - Voltar atrás exige recriar as políticas antigas, o que reabre o acesso. Correções devem vir em uma migração nova.
   - Para várias oficinas (ADR-007), `eh_operador()` passa a considerar a oficina da conta.
 
@@ -122,7 +122,7 @@
   - um merge na `main` com uma versão já gerada não refaz o instalador.
 - **Consequências:**
   - A espera usa a própria execução, limitada a 6 horas pelo GitHub: a publicação é marcada no máximo 5h50 antes. O agendamento por cron foi descartado porque pode atrasar vários minutos.
-  - O aplicativo confere atualizações ao abrir, a cada 4 horas e quando a conexão volta. Um app já aberto precisa de **Verificar agora** para receber na hora.
+  - O aplicativo confere atualizações ao abrir, a cada cinco minutos e quando a conexão volta. O botão mantém o ícone de download, fica verde quando a versão está em dia e azul quando há uma nova versão. O cartão permite baixar agora ou adiar. Um pacote já baixado fica pronto para instalação mesmo quando chega o horário da próxima checagem.
 
 ### ADR-011: Simulador que Monta o Cenário de Demonstração
 - **Status:** Aprovado e implementado em 30/11/2026. Recurso temporário.
@@ -134,3 +134,11 @@
 - **Consequências:**
   - A ação apaga dados de todos os computadores e do portal e não tem volta. Antes de a oficina usar dados reais, a trava deve ser desligada: `UPDATE configuracao_oficina SET permite_simulador = false WHERE id = 1;`.
   - Para retirar o recurso, `SIMULADOR_DISPONIVEL = false` no aplicativo e uma migração que remove a função.
+
+
+### Abertura de pedidos e ocupação de várias jornadas
+
+- As migrações `20261201033032_abrir_pedido_aprovado.sql` e `20261201033641_ocupacao_servicos_multidia.sql` foram verificadas em PostgreSQL 18 local, com banco novo e com os nove pedidos de demonstração criados antes da atualização.
+- A RPC de abertura exige operador autorizado, vínculo entre máquina e cliente e confirmação do orçamento. O identificador do formulário permite repetir um envio sem criar outro pedido. Os valores são recebidos em centavos e a transação inclui a ordem, os itens, os acessórios e o histórico.
+- A duração é copiada do serviço ao abrir o pedido. Para serviços que passam de uma jornada, a ocupação é calculada a partir da previsão de entrega e pula os dias de fechamento. A função pública da agenda reaproveita o cálculo e retorna somente os indicadores agregados.
+- As migrações são aditivas. A versão antiga do aplicativo ainda pode gravar pelo fluxo anterior. Aplicar as migrações do Supabase antes de distribuir a versão que chama a nova RPC.

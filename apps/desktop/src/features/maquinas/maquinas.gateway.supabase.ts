@@ -77,7 +77,7 @@ export function criarMaquinasGatewaySupabase({
       if (!busca) return lista;
 
       return lista.filter((m) =>
-        [m.marca, m.modelo, m.numero_serie ?? "", m.cliente_nome].some((campo) =>
+        [m.marca, m.modelo, m.numero_serie ?? "", m.estado_conservacao ?? "", m.cliente_nome].some((campo) =>
           campo.toLowerCase().includes(busca),
         ),
       );

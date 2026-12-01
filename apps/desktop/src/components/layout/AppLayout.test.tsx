@@ -73,10 +73,8 @@ describe("AppLayout (barra superior operacional)", () => {
     expect(screen.getByText("3/8 máq.")).toBeTruthy();
     expect(screen.getByText("Conteúdo da bancada")).toBeTruthy();
 
-    // Abre menu Cadastros contendo Clientes e Máquinas
-    fireEvent.click(screen.getByRole("button", { name: /Cadastros/i }));
-    expect(screen.getByRole("menuitem", { name: /Clientes/i })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: /Máquinas/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Clientes" }).getAttribute("href")).toBe("/clientes");
+    expect(screen.getByRole("link", { name: "Máquinas" }).getAttribute("href")).toBe("/maquinas");
   });
 
   it("oculta barra superior quando hideChrome é true", () => {

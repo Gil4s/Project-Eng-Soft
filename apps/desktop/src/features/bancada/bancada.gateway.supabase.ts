@@ -25,6 +25,7 @@ interface LinhaOrdemBancada {
   classificacao_tempo: TipoTempo;
   duracao_prevista_min: number;
   previsao_entrega: string | null;
+  servicos?: { nome: string } | { nome: string }[] | null;
   clientes: { nome: string } | { nome: string }[] | null;
   equipamentos: { marca: string; modelo: string } | { marca: string; modelo: string }[] | null;
 }
@@ -55,7 +56,7 @@ export function criarBancadaGatewaySupabase({
       const { data, error } = await client
         .from("ordens_servico")
         .select(
-          "id, numero_os, status, classificacao_tempo, duracao_prevista_min, previsao_entrega, clientes(nome), equipamentos(marca, modelo)",
+          "id, numero_os, status, classificacao_tempo, duracao_prevista_min, previsao_entrega, clientes(nome), equipamentos(marca, modelo), servicos(nome)",
         )
         .or(`status.neq.entregue,atualizado_em.gte.${limiteEntregues}`)
         .order("previsao_entrega", { ascending: true, nullsFirst: false });
@@ -74,6 +75,7 @@ export function criarBancadaGatewaySupabase({
           classificacao_tempo: linha.classificacao_tempo,
           duracao_prevista_min: Number(linha.duracao_prevista_min),
           previsao_entrega: linha.previsao_entrega,
+          servico_nome: extrairRelacao(linha.servicos)?.nome,
           cliente_nome: cliente?.nome ?? "Cliente não identificado",
           maquina: formatarNomeMaquina(equipamento),
         };

@@ -54,8 +54,8 @@ export function UpdateAvailableDialog({ authenticated }: UpdateAvailableDialogPr
       }
     >
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Baixar não interrompe o atendimento no balcão. Quando o download e a verificação da assinatura
-        terminarem, você escolhe a hora de reiniciar.
+        Quer baixar a atualização agora? Você pode continuar o atendimento durante o download e escolher
+        quando reiniciar.
       </p>
 
       {nova.notes && (

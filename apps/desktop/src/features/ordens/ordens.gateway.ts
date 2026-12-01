@@ -1,3 +1,4 @@
+import type { ItemOrcamento } from "@/features/orcamento/orcamento.model";
 import type {
   ChecklistAcessorios,
   Cliente,
@@ -9,27 +10,19 @@ import type {
 
 export type ClienteResumoOs = Pick<Cliente, "id" | "nome" | "telefone" | "whatsapp">;
 
-export interface ChecklistEntradaInput {
-  pedal_eletrico: boolean;
-  cabo_forca: boolean;
-  caixa_bobina: boolean;
-  quantidade_bobinas: number;
-  calcador_instalado: boolean;
-  calcadores_adicionais?: string | null;
-  bastidores_bordar?: string | null;
-  outros_itens?: string | null;
-}
-
 export interface AbrirOrdemInput {
+  requestId: string;
   cliente_id: string;
   equipamento_id: string;
   servico_id: string;
-  duracao_prevista_min?: number;
-  previsao_entrega?: string | null;
+  previsao_dia: string | null;
   defeito_relatado: string;
-  checklist: ChecklistEntradaInput;
-  // RN01: confirmação explícita da conferência de acessórios na abertura.
-  checklistConfirmado: boolean;
+  acessorios: string | null;
+  laudo: string;
+  precoServico: number;
+  itensExtras: ItemOrcamento[];
+  desconto: number;
+  aprovado: boolean;
 }
 
 export interface OrdemAbertaResumo {

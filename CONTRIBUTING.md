@@ -175,7 +175,7 @@ gh workflow run release.yml --ref <branch> -f rascunho=true
 gh workflow run publicar-versao.yml -f versao=1.2.0 -f horario="2026-12-01 14:00"
 ```
 
-3. No horário, quem abrir o app (ou clicar em **Verificar agora**) recebe a versão. Um app que já está aberto confere sozinho a cada 4 horas.
+3. No horário, quem abrir o app (ou clicar em **Verificar agora**) recebe a versão. A partir da versão 1.2.0, um app já aberto confere sozinho a cada cinco minutos. Versões anteriores verificam ao abrir ou pelo botão Verificar agora.
 4. Depois, faça o merge normal na `main`. O Release reconhece que a versão já existe e não a gera de novo.
 
 Para cancelar ou trocar o horário, cancele a execução em **Actions** ou rode o comando de novo: a execução nova substitui a que estava esperando.

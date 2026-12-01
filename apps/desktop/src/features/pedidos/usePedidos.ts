@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ItemServicoPeca, Pagamento, StatusOS } from "@costuraos/shared";
+import type { ItemServicoPeca, Pagamento, StatusOS, TipoTempo } from "@costuraos/shared";
 import { extrairRelacao, formatarNomeMaquina } from "@/infrastructure/authSession";
 import { getSupabaseClient } from "@/infrastructure/supabase";
 
 const TAMANHO_PAGINA = 20;
 const CAMPOS =
-  "id, numero_os, status, data_entrada, previsao_entrega, valor_total, defeito_relatado, clientes(nome), servicos(nome), equipamentos(marca, modelo), pagamentos(id, metodo, status, valor, data_pagamento)";
+  "id, numero_os, status, classificacao_tempo, data_entrada, previsao_entrega, valor_total, defeito_relatado, clientes(nome), servicos(nome), equipamentos(marca, modelo), pagamentos(id, metodo, status, valor, data_pagamento)";
 const CAMPOS_DETALHE =
   CAMPOS +
   ", valor_servicos, valor_pecas, valor_desconto, itens_servico_peca(id, tipo, descricao, quantidade, subtotal)";
@@ -17,6 +17,7 @@ interface LinhaPedido {
   id: string;
   numero_os: string;
   status: StatusOS;
+  classificacao_tempo: TipoTempo;
   data_entrada: string;
   previsao_entrega: string | null;
   valor_total: number;
@@ -41,6 +42,7 @@ function lerPedido(linha: LinhaPedido) {
     id: linha.id,
     numero_os: linha.numero_os,
     status: linha.status,
+    classificacao_tempo: linha.classificacao_tempo,
     data_entrada: linha.data_entrada,
     previsao_entrega: linha.previsao_entrega,
     defeito_relatado: linha.defeito_relatado,
@@ -66,15 +68,16 @@ function lerDetalhePedido(linha: LinhaDetalhePedido) {
 }
 
 export type Pedido = ReturnType<typeof lerDetalhePedido>;
+export type ResumoPedido = ReturnType<typeof lerPedido>;
 
-export function usePedidos(pagina: number) {
+export function usePedidos(pagina: number, apenasFinalizados: boolean) {
   return useQuery({
-    queryKey: ["pedidos", "lista", pagina],
+    queryKey: ["pedidos", "lista", apenasFinalizados, pagina],
     queryFn: async () => {
       const inicio = pagina * TAMANHO_PAGINA;
-      const { data, error } = await getSupabaseClient()
-        .from("ordens_servico")
-        .select(CAMPOS)
+      const consulta = getSupabaseClient().from("ordens_servico").select(CAMPOS);
+      if (apenasFinalizados) consulta.in("status", ["entregue", "recusada"]);
+      const { data, error } = await consulta
         .order("data_entrada", { ascending: false })
         .order("id")
         .range(inicio, inicio + TAMANHO_PAGINA);

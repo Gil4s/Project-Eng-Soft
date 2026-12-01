@@ -1,6 +1,9 @@
 import { Download } from "lucide-react";
+import novidadesMarkdown from "../../../../../docs/release/NOVIDADES.md?raw";
+import { getRecentReleaseNotes, parseReleaseNotes } from "@/application/releaseNotes";
 import { Button } from "@/components/ui/button";
 import { SynthesizedUpdateCard } from "./SynthesizedUpdateCard";
+import { ReleaseHistory, ReleaseNotesContent } from "./ReleaseNotesContent";
 import { useUpdates } from "./updateContext";
 
 export interface UpdateAvailableDialogProps {
@@ -25,6 +28,10 @@ export function UpdateAvailableDialog({ authenticated }: UpdateAvailableDialogPr
   }
 
   const nova = state.update;
+  const notes = parseReleaseNotes(`# ${nova.version}\n\n${nova.notes ?? ""}`, nova.version);
+  const priorVersions = parseReleaseNotes(novidadesMarkdown, version)
+    ? getRecentReleaseNotes(novidadesMarkdown, version)
+    : [];
 
   function handleDownloadNow() {
     dismissPrompt(nova.version);
@@ -39,6 +46,11 @@ export function UpdateAvailableDialog({ authenticated }: UpdateAvailableDialogPr
       fromVersion={version}
       toVersion={nova.version}
       waves
+      history={
+        priorVersions.length > 0 ? (
+          <ReleaseHistory releases={priorVersions} installedVersion={version} />
+        ) : undefined
+      }
       onClose={() => dismissPrompt(nova.version)}
       actionsAlign="between"
       actions={
@@ -58,13 +70,11 @@ export function UpdateAvailableDialog({ authenticated }: UpdateAvailableDialogPr
         quando reiniciar.
       </p>
 
-      {nova.notes && (
-        <div className="mt-4 space-y-1.5">
-          <p className="text-xs font-bold tracking-wide text-navy uppercase">Novidades desta versão</p>
-          <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5 text-xs leading-relaxed whitespace-pre-wrap text-slate-600">
-            {nova.notes}
-          </div>
-        </div>
+      {notes && (
+        <section className="mt-5 space-y-3" aria-label="Novidades da versão">
+          <h3 className="text-base font-semibold text-navy">Novidades da versão {notes.version}</h3>
+          <ReleaseNotesContent notes={notes} />
+        </section>
       )}
     </SynthesizedUpdateCard>
   );

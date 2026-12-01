@@ -89,9 +89,11 @@ describe("MaquinasPage (CSU02 / RF14)", () => {
 
     await screen.findByText("Número de série: BR-JX-55021");
     expect(screen.queryByRole("columnheader", { name: "Nº de série" })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Cliente" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Histórico" }));
 
     await screen.findByText("OS-2026-9002");
+    expect(screen.getByText(/Cliente: José Arimatéia Costa/)).toBeTruthy();
     expect(screen.getByText(/Lançadeira original Brother/)).toBeTruthy();
     expect(screen.getByText(/R\$ 80,00/)).toBeTruthy();
   });

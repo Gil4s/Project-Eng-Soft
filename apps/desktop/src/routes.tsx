@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   CalendarDays,
+  ClipboardCheck,
   History,
   ClipboardList,
   Kanban,
@@ -10,6 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { AppRouteItem } from "@/components/layout/AppLayout";
+import { AjustesPage } from "@/features/ajustes/AjustesPage";
 import { AgendaPage } from "@/features/agenda/AgendaPage";
 import { BancadaPage } from "@/features/bancada/BancadaPage";
 import { ClientesPage } from "@/features/clientes/ClientesPage";
@@ -75,11 +77,19 @@ export const routes: AppRoute[] = [
   },
   {
     path: "/servicos",
+    label: "Serviços",
+    description: "Catálogo de serviços, duração e preços",
+    section: "Oficina",
+    icon: ClipboardCheck,
+    element: <ServicosPage />,
+  },
+  {
+    path: "/ajustes",
     label: "Ajustes",
-    description: "Catálogo de serviços e capacidade diária da bancada",
+    description: "Funcionamento da oficina e acesso da equipe",
     section: "Oficina",
     icon: SlidersHorizontal,
-    element: <ServicosPage />,
+    element: <AjustesPage />,
   },
   {
     path: "/login",

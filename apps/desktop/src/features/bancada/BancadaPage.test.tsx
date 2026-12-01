@@ -113,6 +113,41 @@ describe("BancadaPage (CSU05 — 4 colunas simplificadas)", () => {
     );
   });
 
+  it("move o cartão arrastando até uma coluna permitida", async () => {
+    const gateway = criarBancadaGatewayMemoria({ ordens: [ordem("1", { status: "em_bancada" })] });
+    renderizar(gateway);
+    const cartao = await screen.findByRole("article", { name: "OS-2026-1" });
+    const alvo = coluna("Aguardando Peça");
+    document.elementFromPoint = () => alvo;
+
+    fireEvent.pointerDown(cartao, { button: 0, pointerType: "mouse", clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 200, clientY: 40 });
+    expect(screen.getByText("Soltar em Aguardando Peça")).toBeTruthy();
+    fireEvent.pointerUp(window, { clientX: 200, clientY: 40 });
+
+    await waitFor(() =>
+      expect(gateway.historico()).toMatchObject([
+        { status_anterior: "em_bancada", status_novo: "aguardando_peca" },
+      ]),
+    );
+    expect(screen.queryByText("Soltar em Aguardando Peça")).toBeNull();
+  });
+
+  it("não move o cartão solto numa coluna que a regra não permite", async () => {
+    const gateway = criarBancadaGatewayMemoria({ ordens: [ordem("1", { status: "recebida" })] });
+    renderizar(gateway);
+    const cartao = await screen.findByRole("article", { name: "OS-2026-1" });
+    const alvo = coluna("Pronta");
+    document.elementFromPoint = () => alvo;
+
+    fireEvent.pointerDown(cartao, { button: 0, pointerType: "mouse", clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 200, clientY: 40 });
+    fireEvent.pointerUp(window, { clientX: 200, clientY: 40 });
+
+    expect(gateway.historico()).toEqual([]);
+    expect(within(coluna("Entrada e Orçamento")).getByText("OS-2026-1")).toBeTruthy();
+  });
+
   it("mostra erro quando a regra recusa a mudança", async () => {
     const base = criarBancadaGatewayMemoria({ ordens: [ordem("1", { status: "em_bancada" })] });
     const gateway: BancadaGateway = {

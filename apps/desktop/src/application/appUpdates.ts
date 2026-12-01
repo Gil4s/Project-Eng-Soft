@@ -162,17 +162,22 @@ export function createUpdateController(provider: UpdateProvider): UpdateControll
     },
 
     async check() {
-      if (state.kind === "checking" || state.kind === "downloading" || state.kind === "installing") {
+      if (
+        state.kind === "checking" ||
+        state.kind === "downloading" ||
+        state.kind === "ready_to_install" ||
+        state.kind === "installing"
+      ) {
         return;
       }
 
+      setState({ kind: "checking" });
       const configured = await provider.isChannelConfigured().catch(() => false);
       if (!configured) {
         setState({ kind: "unconfigured" });
         return;
       }
 
-      setState({ kind: "checking" });
       try {
         const available = await provider.check();
         if (!available) {

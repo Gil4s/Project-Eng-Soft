@@ -14,6 +14,7 @@ import {
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router";
 import { cn } from "../../../lib/utils";
+import { ValorPedido } from "@/components/ValorPedido";
 import {
   SUBETAPA_ENTRADA_LABEL,
   estaAtrasada,
@@ -76,11 +77,14 @@ export function OrdemCartao({
       className={cn("ordem-cartao flex flex-col gap-2 rounded-xl p-3", movendo && "opacity-60")}
     >
       <header className="flex items-center justify-between gap-1.5">
-        <h3
-          id={tituloId}
-          className="shrink-0 font-mono text-xs font-bold tracking-tight text-navy tabular-nums"
-        >
-          {ordem.numero_os}
+        <h3 className="shrink-0 font-mono text-xs font-bold tracking-tight text-navy tabular-nums">
+          <Link
+            to={`/pedidos?os=${encodeURIComponent(ordem.id)}`}
+            aria-label={`Ver detalhes de ${ordem.numero_os}`}
+            className="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-navy"
+          >
+            <span id={tituloId}>{ordem.numero_os}</span>
+          </Link>
         </h3>
         <div className="flex min-w-0 items-center gap-1">
           {subetapa && (
@@ -95,13 +99,21 @@ export function OrdemCartao({
         </div>
       </header>
 
-      <div className="min-w-0">
-        <p className="truncate text-sm leading-snug font-bold text-ink" title={ordem.cliente_nome}>
-          {ordem.cliente_nome}
-        </p>
-        <p className="truncate text-xs text-ink/80" title={ordem.maquina}>
-          {ordem.maquina}
-        </p>
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm leading-snug font-bold text-ink" title={ordem.cliente_nome}>
+            {ordem.cliente_nome}
+          </p>
+          <p className="truncate text-xs text-ink/80" title={ordem.maquina}>
+            {ordem.maquina}
+          </p>
+          {ordem.servico_nome && (
+            <p className="truncate text-xs text-ink/80" title={ordem.servico_nome}>
+              {ordem.servico_nome}
+            </p>
+          )}
+        </div>
+        <ValorPedido status={ordem.status} total={ordem.valor_total} className="shrink-0 text-right" />
       </div>
 
       <div className="flex items-center gap-x-3 overflow-hidden text-[11px] whitespace-nowrap text-ink/80">
@@ -153,7 +165,7 @@ export function OrdemCartao({
             )}
             <div className="grid grid-cols-2 gap-1.5">
               <Link
-                to={`/orcamento?os=${encodeURIComponent(ordem.id)}`}
+                to={`/pedidos?os=${encodeURIComponent(ordem.id)}`}
                 className={cn(ACAO, "ordem-acao-clara h-7 justify-center text-[11px]")}
               >
                 Ver orçamento
@@ -217,7 +229,7 @@ export function OrdemCartao({
 
         {vaiParaEntrega && (
           <Link
-            to={`/entrega?os=${encodeURIComponent(ordem.id)}`}
+            to={`/pedidos?retirada=1&os=${encodeURIComponent(ordem.id)}`}
             className={cn(ACAO, "ordem-acao-sucesso h-8 justify-between text-xs")}
           >
             <span className="inline-flex items-center gap-1.5">

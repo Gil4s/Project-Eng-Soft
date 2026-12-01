@@ -122,7 +122,7 @@ Toda tela usa o cliente único de `apps/desktop/src/infrastructure/supabase.ts` 
 | Precisa de | Como fazer |
 |---|---|
 | Lista de serviços na abertura de OS | `supabase.from('servicos').select('*').eq('ativo', true)` (tipo `Servico`) |
-| Gravar a OS com a triagem | Envie só o `servico_id`. O banco copia a modalidade e a duração, e recusa OS sem serviço ou com serviço inativo (RN02). |
+| Abrir pedido com orçamento aprovado | Use a RPC `abrir_pedido_aprovado`. A ordem, os itens, a conferência de acessórios e o histórico são gravados juntos. A duração vem do catálogo (RN02). |
 | Sugerir a previsão de entrega | `supabase.rpc('sugerir_dia_bancada', { p_duracao_min })` |
 | Agenda da bancada por dia | `supabase.rpc('ocupacao_bancada')` (tipo `OcupacaoBancadaDia`) |
 | Aviso de oficina lotada | `supabase.rpc('lotacao_oficina')` (tipo `LotacaoOficina`) |
@@ -130,3 +130,13 @@ Toda tela usa o cliente único de `apps/desktop/src/infrastructure/supabase.ts` 
 | Consulta do portal | `supabase.rpc('consultar_os_publica', { p_numero_os, p_ultimos4 })` |
 
 Para ter dados na tela, entre com o login de teste. Sem login, o banco não devolve nada (RLS). Os dados de demonstração (OS de 9001 a 9009) já estão no banco.
+
+
+## 8. Operação do balcão
+
+- **Bancada** fica aberta enquanto o operador consulta **Clientes**, **Máquinas**, **Pedidos**, **Histórico**, **Agenda** ou **Ajustes**. O calendário central abre a agenda e sinaliza a chegada de um pedido com uma animação que respeita a preferência por movimento reduzido.
+- Em **Abrir Serviço**, o operador pode fazer os dois cadastros sem perder o formulário. A máquina tem uma descrição opcional com indicação para o número de série. Marcar que a máquina veio com acessórios habilita a descrição dos itens.
+- A duração vem do catálogo. Em **Ajustes**, um dia equivale a uma jornada da oficina. A sugestão de entrega procura jornadas de trabalho com espaço e o calendário distribui os serviços longos pelos dias de funcionamento.
+- O operador confirma o orçamento na abertura e o pedido entra em **Em Conserto**. Quem ainda tem pedidos nas etapas anteriores pode concluir o orçamento pelo detalhe em **Pedidos**.
+- Ao mover um pedido para **Pronta**, o operador pode copiar uma mensagem com o cliente, o serviço e o dia da conclusão. A retirada, o pagamento e a garantia são acessados pelo pedido.
+- **Pedidos** e **Histórico** listam os serviços por pedido e mostram o orçamento, o valor cobrado ou o pagamento recebido conforme a situação. Selecionar um pedido abre o detalhe com peças, serviços, desconto, pagamentos e movimentações. O número nos cartões da **Bancada** também abre o detalhe.

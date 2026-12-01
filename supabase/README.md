@@ -15,6 +15,9 @@ Cada mudança no banco é um arquivo novo em `migrations/`, com o nome `AAAAMMDD
 | `20261129150000_cadastro_operadores_convite.sql` | Perfis de operadores e cadastro com código de convite |
 | `20261129170000_disponibilidade_publica_bancada.sql` | Disponibilidade pública da bancada para a agenda online |
 | `20261130200000_acesso_por_operador_autorizado.sql` | Só operadores autorizados acessam os dados, com o convite conferido no banco. Veja a ADR-009 |
+| `20261130230000_simulador_cenario_demonstracao.sql` | Simulador temporário com trava de configuração |
+| `20261201033032_abrir_pedido_aprovado.sql` | Abertura transacional com orçamento, conferência e histórico |
+| `20261201033641_ocupacao_servicos_multidia.sql` | Distribuição de carga por várias jornadas na agenda interna e pública |
 
 ## Quem tem acesso
 

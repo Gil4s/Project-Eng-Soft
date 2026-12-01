@@ -16,6 +16,8 @@ export interface OrdemNaBancada {
   duracao_prevista_min: number;
   previsao_entrega: string | null;
   cliente_nome: string;
+  servico_nome?: string;
+  valor_total?: number;
   maquina: string;
 }
 

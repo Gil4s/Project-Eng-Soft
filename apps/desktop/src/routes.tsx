@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import {
   CalendarDays,
-  ClipboardPlus,
-  FileText,
+  History,
+  ClipboardList,
   Kanban,
   LogIn,
-  PackageCheck,
   SlidersHorizontal,
   Users,
   Wrench,
@@ -14,11 +13,10 @@ import type { AppRouteItem } from "@/components/layout/AppLayout";
 import { AgendaPage } from "@/features/agenda/AgendaPage";
 import { BancadaPage } from "@/features/bancada/BancadaPage";
 import { ClientesPage } from "@/features/clientes/ClientesPage";
-import { EntregaPage } from "@/features/entrega/EntregaPage";
 import { LoginPage } from "@/features/login/LoginPage";
 import { MaquinasPage } from "@/features/maquinas/MaquinasPage";
-import { OrcamentoPage } from "@/features/orcamento/OrcamentoPage";
-import { OrdensPage } from "@/features/ordens/OrdensPage";
+import { PedidosPage } from "@/features/pedidos/PedidosPage";
+import { HistoricoPage } from "@/features/pedidos/HistoricoPage";
 import { ServicosPage } from "@/features/servicos/ServicosPage";
 
 export interface AppRoute extends AppRouteItem {
@@ -38,18 +36,18 @@ export const routes: AppRoute[] = [
   {
     path: "/maquinas",
     label: "Máquinas",
-    description: "Cadastro de equipamentos e histórico por número de série",
+    description: "Cadastro e consulta de máquinas da oficina",
     section: "Entrada",
     icon: Wrench,
     element: <MaquinasPage />,
   },
   {
-    path: "/ordens",
-    label: "Abrir Serviço",
-    description: "Abertura de serviço com checklist e triagem",
-    section: "Entrada",
-    icon: ClipboardPlus,
-    element: <OrdensPage />,
+    path: "/pedidos",
+    label: "Pedidos",
+    description: "Consultar pedidos e registrar entregas",
+    section: "Oficina",
+    icon: ClipboardList,
+    element: <PedidosPage />,
   },
   {
     path: "/bancada",
@@ -68,28 +66,20 @@ export const routes: AppRoute[] = [
     element: <AgendaPage />,
   },
   {
-    path: "/orcamento",
-    label: "Laudo e orçamento",
-    description: "Diagnóstico técnico, itens, aprovação e envio pelo WhatsApp",
+    path: "/historico",
+    label: "Histórico",
+    description: "Consultar o histórico dos pedidos",
     section: "Oficina",
-    icon: FileText,
-    element: <OrcamentoPage />,
+    icon: History,
+    element: <HistoricoPage />,
   },
   {
     path: "/servicos",
-    label: "Serviços",
+    label: "Ajustes",
     description: "Catálogo de serviços e capacidade diária da bancada",
     section: "Oficina",
     icon: SlidersHorizontal,
     element: <ServicosPage />,
-  },
-  {
-    path: "/entrega",
-    label: "Entrega",
-    description: "Conferência de devolução, pagamento e termo de garantia",
-    section: "Saída",
-    icon: PackageCheck,
-    element: <EntregaPage />,
   },
   {
     path: "/login",

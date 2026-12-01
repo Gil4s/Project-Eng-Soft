@@ -28,18 +28,16 @@ export function AbrirServicoDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
-        <DialogHeader className="shrink-0 border-b border-border bg-paper px-6 py-4">
+      <DialogContent className="flex max-h-[94dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+        <DialogHeader className="shrink-0 border-b border-border bg-paper px-4 py-4 sm:px-6">
           <DialogTitle className="flex items-center gap-2 text-lg text-navy">
             <ClipboardPlus className="size-5 text-green-text" aria-hidden="true" />
             Abrir Serviço
           </DialogTitle>
-          <DialogDescription>
-            Informe cliente, máquina, serviço previsto e os acessórios entregues no balcão.
-          </DialogDescription>
+          <DialogDescription>Selecione o serviço e confirme o orçamento com o cliente.</DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
           {open && (
             <AbrirServicoForm
               key={formKey}

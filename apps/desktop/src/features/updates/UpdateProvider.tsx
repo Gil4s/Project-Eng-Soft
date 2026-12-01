@@ -11,7 +11,7 @@ import {
 import { createDefaultUpdaterProvider } from "@/infrastructure/tauriUpdaterProvider";
 import { UpdateContext } from "./updateContext";
 
-const AUTO_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1_000;
+const AUTO_CHECK_INTERVAL_MS = 5 * 60 * 1_000;
 const INITIAL_CHECK_DELAY_MS = 1_500;
 
 export interface UpdateProviderProps {
@@ -60,7 +60,7 @@ export function UpdateProvider({ version, provider, autoCheck = true, children }
     }
   }, [version]);
 
-  // Verifica atualizações ao abrir (com pequeno atraso), a cada 4h e ao recuperar conexão.
+  // Verifica atualizações ao abrir (com pequeno atraso), a cada 5 minutos e ao recuperar conexão.
   useEffect(() => {
     if (!autoCheck) return;
     const runCheck = () => {

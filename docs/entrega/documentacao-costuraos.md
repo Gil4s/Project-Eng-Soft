@@ -4,7 +4,7 @@ subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modela
 author:
   - "Guilherme Silva Aguiar · João Victor Ferreira da Silva · Lucas Assis da Costa Pereira"
   - "Anderson da Cruz Almeida · Roniere Freire de Oliveira Junior"
-date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.2 · 30/11/2026"
+date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.3 · 01/12/2026"
 lang: pt-BR
 toc-title: "Sumário"
 ---
@@ -22,6 +22,7 @@ toc-title: "Sumário"
 | 3.2    | 09/11/2026 | Detalhamento dos casos de uso no template do SIGAA.                                                          |
 | 4.0    | 29/11/2026 | Consolidação da Unidade III (primeiro merge na main · v1.0.0): catálogo de serviços (CSU12), agenda por capacidade, cadastro por convite com OTP, bancada simplificada, portal na Vercel e seção de implementação. |
 | 4.1    | 30/11/2026 | Correção de segurança (v1.0.1): acesso restrito a operadores autorizados no banco, com o convite conferido no cadastro. |
+| 4.3    | 01/12/2026 | Versão v1.2.0 com painéis sobre a Bancada, orçamento na abertura, agenda para várias jornadas e revisão do atualizador. |
 | 4.2    | 30/11/2026 | Versão v1.1.0: cartões padronizados e arraste na bancada, aviso de atualização em formato largo, publicação com hora marcada (ADR-010) e simulador de demonstração (ADR-011). |
 
 ## Equipe {-}
@@ -1082,18 +1083,21 @@ O sistema foi implementado em um monorepo TypeScript com **Clean Architecture si
 | Infraestrutura | `apps/desktop/src/infrastructure/` e `apps/desktop/src-tauri/` | Gateways Supabase, assinatura Realtime, comandos nativos Rust (etiqueta térmica 58/80 mm) e atualizador assinado (Ed25519). |
 | Interface Desktop | `apps/desktop/src/features/` | Aplicativo de balcão Tauri v2 + React 19 + Tailwind CSS 4 + shadcn/ui. |
 | Portal Web e Agenda Online | `apps/portal/` | Aplicação mobile-first publicada em `costuraos-portal.vercel.app` (Vercel). |
-| Banco de dados | `supabase/migrations/` e `supabase/seed/` | 8 migrações incrementais no Supabase (`costuraos`), RLS, gatilhos, RPCs e dados de demonstração. |
+| Banco de dados | `supabase/migrations/` e `supabase/seed/` | 10 migrações incrementais no Supabase (`costuraos`), RLS, gatilhos, RPCs e dados de demonstração. |
 
-## Aplicativo desktop (v1.1.0) e portal web
+## Aplicativo desktop (v1.2.0) e portal web
 
-- **Operação de balcão no Windows (Tauri v2):** janela desktop própria sem piscar na abertura, trava de viewport sem rolagem externa (mínimo `1080×680 px`), barra superior operacional com resumo ao vivo de máquinas e ocupação do dia, e versão clicável na barra da janela.
-- **Bancada simplificada em 4 colunas:** agrupa visualmente os 8 estados internos em *Entrada e Orçamento*, *Em Conserto*, *Aguardando Peça* e *Pronta*, sem rolagem horizontal, com rolagem vertical independente por coluna, avanço em 1 clique de *Recebida* para *Em Diagnóstico* ao abrir o orçamento e modal *Finalizadas* para *Entregue* e *Recusada*.
+- **Operação de balcão no Windows (Tauri v2):** janela desktop própria sem piscar na abertura, trava de viewport sem rolagem externa (mínimo `1080×680 px`), calendário central animado e extensões de Clientes, Máquinas, Pedidos, Histórico, Agenda e Ajustes sobre a Bancada.
+- **Bancada simplificada em 4 colunas:** agrupa visualmente os 8 estados internos em *Entrada e Orçamento*, *Em Conserto*, *Aguardando Peça* e *Pronta*, sem rolagem horizontal, com rolagem vertical independente por coluna, consulta dos pedidos em qualquer etapa e registro da entrega no painel Pedidos.
 - **Cartões e arraste:** todos os cartões têm o mesmo tamanho e são pintados pela situação do serviço. Ao arrastar, um rastro liga o ponto de origem ao ponteiro, as colunas permitidas ficam destacadas e o aviso explica onde soltar ou por que não é possível.
 - **Simulador (temporário):** botão na barra da janela que, depois de confirmar, apaga o movimento da oficina e monta um cenário com ordens em todas as etapas (ADR-011).
-- **Modal sobreposto Abrir Serviço:** acionado por botão principal na Bancada e atalhos em Clientes, Máquinas e Agenda, mantendo triagem pelo catálogo, sugestão de dia livre, checklist obrigatório, etiqueta térmica (58 mm / 80 mm) e comprovante no WhatsApp, sem siglas técnicas na interface.
+- **Modal sobreposto Abrir Serviço:** acionado por botão principal na Bancada e atalhos em Clientes, Máquinas e Agenda, mantendo triagem pelo catálogo, sugestão de prazo pela duração do catálogo, descrição opcional dos acessórios, aprovação do orçamento antes de enviar, etiqueta térmica (58 mm / 80 mm) e comprovante no WhatsApp, sem siglas técnicas na interface.
+- **Financeiro por pedido:** Bancada, Pedidos e Histórico mostram o valor do serviço. O detalhe informa serviços, peças, desconto, pagamentos e movimentações.
 - **Agenda em Calendário Mapa de Calor e 3 Próximas Entregas:** consulta mensal via `ocupacao_bancada`, intensidade visual progressiva até vermelho conforme a lotação do dia, modal com as demandas do dia e painel lateral ao vivo com as 3 entregas mais próximas a partir de hoje.
 - **Distribuição e atualização automática:** instalador NSIS personalizado em português, notas de versão integradas (`docs/release/NOVIDADES.md`), publicação automatizada no repositório público `Gil4s/costuraos-releases` e verificação de assinatura criptográfica Ed25519 em cada atualização.
 - **Portal do Cliente e Agenda Online (`costuraos-portal.vercel.app`):** interface mobile-first com 3 abas (*Acompanhar OS*, *Agenda Online* pública + fila Realtime para operários autenticados e *Conta* com cadastro protegido por convite e confirmação via código OTP de 6 dígitos por SMTP customizado).
+
+O botão de atualizações fica verde quando o aplicativo está em dia e azul ao detectar uma nova versão. O aviso oferece baixar ou adiar. Ao mover um pedido para Pronta, a Bancada oferece uma mensagem de retirada para copiar.
 
 ## Principais decisões arquiteturais (ADRs)
 
@@ -1115,7 +1119,7 @@ O sistema foi implementado em um monorepo TypeScript com **Clean Architecture si
 
 - **Gestão contínua (Kanban):** a equipe adotou fluxo contínuo em quadro único no Trello (`CosturaOS`), com limite de 2 cards em andamento por integrante, miniquadros internos de Back end e Front end e entregas incrementais (`v0.1.0` a `v0.6.0` na `develop`, culminando na `v1.0.0` na `main`).
 - **Git Flow e revisão:** branches protegidas (`main` e `develop`), uma branch pessoal por integrante (`dev/<nome>`), Conventional Commits validados por hook local e CI, merge exclusivamente por *merge commit* e revisão obrigatória do Tech Lead.
-- **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, 42 suítes com 198 testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
+- **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, 44 suítes com 208 testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
 
 # Apêndice A — Dicionário de dados {-}
 

@@ -172,6 +172,7 @@ function AppShell() {
     <WindowFrame
       version={__APP_VERSION__}
       contextLabel={contextLabel}
+      calendarDocked={authenticated}
       onOpenAbout={openPanel}
       titlebarActions={
         <>

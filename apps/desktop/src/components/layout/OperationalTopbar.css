@@ -1,59 +1,132 @@
-/* Duas superfícies acompanham o contorno da Agenda, com espaço para o botão avançar sobre a bancada. */
+/* A abertura côncava acompanha a Agenda e deixa uma folga em volta do botão. */
 .costura-topbar-wrap {
   --topbar-h: 62px;
-  --topbar-gap: 8px;
+  --agenda-diameter: 94px;
+  --agenda-radius: 47px;
+  --agenda-top: 1px;
+  --agenda-center-y: calc(var(--agenda-top) + var(--agenda-radius));
+  --agenda-gap: 6px;
+  --agenda-notch-radius: calc(var(--agenda-radius) + var(--agenda-gap));
+  --agenda-neck-half: 10px;
   position: relative;
-  min-height: calc(var(--topbar-h) + 20px);
+  min-height: max(calc(var(--topbar-h) + 8px), calc(var(--agenda-top) + var(--agenda-diameter) + 7px));
 }
 
 .costura-topbar-rail {
   display: grid;
   height: var(--topbar-h);
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) calc(2 * var(--agenda-neck-half)) minmax(0, 1fr);
   align-items: start;
-  gap: var(--topbar-gap);
   padding: 0 14px;
 }
 
 .costura-topbar-wing {
+  position: relative;
   display: flex;
   min-width: 0;
   height: var(--topbar-h);
   align-items: center;
   gap: 4px;
-  padding: 0 12px;
+  padding-inline: 12px;
+}
+
+.costura-topbar-wing::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: linear-gradient(180deg, #1a2e50, #1e355d);
-  box-shadow: 0 4px 12px #1a2e5026;
+  mask-image: radial-gradient(
+    circle at var(--agenda-notch-x) var(--agenda-center-y),
+    transparent calc(var(--agenda-notch-radius) - 0.6px),
+    #000 calc(var(--agenda-notch-radius) + 0.6px)
+  );
+  content: "";
+  pointer-events: none;
 }
 
 .costura-topbar-wing-left {
-  border-radius: 0 31px 31px 14px;
+  --agenda-notch-x: calc(100% + var(--agenda-neck-half));
+  padding-inline-end: calc(var(--agenda-notch-radius) - var(--agenda-neck-half) + 4px);
+  border-radius: 0 4px 4px 14px;
 }
 
 .costura-topbar-wing-right {
+  --agenda-notch-x: calc(0px - var(--agenda-neck-half));
   justify-content: flex-end;
-  border-radius: 31px 0 14px 31px;
+  padding-inline-start: calc(var(--agenda-notch-radius) - var(--agenda-neck-half) + 4px);
+  border-radius: 4px 0 14px 4px;
 }
 
 .costura-topbar-center {
   position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
-  min-width: 68px;
+  min-width: 0;
+}
+
+.costura-window-frame {
+  --desktop-titlebar-h: 38px;
+}
+
+.costura-window-titlebar {
+  isolation: isolate;
+  height: var(--desktop-titlebar-h);
+}
+
+.costura-window-titlebar::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  background: #1a2e50;
+  content: "";
+  pointer-events: none;
+}
+
+.costura-window-frame[data-calendar-docked] {
+  --docked-agenda-diameter: 110px;
+  --docked-agenda-radius: 55px;
+  --docked-agenda-inset: 8px;
+  --docked-agenda-gap: 6px;
+  --docked-agenda-notch: calc(var(--docked-agenda-radius) + var(--docked-agenda-gap));
+}
+
+.costura-window-frame[data-calendar-docked] .costura-window-titlebar::before {
+  mask-image: radial-gradient(
+    circle at 50% calc(var(--docked-agenda-inset) + var(--docked-agenda-radius)),
+    transparent calc(var(--docked-agenda-notch) - 0.6px),
+    #000 calc(var(--docked-agenda-notch) + 0.6px)
+  );
+}
+
+.costura-window-frame[data-calendar-docked] .costura-topbar-wrap {
+  --agenda-diameter: var(--docked-agenda-diameter);
+  --agenda-radius: var(--docked-agenda-radius);
+  --agenda-gap: var(--docked-agenda-gap);
+  --agenda-top: calc(var(--docked-agenda-inset) - var(--desktop-titlebar-h));
 }
 
 @media (max-width: 1023px) {
   .costura-topbar-wrap {
     --topbar-h: 56px;
-    --topbar-gap: 5px;
+    --agenda-diameter: 80px;
+    --agenda-radius: 40px;
+    --agenda-gap: 5px;
+    --agenda-neck-half: 8px;
   }
 
   .costura-topbar-rail {
     padding-inline: 6px;
   }
 
-  .costura-topbar-wing {
-    padding-inline: 6px;
+  .costura-topbar-wing-left {
+    padding-inline-start: 6px;
+  }
+
+  .costura-topbar-wing-right {
+    padding-inline-end: 6px;
   }
 }
 
@@ -87,13 +160,16 @@
 }
 .workshop-calendar {
   display: flex;
-  width: 76px;
-  height: 76px;
+  position: absolute;
+  top: var(--agenda-top);
+  left: 50%;
+  width: var(--agenda-diameter);
+  height: var(--agenda-diameter);
+  transform: translateX(-50%);
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  margin-top: 1px;
   border: 1px solid #a5ba7c;
   border-radius: 50%;
   background: radial-gradient(ellipse at 32% 23%, #fbfff0 0 20%, #ecf5d3 62%, #ccdfa9 100%);
@@ -186,12 +262,6 @@
       opacity: 1;
       transform: translate(0) rotate(0);
     }
-  }
-}
-@media (max-width: 639px) {
-  .workshop-calendar {
-    width: 67px;
-    height: 67px;
   }
 }
 @media print {

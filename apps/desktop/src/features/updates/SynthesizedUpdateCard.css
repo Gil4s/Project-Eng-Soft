@@ -16,7 +16,7 @@
   animation: costura-veil-in 180ms ease-out;
 }
 
-/* As ações ficam fora da região rolável. */
+/* O cabeçalho e as ações ficam fora da região rolável. */
 .costura-update-viewport {
   position: fixed;
   inset: 0;
@@ -30,7 +30,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   width: min(630px, 100%);
   height: min(575px, calc(100dvh - 32px));
   overflow: hidden;
@@ -52,17 +52,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
+  border-top: 1px solid #eef2f6;
 }
 
 .costura-update-card[data-com-detalhes="true"] .costura-update-body {
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
 }
 
-.costura-update-resumo {
+.costura-update-header {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+  overflow: hidden;
 }
 
 .costura-update-conteudo,
@@ -73,10 +72,9 @@
 }
 
 .costura-update-detalhes {
-  overflow-y: auto;
   border-left: 1px solid #eef2f6;
   background: #fbfcfe;
-  padding: 64px 24px 22px;
+  padding: 16px 24px 22px;
 }
 
 .costura-update-detalhes > :first-child {
@@ -109,6 +107,17 @@
     border-top: 1px solid #eef2f6;
     border-left: 0;
     padding: 20px;
+  }
+}
+
+@media (max-height: 460px) {
+  .costura-update-heading {
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+
+  .costura-update-rodape {
+    padding-block: 4px;
   }
 }
 

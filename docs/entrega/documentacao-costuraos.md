@@ -4,7 +4,7 @@ subtitle: "Documentação de Engenharia de Software: Visão, Requisitos e Modela
 author:
   - "Guilherme Silva Aguiar · João Victor Ferreira da Silva · Lucas Assis da Costa Pereira"
   - "Anderson da Cruz Almeida · Roniere Freire de Oliveira Junior"
-date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.5 · 01/12/2026"
+date: "Universidade Federal Rural do Semi-Árido (UFERSA) · Engenharia de Software 2026.2 · Versão 4.6 · 01/12/2026"
 lang: pt-BR
 toc-title: "Sumário"
 ---
@@ -22,10 +22,11 @@ toc-title: "Sumário"
 | 3.2    | 09/11/2026 | Detalhamento dos casos de uso no template do SIGAA.                                                          |
 | 4.0    | 29/11/2026 | Consolidação da Unidade III (primeiro merge na main · v1.0.0): catálogo de serviços (CSU12), agenda por capacidade, cadastro por convite com OTP, bancada simplificada, portal na Vercel e seção de implementação. |
 | 4.1    | 30/11/2026 | Correção de segurança (v1.0.1): acesso restrito a operadores autorizados no banco, com o convite conferido no cadastro. |
-| 4.5    | 01/12/2026 | Versão v1.4.0 com Agenda encaixada na barra, Pedidos compactos e novos tipos de máquina. |
-| 4.4    | 01/12/2026 | Versão v1.3.0 com calendário por pedido, cópia da OS, Agenda central e painéis de Serviços e Ajustes separados. |
-| 4.3    | 01/12/2026 | Versão v1.2.0 com painéis sobre a Bancada, orçamento na abertura, agenda para várias jornadas e revisão do atualizador. |
 | 4.2    | 30/11/2026 | Versão v1.1.0: cartões padronizados e arraste na bancada, aviso de atualização em formato largo, publicação com hora marcada (ADR-010) e simulador de demonstração (ADR-011). |
+| 4.3    | 01/12/2026 | Versão v1.2.0 com painéis sobre a Bancada, orçamento na abertura, agenda para várias jornadas e revisão do atualizador. |
+| 4.4    | 01/12/2026 | Versão v1.3.0 com calendário por pedido, cópia da OS, Agenda central e painéis de Serviços e Ajustes separados. |
+| 4.5    | 01/12/2026 | Versão v1.4.0 com Agenda encaixada na barra, Pedidos compactos e novos tipos de máquina. |
+| 4.6    | 01/12/2026 | Revisão do texto conforme a v1.4.0: pagamento simulado, uso do WhatsApp, registro de acessórios, abertura da OS com orçamento aprovado e regras de revisão de código.|
 
 ## Equipe {-}
 
@@ -94,10 +95,10 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 
 | Problema                          | Impacto no dia a dia                                             | Como o CosturaOS resolve                                  |
 |-----------------------------------|------------------------------------------------------------------|-----------------------------------------------------------|
-| Acessórios se perdem              | Pedal, cabo, calcador e bastidor somem e geram atrito na devolução | Checklist digital obrigatório na entrada e na devolução   |
+| Acessórios se perdem              | Pedal, cabo, calcador e bastidor somem e geram atrito na devolução | Registro na entrada e conferência obrigatória na devolução |
 | Bancada lota sem controle         | A oficina aceita máquinas além do espaço físico                  | Painel de bancada com alerta de limite                    |
 | Serviços rápidos e longos misturados | Um ajuste de 40 min espera atrás de um conserto de 4 h        | Triagem obrigatória na abertura (~40 min ou ~4 h)         |
-| Interrupções no balcão            | Clientes ligam ou aparecem para perguntar se a máquina está pronta | Portal público de consulta e aviso pelo WhatsApp         |
+| Interrupções no balcão            | Clientes ligam ou aparecem para perguntar se a máquina está pronta | Portal público de consulta e mensagem de retirada        |
 | Sem histórico por máquina         | Retornos sem saber o que já foi trocado                          | Histórico de OS pelo número de série                      |
 
 ## Envolvidos
@@ -114,9 +115,9 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 
 | Hoje (sem sistema)                                   | Com o CosturaOS                                                  |
 |------------------------------------------------------|------------------------------------------------------------------|
-| Recibo em papel, sem lista de acessórios             | OS numerada com checklist de acessórios conferido                |
+| Recibo em papel, sem lista de acessórios             | OS numerada com acessórios registrados e conferidos              |
 | Fila única, sem previsão                             | Fila separada em rápido (~40 min) e complexo (~4 h)              |
-| Orçamento passado por telefone                       | Orçamento discriminado enviado ao WhatsApp com 1 clique          |
+| Orçamento passado por telefone                       | Orçamento discriminado e registrado na OS                        |
 | Cliente liga para saber se ficou pronta              | Cliente consulta no celular com o número da OS                   |
 | Garantia combinada de boca                           | Termo de garantia de 90 dias emitido na entrega                  |
 
@@ -124,9 +125,9 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 
 | Objetivo                                                            | Como medir                                       |
 |---------------------------------------------------------------------|--------------------------------------------------|
-| Abrir 100% das OS no sistema, sempre com checklist de acessórios    | Nenhuma OS sem checklist registrado              |
+| Abrir 100% das OS no sistema, com registro de acessórios            | Nenhuma OS sem registro de entrada               |
 | Reduzir em pelo menos 70% as interrupções no balcão                 | Contagem de ligações e visitas antes e depois    |
-| Enviar o orçamento ao cliente com 1 clique                          | Envio feito direto da tela da OS                 |
+| Enviar o orçamento ao cliente com 1 clique (não atingido na v1.4.0) | Envio feito direto da tela da OS                 |
 | Separar a fila de bancada por tempo de serviço e alertar a lotação  | Toda OS triada na abertura; alerta no limite     |
 | Emitir o termo de garantia de 90 dias em toda entrega com reparo    | Termo gerado para 100% das OS entregues reparadas |
 
@@ -136,14 +137,14 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 |---------------------------------------------------------------|-----------------------------------------------------------|
 | Aplicativo desktop (Tauri v2) no computador do balcão         | Emissão de nota fiscal (NF-e / NFC-e)                     |
 | Login e cadastro de operadores com convite e código OTP       | Controle de estoque e venda de produtos                   |
-| Cadastro de clientes e máquinas                               | Pagamentos reais (só ambiente de testes — Sandbox)        |
-| Checklist de acessórios na entrada e na devolução             | Aplicativo mobile nas lojas (versão futura)               |
+| Cadastro de clientes e máquinas                               | Pagamentos reais (PIX e cartão são simulados)             |
+| Registro de acessórios na entrada e conferência na devolução  | Aplicativo mobile nas lojas (versão futura)               |
 | Catálogo de serviços, abertura de OS e triagem de tempo       | API paga do WhatsApp Business                             |
 | Painel de bancada (4 colunas visuais) e agenda mapa de calor  | Gestão contábil ou multi-oficina nesta versão (ADR-007)   |
 | Laudo técnico e orçamento (mão de obra + peças)               |                                                           |
-| Envio de orçamento e aviso pelo WhatsApp (link `wa.me`)       |                                                           |
+| Comprovante, aviso e garantia para o WhatsApp                 | Envio do orçamento pelo WhatsApp (previsto)               |
 | Portal público e agenda online no navegador do celular        |                                                           |
-| Registro de pagamento (dinheiro, PIX e cartão em Sandbox)     |                                                           |
+| Registro de pagamento (dinheiro; PIX e cartão simulados)      | Integração real com o Mercado Pago (prevista)             |
 | Termo de garantia de 90 dias, etiqueta térmica e histórico    |                                                           |
 | Atualização automática do app desktop assinada com Ed25519    |                                                           |
 
@@ -152,8 +153,8 @@ A oficina pertence ao pai de Roniere, integrante da equipe. Ela conserta máquin
 - Entrega final da Unidade III consolidada em **29/11/2026** (apresentação em **01/12/2026**), antes do fim das aulas regulares (07/12/2026).
 - A oficina usa o sistema no **computador do balcão**, como aplicativo desktop nativo (Tauri v2, em Rust), distribuído com instalador próprio para Windows e atualização automática pelo repositório público `Gil4s/costuraos-releases` (ADR-008). O cliente usa o **portal e a agenda online** em `costuraos-portal.vercel.app`, pelo navegador do celular, sem instalar aplicativo.
 - As duas pontas compartilham o domínio em TypeScript e o mesmo banco PostgreSQL centralizado no **Supabase** (plano gratuito), com atualização em tempo real (Realtime) e confirmação de cadastro de operadores por código OTP de 6 dígitos via SMTP customizado.
-- Pagamentos com PIX e cartão rodam apenas no **Sandbox do Mercado Pago**; dinheiro é registrado direto no balcão.
-- O WhatsApp é usado por **link `wa.me`** com a mensagem pronta: o operador revisa e envia, sem custo de API.
+- Pagamentos com PIX e cartão são **simulados no próprio sistema**, em ambiente de teste, sem comunicação com o Mercado Pago; dinheiro é registrado direto no balcão.
+- O WhatsApp é usado por **link `wa.me`** (comprovante de entrada e termo de garantia): o operador revisa e envia, sem custo de API. O aviso de máquina pronta é um texto para copiar.
 - Equipe de 5 estudantes com dedicação parcial (8 a 12 horas por semana), trabalhando em fluxo contínuo Kanban no Trello.
 
 ## Riscos principais
@@ -190,15 +191,15 @@ Os requisitos vieram de uma **entrevista estruturada**, feita em 29/09/2026 com 
 | RF01 | Autenticação e cadastro       | Operadores e técnicos entram com e-mail e senha; novos operadores criam conta com código de convite da oficina, conferido pelo banco, e confirmação por código OTP de 6 dígitos enviado por e-mail. Só contas autorizadas acessam os dados. | Essencial  |
 | RF02 | Cadastro de clientes          | Cadastrar e buscar clientes por telefone/WhatsApp, nome e CPF/CNPJ.                                         | Essencial  |
 | RF03 | Cadastro de máquinas          | Cadastrar máquinas do cliente com tipo, marca, modelo e número de série.                                    | Essencial  |
-| RF04 | Checklist de acessórios       | Registrar os acessórios deixados na entrada e conferi-los na devolução.                                     | Essencial  |
+| RF04 | Checklist de acessórios       | Registrar na entrada se a máquina veio com acessórios e quais são, em texto, e conferir cada registro na devolução. | Essencial  |
 | RF05 | Abertura de OS                | Gerar número único de OS (ex.: OS-2026-0042) ligando cliente, máquina e defeito relatado, com opção de etiqueta térmica. | Essencial  |
 | RF06 | Catálogo e triagem de tempo   | Manter catálogo configurável de serviços (nome, modalidade, duração estimada e preço base) e exigir a escolha de um serviço na abertura da OS, classificando-a em Serviço Rápido (~40 min) ou Serviço Complexo (~4 h). | Essencial  |
 | RF07 | Estados da OS                 | Controlar o ciclo Recebida → Em Diagnóstico → Aguardando Aprovação → Em Bancada → Pronta → Entregue, com os desvios Aguardando Peça e Recusada, registrando cada mudança no histórico. | Essencial  |
 | RF08 | Bancada e agenda de capacidade | Exibir o painel da bancada (4 colunas operacionais com alerta de capacidade), a agenda mensal em mapa de calor com as 3 próximas entregas, sugerir na abertura o primeiro dia com espaço e manter a agenda online sincronizada em tempo real. | Importante |
 | RF09 | Laudo e orçamento             | Registrar o laudo e discriminar mão de obra e peças, com desconto opcional.                                 | Essencial  |
-| RF10 | Envio pelo WhatsApp           | Gerar link `wa.me` com a mensagem pronta do comprovante de entrada, orçamento, aviso de máquina pronta e garantia. | Importante |
+| RF10 | Envio pelo WhatsApp           | Abrir link `wa.me` com mensagem pronta para o comprovante de entrada e o termo de garantia e oferecer o texto do aviso de retirada para copiar. O envio do orçamento não está disponível na v1.4.0. | Importante |
 | RF11 | Portal público                | Página responsiva onde o cliente vê status, laudo e previsão da OS (com número da OS e 4 últimos dígitos do celular) e consulta dias livres na agenda online. | Essencial  |
-| RF12 | Pagamento                     | Registrar pagamento em dinheiro, PIX ou cartão; PIX e cartão simulados no Sandbox do Mercado Pago.          | Desejável  |
+| RF12 | Pagamento                     | Registrar pagamento em dinheiro, PIX ou cartão; PIX e cartão são simulados no próprio sistema. A integração com o Mercado Pago não foi implementada. | Desejável  |
 | RF13 | Termo de garantia             | Emitir comprovante de entrega e termo de garantia de 90 dias (CDC, art. 26, II).                            | Importante |
 | RF14 | Histórico por número de série | Consultar as manutenções e peças trocadas de uma máquina pelo número de série.                              | Importante |
 
@@ -224,7 +225,7 @@ Os requisitos vieram de uma **entrevista estruturada**, feita em 29/09/2026 com 
 | RN05 | Capacidade da bancada          | Controlada em duas medidas configuráveis: minutos/dia na agenda (ex.: 480 min) e máquinas simultâneas na oficina (ex.: 8). Ao atingir o limite, exibe alerta sem bloquear o balcão. |
 | RN06 | Garantia de 90 dias            | Todo serviço concluído e pago tem garantia de 90 dias a partir da retirada, cobrindo a mão de obra e as peças trocadas. OS recusada não gera garantia. |
 | RN07 | Consulta pública protegida     | A consulta exige o número da OS e os 4 últimos dígitos do celular cadastrado.                                 |
-| RN08 | Formas de pagamento            | O pagamento pode ser em dinheiro no balcão ou por PIX/cartão no Sandbox do Mercado Pago.                      |
+| RN08 | Formas de pagamento            | O pagamento pode ser em dinheiro no balcão ou por PIX/cartão em modo de simulação.                            |
 
 ## Rastreabilidade
 
@@ -254,8 +255,8 @@ A tabela liga cada requisito funcional ao caso de uso que o atende e às regras 
 | Ator                          | Tipo            | Descrição                                                                                   |
 |-------------------------------|-----------------|---------------------------------------------------------------------------------------------|
 | Atendente / Técnico           | Principal       | Opera o sistema na oficina: atende, abre OS, conserta, orça e entrega.                      |
-| Cliente Final                 | Principal       | Consulta a OS no portal e recebe as mensagens pelo WhatsApp.                                |
-| Gateway Sandbox (Mercado Pago) | Sistema externo | Gera e confirma cobranças de PIX e cartão. Não participa de pagamentos em dinheiro.        |
+| Cliente Final                 | Principal       | Consulta a OS no portal e recebe mensagens pelo WhatsApp.                                   |
+| Gateway de pagamento (previsto) | Sistema externo | Integração prevista com o Mercado Pago. Na v1.4.0 o próprio sistema simula as cobranças.   |
 
 ## Diagrama de casos de uso
 
@@ -266,6 +267,7 @@ A tabela liga cada requisito funcional ao caso de uso que o atende e às regras 
 - **«include»:** o caso de uso base **sempre** executa o incluído. Abrir uma OS (CSU04) sempre passa por cliente (CSU01), máquina (CSU02) e checklist (CSU03).
 - **«extend»:** comportamento **opcional ou condicional**, que aponta para o caso base. O envio pelo WhatsApp (CSU07) estende o orçamento (CSU06). O pagamento (CSU09) e a garantia (CSU10) estendem a entrega (CSU11) só quando a OS foi reparada.
 - **Evolução na Unidade III:** a figura preserva os 11 casos de uso centrais homologados na Unidade II; na implementação foi incorporado o **CSU12 — Configurar Serviços e Capacidade da Bancada** (ADR-006), consumido por CSU04 e CSU05.
+- **Situação na v1.4.0:** o CSU07 não está acessível na interface, e o ator de pagamento representado na figura é simulado pelo próprio sistema.
 
 ## Lista de casos de uso
 
@@ -409,7 +411,7 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 **CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
 **ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** ---
 
-**DESCRIÇÃO:** O atendente registra, junto com o cliente, os acessórios deixados com a máquina. O registro serve de prova na devolução (CSU11).
+**DESCRIÇÃO:** O atendente informa, junto com o cliente, se a máquina veio com acessórios e descreve quais são. O registro serve de referência na devolução (CSU11).
 
 **TRIGGER:** O atendente chega à etapa de acessórios na abertura da OS.
 
@@ -420,25 +422,25 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 **PÓS-CONDIÇÕES:**
 
-- POS-1: O checklist de entrada está registrado com data e hora.
-- POS-2: A OS pode avançar para Em Diagnóstico (RN01).
+- POS-1: O registro de entrada fica gravado com data e hora.
 
 **FLUXO PRINCIPAL:**
 
-1. O sistema mostra a lista de acessórios (ED1).
-2. O atendente marca os itens, conferindo com o cliente.
-3. O atendente confirma o checklist (E1).
-4. O sistema grava a conferência com data e hora.
+1. O sistema mostra a etapa de acessórios (ED1).
+2. O atendente marca que a máquina veio com acessórios (A1).
+3. O atendente descreve os acessórios.
+4. O sistema grava o registro com data e hora ao abrir a OS.
 
 **FLUXO ALTERNATIVO:**
 
-—
+*A1) Máquina sem acessórios*
+
+1. O atendente deixa a opção desmarcada.
+2. Retorne ao passo 4.
 
 **FLUXO DE EXCEÇÃO:**
 
-*E1) Checklist não confirmado*
-
-1. O sistema mantém a OS em Recebida e impede o avanço para Em Diagnóstico (RN01).
+—
 
 **REGRAS DE NEGÓCIO:**
 
@@ -448,14 +450,9 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 *ED1) Acessórios*
 
-- Pedal elétrico (sim/não)
-- Cabo de força (sim/não)
-- Caixa de bobina (sim/não)
-- Quantidade de bobinas
-- Calcador padrão instalado (sim/não)
-- Calcadores adicionais
-- Bastidores de bordar e medidas
-- Outros itens
+- Máquina veio com acessórios (sim/não)
+- Descrição dos acessórios (texto)
+- O banco mantém os campos por item (pedal, cabo, bobinas, calcadores e bastidores) usados em registros anteriores
 
 **PRIORIDADE:** Alta\
 **FREQUÊNCIA DE USO:** A cada OS aberta.\
@@ -478,8 +475,8 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 **PÓS-CONDIÇÕES:**
 
-- POS-1: A OS está criada com número único, serviço vinculado, duração prevista e status Recebida.
-- POS-2: O histórico da OS começa com o registro Recebida.
+- POS-1: A OS está criada com número único, serviço vinculado, duração prevista, orçamento aprovado e status Em Bancada.
+- POS-2: O histórico da OS começa com o registro da abertura com orçamento aprovado.
 - POS-3: A OS entra na bancada e na agenda mensal da oficina.
 
 **FLUXO PRINCIPAL:**
@@ -490,8 +487,9 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 4. Executar CSU03.
 5. O atendente escolhe um serviço ativo do catálogo (RN02) (E1); a OS herda a modalidade e a duração estimada (ajustável).
 6. O sistema sugere o primeiro dia de funcionamento com espaço na agenda (`sugerir_dia_bancada`) e alerta se o dia ou o espaço físico atingirem o limite (RN05).
-7. O sistema gera o número da OS e grava tudo com status Recebida (ED1).
-8. O sistema oferece a impressão de etiqueta térmica (58 mm / 80 mm) e o envio do comprovante de entrada pelo WhatsApp.
+7. O atendente confirma que o cliente aprovou o orçamento (RN03) (E2).
+8. O sistema gera o número da OS e grava tudo com status Em Bancada (ED1).
+9. O sistema oferece a impressão de etiqueta térmica (58 mm / 80 mm) e o envio do comprovante de entrada pelo WhatsApp.
 
 **FLUXO ALTERNATIVO:**
 
@@ -504,10 +502,16 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 1. O sistema não grava a OS e pede a escolha de um serviço ativo.
 2. Retorne ao passo 5.
 
+*E2) Orçamento não aprovado*
+
+1. O sistema não abre a OS.
+2. Retorne ao passo 7.
+
 **REGRAS DE NEGÓCIO:**
 
 - RN01) A OS só passa para Em Diagnóstico com o checklist confirmado.
 - RN02) Toda OS escolhe um serviço ativo do catálogo na abertura, herdando categoria (Rápido ~40 min ou Complexo ~4 h) e duração ajustável.
+- RN03) A OS só vai para Em Bancada depois que o cliente aprova o orçamento.
 - RN05) O alerta de capacidade orienta o balcão sem bloquear a abertura.
 
 **ESTRUTURA DE DADOS:**
@@ -649,13 +653,15 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 **PRIORIDADE:** Alta\
 **FREQUÊNCIA DE USO:** Uma vez por OS, depois do diagnóstico.\
-**OUTRAS INFORMAÇÕES:** Ponto de extensão: envio do orçamento pelo WhatsApp (CSU07). Requisito: RF09.
+**OUTRAS INFORMAÇÕES:** Aplica-se às ordens que aguardam diagnóstico ou orçamento; a abertura pela v1.4.0 já exige o orçamento aprovado (CSU04). Ponto de extensão previsto: envio do orçamento pelo WhatsApp (CSU07). Requisito: RF09.
 
 ### CSU07 — Enviar Orçamento pelo WhatsApp
 
 **ID:** CSU07 · **NOME:** Enviar Orçamento pelo WhatsApp\
 **CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
 **ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** Cliente Final (recebe a mensagem)
+
+**SITUAÇÃO NA v1.4.0:** Caso de uso previsto. A tela de Pedidos não oferece o botão de envio; o fluxo abaixo descreve o comportamento especificado.
 
 **DESCRIÇÃO:** O sistema monta a mensagem do orçamento e abre o WhatsApp com o texto pronto; o atendente confere e envia ao cliente.
 
@@ -763,9 +769,9 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 **ID:** CSU09 · **NOME:** Registrar Pagamento (Dinheiro / PIX / Cartão)\
 **CRIADO POR:** Equipe CosturaOS · **DATA DE CRIAÇÃO:** 03/11/2026\
-**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** Gateway Sandbox (Mercado Pago), só PIX e cartão
+**ATOR PRINCIPAL:** Atendente / Técnico · **ATOR SECUNDÁRIO:** Gateway de pagamento (previsto), só PIX e cartão
 
-**DESCRIÇÃO:** O atendente registra a quitação da OS em dinheiro, PIX ou cartão. PIX e cartão são simulados no Sandbox do Mercado Pago.
+**DESCRIÇÃO:** O atendente registra a quitação da OS em dinheiro, PIX ou cartão. PIX e cartão são simulados pelo próprio sistema, sem comunicação com um gateway externo.
 
 **TRIGGER:** Na entrega da máquina reparada, o atendente aciona "Registrar pagamento".
 
@@ -792,8 +798,8 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 *A2) PIX ou cartão*
 
-1. O sistema gera a cobrança no Sandbox.
-2. O sistema aguarda a confirmação do gateway (E1).
+1. O sistema gera uma cobrança simulada.
+2. O atendente simula a confirmação ou a recusa (E1).
 
 **FLUXO DE EXCEÇÃO:**
 
@@ -804,7 +810,7 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 **REGRAS DE NEGÓCIO:**
 
-- RN08) O pagamento pode ser em dinheiro no balcão ou por PIX/cartão no Sandbox do Mercado Pago.
+- RN08) O pagamento pode ser em dinheiro no balcão ou por PIX/cartão em modo de simulação.
 
 **ESTRUTURA DE DADOS:**
 
@@ -813,7 +819,7 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 - Método (PIX, cartão de crédito, cartão de débito, dinheiro)
 - Status (pendente, aprovado, recusado, reembolsado)
 - Valor
-- ID da transação no Sandbox
+- ID da transação simulada
 - Data do pagamento
 
 **PRIORIDADE:** Baixa\
@@ -919,7 +925,7 @@ Cada caso de uso segue o template de Detalhamento de Casos de Uso disponibilizad
 
 *ED1) Conferência de devolução*
 
-- Os mesmos itens do checklist de entrada (CSU03)
+- Os acessórios registrados na entrada (CSU03)
 - Data e hora da conferência na devolução
 
 **PRIORIDADE:** Alta\
@@ -1110,7 +1116,7 @@ O botão de atualizações fica verde quando o aplicativo está em dia e azul ao
 | ADR-002 | Supabase (PostgreSQL, Auth, RLS e Realtime) como backend centralizado. |
 | ADR-003 | Tauri v2 (Rust) para executável leve no balcão (< 50 MB RAM) e acesso à impressão térmica. |
 | ADR-004 | WhatsApp via link universal `wa.me`, com custo zero e revisão pelo operador. |
-| ADR-005 | Pagamentos PIX e cartão no Sandbox do Mercado Pago; dinheiro registrado no balcão. |
+| ADR-005 | Pagamentos em modo de teste. Na v1.4.0, PIX e cartão são simulados no sistema; a integração com o Mercado Pago ficou prevista. |
 | ADR-006 | Catálogo configurável de serviços (`servicos`) e capacidade da bancada (`configuracao_oficina`). |
 | ADR-007 | Uma oficina por banco no MVP, com arquitetura preparada para evolução multi-oficina. |
 | ADR-008 | Publicação de releases assinadas no repositório público `Gil4s/costuraos-releases`. |
@@ -1121,7 +1127,7 @@ O botão de atualizações fica verde quando o aplicativo está em dia e azul ao
 ## Processo Kanban, qualidade e verificação
 
 - **Gestão contínua (Kanban):** a equipe adotou fluxo contínuo em quadro único no Trello (`CosturaOS`), com limite de 2 cards em andamento por integrante, miniquadros internos de Back end e Front end e entregas incrementais (`v0.1.0` a `v0.6.0` na `develop`, culminando na `v1.0.0` na `main`).
-- **Git Flow e revisão:** branches protegidas (`main` e `develop`), uma branch pessoal por integrante (`dev/<nome>`), Conventional Commits validados por hook local e CI, merge exclusivamente por *merge commit* e revisão obrigatória do Tech Lead.
+- **Git Flow e revisão:** branches protegidas (`main` e `develop`), uma branch pessoal por integrante (`dev/<nome>`), Conventional Commits validados por hook local e CI, merge exclusivamente por *merge commit* e proteção que pede uma aprovação e as verificações do CI. O administrador pode mesclar sem a aprovação, o que ocorreu em Pull Requests das versões finais.
 - **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, suítes de testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
 
 # Apêndice A — Dicionário de dados {-}
@@ -1227,7 +1233,7 @@ Convenções: chaves primárias `id` do tipo UUID; datas em `TIMESTAMPTZ` (UTC);
 | ordem_servico_id   | UUID          | Sim         | FK para `ordens_servico`                      |
 | metodo             | VARCHAR(30)   | Sim         | Valor de MetodoPagamento                      |
 | status             | VARCHAR(30)   | Sim         | Valor de StatusPagamento (padrão: pendente)   |
-| id_gateway_sandbox | VARCHAR(100)  | Não         | Identificador do Mercado Pago (vazio em dinheiro) |
+| id_gateway_sandbox | VARCHAR(100)  | Não         | Identificador da cobrança simulada (vazio em dinheiro) |
 | valor              | NUMERIC(10,2) | Sim         | Valor recebido                                |
 | data_pagamento     | TIMESTAMPTZ   | Sim         | Data do registro                              |
 

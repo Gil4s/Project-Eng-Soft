@@ -1,85 +1,59 @@
-/* Barra superior operacional do CosturaOS:
- * faixa escura da marca ancorada no topo com cantos inferiores arredondados e encaixe côncavo suave,
- * liberando 100% da largura horizontal para a bancada e as telas do balcão. */
-
+/* Duas superfícies acompanham o contorno da Agenda, com espaço para o botão avançar sobre a bancada. */
 .costura-topbar-wrap {
-  --topbar-edge: 14px;
-  --topbar-h: 64px;
-  --topbar-fillet: 14px;
-  --topbar-bg: #1e355d;
+  --topbar-h: 62px;
+  --topbar-gap: 8px;
   position: relative;
-  min-height: calc(var(--topbar-h) + 8px);
-}
-
-.costura-topbar-surface {
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  right: var(--topbar-edge);
-  left: var(--topbar-edge);
-  height: var(--topbar-h);
-  border-radius: 0 0 16px 16px;
-  background: linear-gradient(180deg, #1a2e50 0%, var(--topbar-bg) 100%);
-  filter: drop-shadow(0 1px 0 rgba(153, 204, 51, 0.28)) drop-shadow(0 8px 16px rgba(15, 29, 54, 0.18));
-  pointer-events: none;
-}
-
-.costura-topbar-surface::before,
-.costura-topbar-surface::after {
-  position: absolute;
-  top: 0;
-  width: var(--topbar-fillet);
-  height: var(--topbar-fillet);
-  content: "";
-}
-
-.costura-topbar-surface::before {
-  left: calc(-1 * var(--topbar-fillet));
-  background: radial-gradient(
-    circle at 0 100%,
-    transparent calc(var(--topbar-fillet) - 0.5px),
-    #1a2e50 calc(var(--topbar-fillet) + 0.5px)
-  );
-}
-
-.costura-topbar-surface::after {
-  right: calc(-1 * var(--topbar-fillet));
-  background: radial-gradient(
-    circle at 100% 100%,
-    transparent calc(var(--topbar-fillet) - 0.5px),
-    #1a2e50 calc(var(--topbar-fillet) + 0.5px)
-  );
+  min-height: calc(var(--topbar-h) + 20px);
 }
 
 .costura-topbar-rail {
-  position: relative;
-  z-index: 1;
   display: grid;
   height: var(--topbar-h);
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--topbar-gap);
+  padding: 0 14px;
+}
+
+.costura-topbar-wing {
+  display: flex;
+  min-width: 0;
+  height: var(--topbar-h);
   align-items: center;
-  gap: 10px;
-  padding: 0 calc(var(--topbar-edge) + 12px);
+  gap: 4px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, #1a2e50, #1e355d);
+  box-shadow: 0 4px 12px #1a2e5026;
+}
+
+.costura-topbar-wing-left {
+  border-radius: 0 31px 31px 14px;
+}
+
+.costura-topbar-wing-right {
+  justify-content: flex-end;
+  border-radius: 31px 0 14px 31px;
+}
+
+.costura-topbar-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 68px;
 }
 
 @media (max-width: 1023px) {
   .costura-topbar-wrap {
-    --topbar-edge: 0px;
-    --topbar-h: 58px;
-  }
-
-  .costura-topbar-surface {
-    border-radius: 0;
-  }
-
-  .costura-topbar-surface::before,
-  .costura-topbar-surface::after {
-    display: none;
+    --topbar-h: 56px;
+    --topbar-gap: 5px;
   }
 
   .costura-topbar-rail {
-    display: grid;
-    padding: 0 14px;
+    padding-inline: 6px;
+  }
+
+  .costura-topbar-wing {
+    padding-inline: 6px;
   }
 }
 
@@ -112,21 +86,48 @@
   outline-offset: 2px;
 }
 .workshop-calendar {
-  display: inline-flex;
+  display: flex;
+  width: 76px;
+  height: 76px;
+  flex-direction: column;
   align-items: center;
-  justify-self: center;
-  gap: 11px;
-  padding: 4px 12px 4px 5px;
-  min-width: 148px;
-  height: 49px;
-  border: 1px solid #fff;
-  border-radius: 12px;
-  background: #fbfcf8;
-  box-shadow: 0 3px 9px rgb(7 23 39 / 24%);
+  justify-content: center;
+  gap: 4px;
+  margin-top: 1px;
+  border: 1px solid #a5ba7c;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 32% 23%, #fbfff0 0 20%, #ecf5d3 62%, #ccdfa9 100%);
+  box-shadow: 0 5px 11px #1a2e5033;
+  color: #253954;
 }
-.workshop-calendar > svg {
-  margin-left: auto;
+
+.workshop-calendar:hover,
+.workshop-calendar[aria-current="page"] {
+  border-color: #6f9153;
+  background: radial-gradient(ellipse at 32% 23%, #fbfff0 0 20%, #ddecbd 62%, #b8d390 100%);
 }
+
+.workshop-calendar:focus-visible {
+  outline-color: #466b37;
+}
+
+.workshop-calendar-label {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.workshop-calendar-arrival {
+  position: absolute;
+  bottom: -10px;
+  z-index: 1;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: #233b60;
+  color: white;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
 .workshop-calendar-sheet {
   position: relative;
   display: flex;
@@ -189,8 +190,8 @@
 }
 @media (max-width: 639px) {
   .workshop-calendar {
-    min-width: 135px;
-    height: 46px;
+    width: 67px;
+    height: 67px;
   }
 }
 @media print {

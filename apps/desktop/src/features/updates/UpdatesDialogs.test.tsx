@@ -41,11 +41,20 @@ describe("Card sintetizado de atualizações e novidades", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Atualizações e sobre" }));
     expect(screen.getByText("Atualizações e sobre")).toBeTruthy();
+    const fechar = screen.getByRole("button", { name: "Fechar janela" });
+    expect(fechar.className).toContain("bg-red-700");
+    expect(fechar.className).toContain("text-white");
 
     fireEvent.click(screen.getByRole("button", { name: "Verificar agora" }));
     await waitFor(() => {
       expect(screen.getByText("Versão 0.5.0 disponível")).toBeTruthy();
     });
+
+    const novidades = screen.getByRole("region", { name: "Novidades da versão" });
+    const anteriores = screen.getByRole("complementary");
+    expect(novidades.contains(screen.getByText("Barra superior operacional e card sintetizado."))).toBe(true);
+    expect(anteriores.contains(screen.getByText("Versões anteriores"))).toBe(true);
+    expect(novidades.compareDocumentPosition(anteriores) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Baixar v0.5.0" }));
     await waitFor(() => {
@@ -55,6 +64,7 @@ describe("Card sintetizado de atualizações e novidades", () => {
     fireEvent.click(screen.getByRole("button", { name: "Instalar e reiniciar" }));
     await waitFor(() => {
       expect(install).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("button", { name: "Fechar janela" })).toBeNull();
     });
   });
 

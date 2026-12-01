@@ -27,6 +27,7 @@ interface AppLayoutProps {
 }
 
 const operationalPaths = ["/bancada", "/clientes", "/maquinas", "/pedidos", "/historico"];
+const configurationPaths = ["/servicos", "/ajustes"];
 
 function PanelLink({ route, onClick }: { route: AppRouteItem; onClick?: () => void }) {
   const Icon = route.icon;
@@ -57,7 +58,7 @@ export function AppLayout({
 }: AppLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const settings = routes.find((route) => route.path === "/servicos");
+  const configuration = configurationPaths.flatMap((path) => routes.filter((route) => route.path === path));
   const primary = operationalPaths.flatMap((path) => routes.filter((route) => route.path === path));
 
   useEffect(() => {
@@ -83,36 +84,37 @@ export function AppLayout({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-paper text-ink print:h-auto print:overflow-visible">
       <header className="costura-topbar-wrap z-30 shrink-0 print:hidden">
-        <span className="costura-topbar-surface" aria-hidden="true" />
         <div className="costura-topbar-rail">
-          <nav aria-label="Navegação principal" className="hidden items-center gap-1 lg:flex">
-            {primary.map((route) => (
-              <PanelLink key={route.path} route={route} />
-            ))}
-          </nav>
-          <div className="flex items-center gap-2 lg:hidden">
-            <button
-              ref={menuButton}
-              type="button"
-              className="workshop-nav-link"
-              aria-controls="workshop-menu"
-              aria-label="Abrir menu de navegação"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-            <span className="hidden text-sm font-semibold text-paper sm:inline">CosturaOS</span>
+          <div className="costura-topbar-wing costura-topbar-wing-left">
+            <nav aria-label="Navegação principal" className="hidden items-center gap-1 lg:flex">
+              {primary.map((route) => (
+                <PanelLink key={route.path} route={route} />
+              ))}
+            </nav>
+            <div className="flex items-center gap-2 lg:hidden">
+              <button
+                ref={menuButton}
+                type="button"
+                className="workshop-nav-link"
+                aria-controls="workshop-menu"
+                aria-label="Abrir menu de navegação"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(!menuOpen)}
+              >
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+              <span className="hidden text-sm font-semibold text-paper sm:inline">CosturaOS</span>
+            </div>
           </div>
 
-          {summarySlot}
+          <div className="costura-topbar-center">{summarySlot}</div>
 
-          <div className="flex min-w-0 items-center justify-end gap-1">
-            {settings && (
-              <div className="hidden lg:block">
-                <PanelLink route={settings} />
-              </div>
-            )}
+          <div className="costura-topbar-wing costura-topbar-wing-right">
+            <nav aria-label="Configuração" className="hidden items-center gap-1 lg:flex">
+              {configuration.map((route) => (
+                <PanelLink key={route.path} route={route} />
+              ))}
+            </nav>
             <div className="hidden items-center sm:flex">{headerActions}</div>
             {userEmail && (
               <span
@@ -163,7 +165,7 @@ export function AppLayout({
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-1">
-                {[...primary, ...(settings ? [settings] : [])].map((route) => (
+                {[...primary, ...configuration].map((route) => (
                   <PanelLink key={route.path} route={route} onClick={() => setMenuOpen(false)} />
                 ))}
               </div>

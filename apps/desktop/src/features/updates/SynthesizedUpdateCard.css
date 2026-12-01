@@ -16,7 +16,7 @@
   animation: costura-veil-in 180ms ease-out;
 }
 
-/* Cartão horizontal: resumo à esquerda e novidades à direita, para caber sem rolar a tela. */
+/* As ações ficam fora da região rolável. */
 .costura-update-viewport {
   position: fixed;
   inset: 0;
@@ -30,9 +30,9 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  width: min(440px, 100%);
-  height: min(470px, calc(100dvh - 32px));
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  width: min(630px, 100%);
+  height: min(575px, calc(100dvh - 32px));
   overflow: hidden;
   border: 1px solid rgba(36, 62, 106, 0.14);
   border-radius: 20px;
@@ -45,8 +45,17 @@
 }
 
 .costura-update-card[data-com-detalhes="true"] {
-  grid-template-columns: 380px minmax(0, 1fr);
   width: min(1040px, 100%);
+}
+
+.costura-update-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.costura-update-card[data-com-detalhes="true"] .costura-update-body {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
 }
 
 .costura-update-resumo {
@@ -56,13 +65,18 @@
   min-height: 0;
 }
 
+.costura-update-conteudo,
 .costura-update-detalhes {
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.costura-update-detalhes {
+  overflow-y: auto;
   border-left: 1px solid #eef2f6;
   background: #fbfcfe;
-  padding: 52px 26px 20px;
-  scrollbar-width: thin;
+  padding: 64px 24px 22px;
 }
 
 .costura-update-detalhes > :first-child {
@@ -74,11 +88,27 @@
 }
 
 @media (max-width: 760px) {
+  .costura-update-card,
   .costura-update-card[data-com-detalhes="true"] {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
-    height: calc(100dvh - 32px);
-    width: min(440px, 100%);
+    width: min(490px, 100%);
+    height: min(660px, calc(100dvh - 32px));
+  }
+
+  .costura-update-body,
+  .costura-update-card[data-com-detalhes="true"] .costura-update-body {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .costura-update-conteudo,
+  .costura-update-detalhes {
+    overflow: visible;
+  }
+
+  .costura-update-detalhes {
+    border-top: 1px solid #eef2f6;
+    border-left: 0;
+    padding: 20px;
   }
 }
 

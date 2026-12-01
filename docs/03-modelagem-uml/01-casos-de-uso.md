@@ -88,9 +88,9 @@
 - **Ator Primário:** Atendente / Técnico.
 - **Pré-condições:** Operador autenticado no sistema (RF01).
 - **Fluxo Principal:**
-  1. O operador abre o catálogo de serviços da oficina.
+  1. O operador abre o catálogo da oficina em Serviços.
   2. O operador cadastra ou ajusta um serviço com nome, modalidade (*Serviço Rápido (~40 min)* ou *Serviço Complexo (~4 horas)*), duração estimada e preço base (RF06).
-  3. O operador ajusta a capacidade da bancada: minutos por dia, limite de máquinas na oficina e dias de funcionamento (RN05).
+  3. Em Ajustes, o operador define os minutos por dia, o limite de máquinas e os dias de funcionamento (RN05).
   4. O sistema passa a usar os novos valores nas próximas aberturas de OS (CSU04) e na agenda da bancada (RF08).
 - **Fluxo Alternativo (serviço em uso):** Um serviço que já aparece em alguma OS não pode ser apagado. O operador o desativa, e ele deixa de aparecer na abertura de OS nova (RN02).
 - **Pós-condições:** Catálogo e capacidade atualizados. As OS já abertas mantêm a duração prevista que receberam.

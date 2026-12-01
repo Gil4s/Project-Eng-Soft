@@ -1,56 +1,97 @@
 import { useState } from "react";
+import { Copy } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
-import { ValorPedido } from "@/components/ValorPedido";
 import { StatusOSBadge } from "@/components/StatusOSBadge";
+import { ValorPedido } from "@/components/ValorPedido";
 import { Button } from "@/components/ui/button";
 import { useMoverOrdem } from "@/features/bancada/useBancada";
 import { EntregaPage } from "@/features/entrega/EntregaPage";
 import { formatarData } from "@/features/entrega/entrega.model";
 import { EditorOrcamento } from "@/features/orcamento/OrcamentoPage";
-import { HistoricoPedido, Paginacao } from "./HistoricoPage";
+import { CalendarioPedido, MiniCalendarioPedido } from "./CalendarioPedido";
+import { dataDoPedido } from "./dataPedido";
 import { FinanceiroPedido } from "./FinanceiroPedido";
-import { usePedido, usePedidos, type Pedido } from "./usePedidos";
+import { HistoricoPedido, Paginacao } from "./HistoricoPedido";
+import { usePedido, usePedidos, type Pedido, type ResumoPedido } from "./usePedidos";
 
-function DetalhePedido({ pedido, retirada }: { pedido: Pedido; retirada: boolean }) {
+function DetalhePedido({
+  pedido,
+  retirada,
+  historico,
+}: {
+  pedido: Pedido;
+  retirada: boolean;
+  historico: boolean;
+}) {
   const mover = useMoverOrdem();
+  const { dia, nomeMes, diaSemana } = dataDoPedido(pedido.data_entrada);
+
   return (
-    <section className="min-w-0 space-y-4" aria-label="Detalhes do pedido">
-      <div className="space-y-2 rounded-xl border bg-card p-4 print:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold text-navy">{pedido.numero_os}</h2>
-          <StatusOSBadge status={pedido.status} />
+    <section
+      className="min-w-0 space-y-3 md:overflow-y-auto md:pr-1 print:overflow-visible print:pr-0"
+      aria-label="Detalhes do pedido"
+    >
+      <div className="space-y-4 rounded-2xl border bg-card p-4 print:hidden">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center xl:gap-6">
+          <CalendarioPedido entrada={pedido.data_entrada} />
+          <div className="min-w-0 space-y-3">
+            <time
+              dateTime={pedido.data_entrada}
+              className="block text-sm font-medium capitalize text-muted-foreground"
+            >
+              {diaSemana}, {dia} de {nomeMes}
+            </time>
+            <div>
+              <h2 className="break-words text-xl leading-tight font-bold text-navy sm:text-2xl">
+                {pedido.servico}
+              </h2>
+              {pedido.classificacao_tempo && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {pedido.classificacao_tempo === "rapido_40min" ? "Serviço rápido" : "Serviço complexo"}
+                </p>
+              )}
+            </div>
+            <ValorPedido
+              status={pedido.status}
+              total={pedido.valor_total}
+              recebido={pedido.recebido}
+              className="[&>strong]:text-2xl"
+            />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="min-w-0 break-words font-semibold text-ink">{pedido.cliente_nome}</p>
+              <StatusOSBadge status={pedido.status} />
+            </div>
+          </div>
         </div>
-        <p className="font-semibold">{pedido.cliente_nome}</p>
-        <p>
-          {pedido.servico} · {pedido.maquina}
-        </p>
-        <p className="break-words text-muted-foreground">{pedido.defeito_relatado}</p>
-        <dl className="mt-3 border-t pt-3 text-sm">
-          <dt className="text-muted-foreground">Previsão de entrega</dt>
-          <dd>{formatarData(pedido.previsao_entrega) ?? "A combinar"}</dd>
-        </dl>
-        {pedido.status === "recebida" && (
-          <Button
-            disabled={mover.isPending}
-            onClick={() =>
-              mover.mutate(
-                { ordemId: pedido.id, novoStatus: "diagnostico" },
-                { onError: (e) => toast.error(e.message) },
-              )
-            }
-          >
-            Preparar orçamento
-          </Button>
-        )}
-        {!retirada && (pedido.status === "pronta" || pedido.status === "recusada") && (
-          <Link
-            className="inline-flex rounded-lg bg-navy px-4 py-2 font-semibold text-paper"
-            to={"?os=" + encodeURIComponent(pedido.id) + "&retirada=1"}
-          >
-            Registrar entrega
-          </Link>
-        )}
+        <div className="space-y-2 border-t pt-3 text-sm">
+          <p className="break-words">{pedido.defeito_relatado}</p>
+          <p className="break-words text-muted-foreground">
+            {pedido.numero_os} · {pedido.maquina}
+            {pedido.previsao_entrega && ` · Entrega prevista para ${formatarData(pedido.previsao_entrega)}`}
+          </p>
+          {pedido.status === "recebida" && (
+            <Button
+              disabled={mover.isPending}
+              onClick={() =>
+                mover.mutate(
+                  { ordemId: pedido.id, novoStatus: "diagnostico" },
+                  { onError: (e) => toast.error(e.message) },
+                )
+              }
+            >
+              Preparar orçamento
+            </Button>
+          )}
+          {!retirada && (pedido.status === "pronta" || pedido.status === "recusada") && (
+            <Link
+              className="inline-flex rounded-lg bg-navy px-4 py-2 font-semibold text-paper"
+              to={`/pedidos?os=${encodeURIComponent(pedido.id)}&retirada=1`}
+            >
+              Registrar entrega
+            </Link>
+          )}
+        </div>
       </div>
       {(pedido.status === "diagnostico" || pedido.status === "aguardando_aprovacao") && (
         <EditorOrcamento
@@ -60,27 +101,103 @@ function DetalhePedido({ pedido, retirada }: { pedido: Pedido; retirada: boolean
         />
       )}
       {retirada && <EntregaPage ordemId={pedido.id} />}
-      <div className="space-y-4 print:hidden">
-        <FinanceiroPedido pedido={pedido} />
-        <HistoricoPedido ordemId={pedido.id} />
-      </div>
+      <details className="rounded-xl border bg-card print:hidden">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-navy focus-visible:outline-ring">
+          Itens do orçamento e pagamentos
+        </summary>
+        <div className="px-4 pb-4 pt-1">
+          <FinanceiroPedido pedido={pedido} />
+        </div>
+      </details>
+      <details open={historico || undefined} className="rounded-xl border bg-card print:hidden">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-navy focus-visible:outline-ring">
+          Movimentações
+        </summary>
+        <div className="px-4 pb-1">
+          <HistoricoPedido ordemId={pedido.id} />
+        </div>
+      </details>
     </section>
   );
 }
 
-export function PedidosPage() {
+function CartaoPedido({ pedido, ativo }: { pedido: ResumoPedido; ativo: boolean }) {
+  async function copiarOrdem() {
+    try {
+      await navigator.clipboard.writeText(pedido.numero_os);
+      toast.success(`${pedido.numero_os} copiada para a área de transferência.`);
+    } catch {
+      toast.error("Não foi possível copiar a ordem de serviço.");
+    }
+  }
+
+  return (
+    <li
+      data-ativo={ativo || undefined}
+      className="relative rounded-xl border border-border bg-card hover:border-navy/30 data-ativo:border-navy/30 data-ativo:bg-secondary"
+    >
+      <Link
+        to={`?os=${encodeURIComponent(pedido.id)}`}
+        aria-current={ativo ? "true" : undefined}
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-3 py-3 focus-visible:outline-2 focus-visible:outline-navy"
+      >
+        <span className="min-w-0 space-y-1 pt-6">
+          <strong className="block break-words text-sm text-navy">{pedido.servico}</strong>
+          <span className="block break-words text-xs text-muted-foreground">{pedido.cliente_nome}</span>
+          <span className="flex flex-wrap items-center gap-2">
+            <ValorPedido status={pedido.status} total={pedido.valor_total} recebido={pedido.recebido} />
+            <StatusOSBadge status={pedido.status} />
+          </span>
+        </span>
+        <MiniCalendarioPedido entrada={pedido.data_entrada} />
+      </Link>
+      <button
+        type="button"
+        onClick={() => void copiarOrdem()}
+        aria-label={`Copiar ${pedido.numero_os}`}
+        className="absolute top-1.5 left-2 flex min-h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 font-mono text-xs font-semibold text-navy hover:bg-navy/8 focus-visible:outline-2 focus-visible:outline-navy"
+      >
+        {pedido.numero_os}
+        <Copy size={13} aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
+export function PainelPedidos({ historico = false }: { historico?: boolean }) {
   const [pagina, setPagina] = useState(0);
-  const [params] = useSearchParams();
-  const lista = usePedidos(pagina);
+  const [apenasFinalizados, setApenasFinalizados] = useState(historico);
+  const [params, setParams] = useSearchParams();
+  const lista = usePedidos(pagina, apenasFinalizados);
   const selecionado = params.get("os") ?? lista.data?.pedidos[0]?.id ?? null;
   const detalhe = usePedido(selecionado);
+
   return (
-    <div className="grid items-start gap-4 print:block md:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.4fr)]">
+    <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(16rem,0.72fr)_minmax(0,1.6fr)] print:block">
       <section
-        className="min-w-0 rounded-xl border bg-card p-4 print:hidden"
-        aria-label="Pedidos cadastrados"
+        className="flex min-h-0 min-w-0 flex-col rounded-2xl border bg-card p-3 sm:p-4 print:hidden"
+        aria-label={historico ? "Histórico de serviços" : "Pedidos cadastrados"}
       >
-        <h2 className="mb-3 text-base font-semibold text-navy">Todos os pedidos</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-navy">
+            {historico ? "Pedidos no histórico" : "Todos os pedidos"}
+          </h2>
+          {historico && (
+            <select
+              aria-label="Filtrar histórico"
+              className="h-9 rounded-lg border border-border bg-card px-2 text-sm text-navy focus-visible:outline-ring"
+              value={apenasFinalizados ? "finalizados" : "todos"}
+              onChange={(evento) => {
+                setApenasFinalizados(evento.target.value === "finalizados");
+                setPagina(0);
+                setParams({}, { replace: true });
+              }}
+            >
+              <option value="finalizados">Finalizados</option>
+              <option value="todos">Todos os pedidos</option>
+            </select>
+          )}
+        </div>
         {lista.isPending && <p role="status">Carregando pedidos…</p>}
         {lista.isError && (
           <p role="alert">
@@ -90,29 +207,14 @@ export function PedidosPage() {
             </Button>
           </p>
         )}
-        {lista.data && !lista.data.pedidos.length && <p>Nenhum pedido cadastrado.</p>}
-        <ul className="max-h-[46dvh] space-y-1 overflow-y-auto md:max-h-[62dvh]">
-          {lista.data?.pedidos.map((p) => (
-            <li key={p.id}>
-              <Link
-                to={"?os=" + encodeURIComponent(p.id)}
-                aria-current={selecionado === p.id ? "true" : undefined}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-lg border border-transparent px-3 py-2 text-sm hover:bg-muted aria-current:border-navy/20 aria-current:bg-secondary"
-              >
-                <span className="min-w-0">
-                  <span className="block font-mono text-xs text-navy">{p.numero_os}</span>
-                  <strong className="block break-words">{p.servico}</strong>
-                  <span className="block break-words text-muted-foreground">{p.cliente_nome}</span>
-                  <StatusOSBadge status={p.status} />
-                </span>
-                <ValorPedido
-                  status={p.status}
-                  total={p.valor_total}
-                  recebido={p.recebido}
-                  className="text-right"
-                />
-              </Link>
-            </li>
+        {lista.data && !lista.data.pedidos.length && (
+          <p className="text-sm text-muted-foreground">
+            {apenasFinalizados ? "Nenhum pedido finalizado." : "Nenhum pedido cadastrado."}
+          </p>
+        )}
+        <ul className="max-h-[38dvh] min-h-0 space-y-2 overflow-y-auto overscroll-contain p-0.5 md:max-h-none md:flex-1">
+          {lista.data?.pedidos.map((pedido) => (
+            <CartaoPedido key={pedido.id} pedido={pedido} ativo={selecionado === pedido.id} />
           ))}
         </ul>
         {lista.data && <Paginacao pagina={pagina} temMais={lista.data.temMais} selecionar={setPagina} />}
@@ -128,10 +230,19 @@ export function PedidosPage() {
             </Button>
           </p>
         ) : detalhe.data ? (
-          <DetalhePedido key={selecionado} pedido={detalhe.data} retirada={params.get("retirada") === "1"} />
+          <DetalhePedido
+            key={selecionado}
+            pedido={detalhe.data}
+            retirada={params.get("retirada") === "1"}
+            historico={historico}
+          />
         ) : (
           <p>Pedido não encontrado.</p>
         ))}
     </div>
   );
+}
+
+export function PedidosPage() {
+  return <PainelPedidos />;
 }

@@ -30,7 +30,14 @@ const sampleRoutes: AppRouteItem[] = [
   {
     path: "/servicos",
     label: "Serviços",
-    description: "Catálogo e capacidade",
+    description: "Catálogo de serviços",
+    section: "Oficina",
+    icon: SlidersHorizontal,
+  },
+  {
+    path: "/ajustes",
+    label: "Ajustes",
+    description: "Funcionamento da oficina",
     section: "Oficina",
     icon: SlidersHorizontal,
   },
@@ -75,6 +82,8 @@ describe("AppLayout (barra superior operacional)", () => {
 
     expect(screen.getByRole("link", { name: "Clientes" }).getAttribute("href")).toBe("/clientes");
     expect(screen.getByRole("link", { name: "Máquinas" }).getAttribute("href")).toBe("/maquinas");
+    expect(screen.getByRole("link", { name: "Serviços" }).getAttribute("href")).toBe("/servicos");
+    expect(screen.getByRole("link", { name: "Ajustes" }).getAttribute("href")).toBe("/ajustes");
   });
 
   it("oculta barra superior quando hideChrome é true", () => {

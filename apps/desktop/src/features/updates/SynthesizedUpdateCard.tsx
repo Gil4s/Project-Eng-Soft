@@ -61,7 +61,7 @@ export function SynthesizedUpdateProgress({
         />
       </div>
 
-      <ol className="grid grid-cols-3 gap-2 pt-0.5 text-[11px]">
+      <ol className="grid grid-cols-1 gap-1.5 pt-0.5 text-[11px]">
         {steps.map((status, index) => {
           const Icon = status === "done" ? Check : status === "active" ? CircleDot : Circle;
           return (
@@ -141,28 +141,13 @@ export function SynthesizedUpdateCard({
         }
       }}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="costura-update-card">
-        {waves && (
-          <div className="costura-update-waves" aria-hidden="true">
-            <svg
-              className="costura-update-wave costura-update-wave-back"
-              viewBox="0 0 1200 120"
-              preserveAspectRatio="none"
-              focusable="false"
-            >
-              <path d={WAVE_PATH} />
-            </svg>
-            <svg
-              className="costura-update-wave costura-update-wave-front"
-              viewBox="0 0 1200 120"
-              preserveAspectRatio="none"
-              focusable="false"
-            >
-              <path d={WAVE_PATH} />
-            </svg>
-          </div>
-        )}
-
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="costura-update-card"
+        data-com-detalhes={Boolean(children) || undefined}
+      >
         {dismissible && onClose && (
           <button
             type="button"
@@ -174,82 +159,100 @@ export function SynthesizedUpdateCard({
           </button>
         )}
 
-        {/* Topo fixo com assinatura dupla, cabeçalho centralizado e barra de progresso */}
-        <div className="relative z-10 shrink-0 px-6 pt-7 sm:px-9">
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
-            <div className="flex flex-col text-right leading-tight">
-              <span className="text-[13px] font-bold tracking-tight text-slate-700">UFERSA</span>
-              <span className="text-[9.5px] font-semibold tracking-[0.09em] text-slate-500 uppercase">
-                Eng. de Software
-              </span>
+        {/* Coluna do resumo: marca, versão, andamento e ações */}
+        <div className="costura-update-resumo">
+          {waves && (
+            <div className="costura-update-waves" aria-hidden="true">
+              <svg
+                className="costura-update-wave costura-update-wave-back"
+                viewBox="0 0 1200 120"
+                preserveAspectRatio="none"
+                focusable="false"
+              >
+                <path d={WAVE_PATH} />
+              </svg>
+              <svg
+                className="costura-update-wave costura-update-wave-front"
+                viewBox="0 0 1200 120"
+                preserveAspectRatio="none"
+                focusable="false"
+              >
+                <path d={WAVE_PATH} />
+              </svg>
+            </div>
+          )}
+
+          <div className="relative z-10 min-h-0 flex-1 overflow-y-auto px-7 pt-6 pb-4 [scrollbar-width:thin]">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-col leading-tight">
+                <span className="text-[13px] font-bold tracking-tight text-slate-700">UFERSA</span>
+                <span className="text-[9.5px] font-semibold tracking-[0.09em] text-slate-500 uppercase">
+                  Eng. de Software
+                </span>
+              </div>
+
+              <span aria-hidden="true" className="h-8 w-px bg-slate-200" />
+
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/favicon.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width={36}
+                  height={36}
+                  className="size-9 shrink-0 rounded-lg shadow-xs ring-1 ring-navy/10"
+                  draggable={false}
+                />
+                <div className="flex flex-col text-left leading-none">
+                  <span className="text-[18px] font-extrabold tracking-tight text-navy">
+                    Costura<span className="text-green-text">OS</span>
+                  </span>
+                  <span className="mt-0.5 text-[10.5px] font-semibold text-muted-foreground">
+                    Gestão de Oficina
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <span aria-hidden="true" className="h-8 w-px bg-slate-200" />
+            <div className="mt-5 text-left">
+              <p className="text-[11px] font-bold tracking-[0.14em] text-green-text uppercase">{kicker}</p>
+              <h2 id={titleId} className="mt-1.5 text-[22px] leading-tight font-bold tracking-tight text-ink">
+                {title}
+              </h2>
 
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/favicon.svg"
-                alt=""
-                aria-hidden="true"
-                width={36}
-                height={36}
-                className="size-9 shrink-0 rounded-lg shadow-xs ring-1 ring-navy/10"
-                draggable={false}
-              />
-              <div className="flex flex-col text-left leading-none">
-                <span className="text-[18px] font-extrabold tracking-tight text-navy">
-                  Costura<span className="text-green-text">OS</span>
-                </span>
-                <span className="mt-0.5 text-[10.5px] font-semibold text-muted-foreground">
-                  Gestão de Oficina
-                </span>
-              </div>
+              {fromVersion && toVersion ? (
+                <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#f6f9fc] px-3.5 py-1 font-mono text-xs font-semibold text-slate-600 tabular-nums">
+                  <span>v{fromVersion}</span>
+                  <ArrowRight className="size-3.5 text-green-text" aria-hidden="true" />
+                  <strong className="font-bold text-navy">v{toVersion}</strong>
+                </div>
+              ) : singleVersion ? (
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#f6f9fc] px-3.5 py-1 font-mono text-xs font-semibold text-navy tabular-nums">
+                  Versão {singleVersion}
+                </div>
+              ) : null}
             </div>
+
+            {progress}
           </div>
 
-          <div className="mt-5 text-center">
-            <p className="text-[11px] font-bold tracking-[0.14em] text-green-text uppercase">{kicker}</p>
-            <h2 id={titleId} className="mt-1.5 text-xl font-bold tracking-tight text-ink sm:text-[24px]">
-              {title}
-            </h2>
-
-            {fromVersion && toVersion ? (
-              <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#f6f9fc] px-3.5 py-1 font-mono text-xs font-semibold text-slate-600 tabular-nums">
-                <span>v{fromVersion}</span>
-                <ArrowRight className="size-3.5 text-green-text" aria-hidden="true" />
-                <strong className="font-bold text-navy">v{toVersion}</strong>
-              </div>
-            ) : singleVersion ? (
-              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#f6f9fc] px-3.5 py-1 font-mono text-xs font-semibold text-navy tabular-nums">
-                Versão {singleVersion}
-              </div>
-            ) : null}
-          </div>
-
-          {progress}
+          {actions && (
+            <div
+              className={cn(
+                "relative z-10 flex shrink-0 flex-wrap items-center gap-2.5 border-t border-slate-100 px-7 py-3.5",
+                actionsAlign === "between" ? "justify-between" : "justify-end",
+              )}
+            >
+              {actions}
+            </div>
+          )}
         </div>
 
-        {/* Miolo rolável em telas baixas */}
-        {children && (
-          <div className="relative z-10 mt-5 min-h-0 flex-1 overflow-y-auto px-6 pb-2 sm:px-9 [scrollbar-width:thin]">
-            {children}
-          </div>
-        )}
-
-        {/* Ações */}
-        {actions && (
-          <div
-            className={cn(
-              "relative z-10 mt-4 flex shrink-0 flex-wrap items-center gap-2.5 border-t border-slate-100 px-6 py-4 sm:px-9",
-              actionsAlign === "between" ? "justify-between" : "justify-end",
-            )}
-          >
-            {actions}
-          </div>
-        )}
+        {/* Coluna das novidades e do histórico, com rolagem própria */}
+        {children && <div className="costura-update-detalhes">{children}</div>}
 
         {/* Rodapé institucional */}
-        <footer className="relative z-10 shrink-0 border-t border-slate-100 bg-[#f8fafc] px-6 py-2.5 text-center text-[11px] text-slate-500">
+        <footer className="costura-update-rodape relative z-10 border-t border-slate-100 bg-[#f8fafc] px-6 py-2.5 text-center text-[11px] text-slate-500">
           <strong className="font-semibold text-navy">Equipe CosturaOS</strong> · Organização e precisão para
           oficinas de máquinas de costura e bordar
         </footer>

@@ -16,12 +16,14 @@
   animation: costura-veil-in 180ms ease-out;
 }
 
+/* Cartão horizontal: resumo à esquerda e novidades à direita, para caber sem rolar a tela. */
 .costura-update-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  width: min(600px, 100%);
-  max-height: calc(100dvh - 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: min(440px, 100%);
+  height: min(470px, calc(100dvh - 32px));
   overflow: hidden;
   border: 1px solid rgba(36, 62, 106, 0.14);
   border-radius: 20px;
@@ -31,6 +33,44 @@
     0 24px 64px rgba(20, 37, 68, 0.24);
   color: #1f2937;
   animation: costura-card-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.costura-update-card[data-com-detalhes="true"] {
+  grid-template-columns: 380px minmax(0, 1fr);
+  width: min(1040px, 100%);
+}
+
+.costura-update-resumo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.costura-update-detalhes {
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid #eef2f6;
+  background: #fbfcfe;
+  padding: 52px 26px 20px;
+  scrollbar-width: thin;
+}
+
+.costura-update-detalhes > :first-child {
+  margin-top: 0;
+}
+
+.costura-update-rodape {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .costura-update-card[data-com-detalhes="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+    height: calc(100dvh - 32px);
+    width: min(440px, 100%);
+  }
 }
 
 .costura-update-waves {

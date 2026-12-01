@@ -29,13 +29,13 @@ function DetalhePedido({
 
   return (
     <section
-      className="min-w-0 space-y-3 md:overflow-y-auto md:pr-1 print:overflow-visible print:pr-0"
+      className="min-w-0 space-y-2 md:min-h-0 md:overflow-y-auto md:pr-1 print:overflow-visible print:pr-0"
       aria-label="Detalhes do pedido"
     >
-      <div className="space-y-4 rounded-2xl border bg-card p-4 print:hidden">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center xl:gap-6">
+      <div className="space-y-3 rounded-2xl border bg-card p-3 sm:p-4 print:hidden">
+        <div className="grid gap-3 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] md:items-center xl:gap-5">
           <CalendarioPedido entrada={pedido.data_entrada} />
-          <div className="min-w-0 space-y-3">
+          <div className="min-w-0 space-y-2">
             <time
               dateTime={pedido.data_entrada}
               className="block text-sm font-medium capitalize text-muted-foreground"
@@ -64,12 +64,24 @@ function DetalhePedido({
             </div>
           </div>
         </div>
-        <div className="space-y-2 border-t pt-3 text-sm">
-          <p className="break-words">{pedido.defeito_relatado}</p>
-          <p className="break-words text-muted-foreground">
-            {pedido.numero_os} · {pedido.maquina}
-            {pedido.previsao_entrega && ` · Entrega prevista para ${formatarData(pedido.previsao_entrega)}`}
+        <div className="space-y-2 border-t pt-2.5 text-sm">
+          <p className="flex flex-wrap gap-x-3 gap-y-1 break-words text-muted-foreground">
+            <span>{pedido.maquina}</span>
+            {pedido.previsao_entrega && <span>Previsão: {formatarData(pedido.previsao_entrega)}</span>}
           </p>
+          {pedido.defeito_relatado && (
+            <div className="min-w-0">
+              <p className="mb-1 text-xs font-semibold text-navy">Descrição</p>
+              <div
+                role="region"
+                aria-label="Descrição do pedido"
+                tabIndex={0}
+                className="max-h-20 overflow-y-auto overscroll-contain rounded-md bg-muted/50 px-2.5 py-1.5 whitespace-pre-wrap [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {pedido.defeito_relatado}
+              </div>
+            </div>
+          )}
           {pedido.status === "recebida" && (
             <Button
               disabled={mover.isPending}
@@ -102,18 +114,18 @@ function DetalhePedido({
       )}
       {retirada && <EntregaPage ordemId={pedido.id} />}
       <details className="rounded-xl border bg-card print:hidden">
-        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-navy focus-visible:outline-ring">
+        <summary className="cursor-pointer rounded-xl px-3 py-2.5 text-sm font-semibold text-navy focus-visible:outline-ring">
           Itens do orçamento e pagamentos
         </summary>
-        <div className="px-4 pb-4 pt-1">
+        <div className="max-h-44 overflow-y-auto overscroll-contain px-3 pt-1 pb-3">
           <FinanceiroPedido pedido={pedido} />
         </div>
       </details>
       <details open={historico || undefined} className="rounded-xl border bg-card print:hidden">
-        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-navy focus-visible:outline-ring">
+        <summary className="cursor-pointer rounded-xl px-3 py-2.5 text-sm font-semibold text-navy focus-visible:outline-ring">
           Movimentações
         </summary>
-        <div className="px-4 pb-1">
+        <div className="max-h-36 overflow-y-auto overscroll-contain px-3 pb-1">
           <HistoricoPedido ordemId={pedido.id} />
         </div>
       </details>

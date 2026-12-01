@@ -6,7 +6,7 @@ import { DesktopTitlebar } from "./DesktopTitlebar";
 afterEach(cleanup);
 
 describe("DesktopTitlebar", () => {
-  it("exibe marca, versão, contexto da tela e aciona controles de janela", () => {
+  it("exibe marca e versão, remove selo repetido da Bancada e mantém os controles de janela", () => {
     const onMinimize = vi.fn();
     const onToggleMaximize = vi.fn();
     const onClose = vi.fn();
@@ -28,7 +28,7 @@ describe("DesktopTitlebar", () => {
 
     expect(screen.getByText("CosturaOS")).toBeTruthy();
     expect(screen.getByText("v0.6.0")).toBeTruthy();
-    expect(screen.getByText("Bancada")).toBeTruthy();
+    expect(screen.queryByText("Bancada")).toBeNull();
     expect(screen.getByRole("button", { name: "Atualizações" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Versão 0\.6\.0/i }));

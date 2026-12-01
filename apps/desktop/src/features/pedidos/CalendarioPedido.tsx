@@ -24,9 +24,9 @@ export function CalendarioPedido({ entrada }: { entrada: string }) {
   const [anoInicio, mesInicio, diaInicio] = inicio.split("-").map(Number);
 
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-paper px-3 py-3 sm:px-4">
-      <table className="w-full table-fixed border-separate border-spacing-y-1 text-center text-xs">
-        <caption className="pb-2 text-left font-semibold text-navy">
+    <div className="min-w-0 rounded-xl border border-border bg-paper px-2 py-2 sm:px-3">
+      <table className="w-full table-fixed border-separate border-spacing-y-0.5 text-center text-xs">
+        <caption className="pb-1.5 text-left font-semibold text-navy">
           <span className="capitalize">{nomeMes}</span> de {ano}
         </caption>
         <thead>
@@ -49,7 +49,7 @@ export function CalendarioPedido({ entrada }: { entrada: string }) {
                   <td key={nome} className="p-0">
                     <span
                       aria-label={selecionado ? `Entrada do pedido, dia ${dia}` : undefined}
-                      className={`mx-auto grid size-7 place-items-center rounded-full tabular-nums ${selecionado ? "bg-navy font-bold text-white" : "text-ink/80"}`}
+                      className={`mx-auto grid size-5.5 place-items-center rounded-full tabular-nums ${selecionado ? "bg-navy font-bold text-white" : "text-ink/80"}`}
                     >
                       {doMes ? data.getDate() : null}
                     </span>

@@ -1,12 +1,15 @@
 import { STATUS_OS } from "@costuraos/shared";
 import { describe, expect, it } from "vitest";
+import { transicoesPermitidas } from "@/application/statusTransitions";
 import {
   agruparPorColunaSimplificada,
   agruparPorStatus,
   avaliarCapacidade,
   COLUNAS_BANCADA_SIMPLIFICADA,
+  destinoDoArraste,
   estaAtrasada,
   formatarMinutos,
+  motivoSemDestino,
   precisaIniciarDiagnosticoParaOrcamento,
   type CapacidadeBancada,
   type OrdemNaBancada,
@@ -152,5 +155,28 @@ describe("agruparPorColunaSimplificada", () => {
     expect(precisaIniciarDiagnosticoParaOrcamento("recebida")).toBe(true);
     expect(precisaIniciarDiagnosticoParaOrcamento("diagnostico")).toBe(false);
     expect(precisaIniciarDiagnosticoParaOrcamento("aguardando_aprovacao")).toBe(false);
+  });
+});
+
+describe("arraste na bancada", () => {
+  it("só aceita soltar onde a transição é permitida (todos os status e colunas)", () => {
+    const validos = STATUS_OS.flatMap((status) =>
+      COLUNAS_BANCADA_SIMPLIFICADA.flatMap((coluna) => {
+        const destino = destinoDoArraste(coluna, transicoesPermitidas(status));
+        return destino ? [`${status} > ${coluna} = ${destino}`] : [];
+      }),
+    );
+
+    expect(validos.sort()).toEqual([
+      "aguardando_aprovacao > em_conserto = em_bancada",
+      "aguardando_peca > em_conserto = em_bancada",
+      "em_bancada > aguardando_peca = aguardando_peca",
+      "em_bancada > pronta = pronta",
+    ]);
+  });
+
+  it("explica por que o cartão não pode ser solto", () => {
+    expect(motivoSemDestino("recebida")).toContain("orçamento");
+    expect(motivoSemDestino("pronta")).toContain("entrega");
   });
 });

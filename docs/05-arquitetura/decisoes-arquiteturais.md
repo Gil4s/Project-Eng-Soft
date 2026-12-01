@@ -112,3 +112,25 @@
   - Um operador precisa definir um convite novo em **Serviços**. Num banco novo, a primeira conta é liberada pelo SQL Editor (veja `supabase/README.md`).
   - Voltar atrás exige recriar as políticas antigas, o que reabre o acesso. Correções devem vir em uma migração nova.
   - Para várias oficinas (ADR-007), `eh_operador()` passa a considerar a oficina da conta.
+
+### ADR-010: Publicação com Hora Marcada
+- **Status:** Aprovado e implementado em 30/11/2026.
+- **Contexto:** Todo merge na `main` publica a versão na hora. Para uma demonstração, a atualização precisa chegar aos computadores em um horário combinado, já compilada e assinada.
+- **Decisão:** Separar a geração da publicação:
+  - o workflow **Release** pode ser rodado à mão com `rascunho`, gerando instalador, assinatura e `latest.json` sem distribuir;
+  - o workflow **Publicar versão** espera o horário (hora de Mossoró) e publica o rascunho;
+  - um merge na `main` com uma versão já gerada não refaz o instalador.
+- **Consequências:**
+  - A espera usa a própria execução, limitada a 6 horas pelo GitHub: a publicação é marcada no máximo 5h50 antes. O agendamento por cron foi descartado porque pode atrasar vários minutos.
+  - O aplicativo confere atualizações ao abrir, a cada 4 horas e quando a conexão volta. Um app já aberto precisa de **Verificar agora** para receber na hora.
+
+### ADR-011: Simulador que Monta o Cenário de Demonstração
+- **Status:** Aprovado e implementado em 30/11/2026. Recurso temporário.
+- **Contexto:** Demonstrar os requisitos ao vivo exige ordens em várias etapas. Criar cada cliente, máquina e ordem na hora toma o tempo da apresentação.
+- **Decisão:** Um botão na barra da janela chama a função `montar_cenario_demonstracao()`, que numa única transação apaga o movimento da oficina (clientes, máquinas, ordens, orçamentos, pagamentos e histórico) e recria o cenário de demonstração. Catálogo, configurações, contas e convite ficam.
+  - só operador autorizado consegue chamar (ADR-009);
+  - a coluna `configuracao_oficina.permite_simulador` é a trava: nasce ligada apenas num banco sem clientes fora da demonstração;
+  - o aplicativo mostra a contagem do que será apagado e pede confirmação.
+- **Consequências:**
+  - A ação apaga dados de todos os computadores e do portal e não tem volta. Antes de a oficina usar dados reais, a trava deve ser desligada: `UPDATE configuracao_oficina SET permite_simulador = false WHERE id = 1;`.
+  - Para retirar o recurso, `SIMULADOR_DISPONIVEL = false` no aplicativo e uma migração que remove a função.

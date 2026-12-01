@@ -64,7 +64,7 @@ export function WhatsNewDialog({
     >
       <div className="space-y-3 text-sm">
         {notes.intro.map((paragraph) => (
-          <p key={paragraph} className="text-center leading-relaxed text-slate-700">
+          <p key={paragraph} className="leading-relaxed text-slate-700">
             {paragraph}
           </p>
         ))}

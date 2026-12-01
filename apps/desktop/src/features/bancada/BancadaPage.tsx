@@ -1,6 +1,6 @@
 import { STATUS_OS_LABEL, type StatusOS } from "@costuraos/shared";
 import { Archive, ClipboardPlus, LoaderCircle, RefreshCw, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { StatusOSBadge } from "@/components/StatusOSBadge";
@@ -13,15 +13,26 @@ import {
   agruparPorColunaSimplificada,
   estaAtrasada,
   formatarMinutos,
+  motivoSemDestino,
   precisaIniciarDiagnosticoParaOrcamento,
+  type ColunaBancadaSimplificada,
   type OrdemNaBancada,
 } from "./bancada.model";
 import { useBancadaGateway } from "./bancada.context";
 import { AvisoCapacidade } from "./components/AvisoCapacidade";
 import { BancadaColuna } from "./components/BancadaColuna";
+import { RastroArraste } from "./components/RastroArraste";
+import { useArrasteDeCartao, type SessaoArraste } from "./useArrasteDeCartao";
 import { useCapacidadeDaBancada, useMoverOrdem, useOrdensDaBancada } from "./useBancada";
 
 type FiltroRapido = "todas" | "rapido_40min" | "complexo_4h" | "atrasadas";
+
+function estadoDaColuna(sessao: SessaoArraste | null, coluna: ColunaBancadaSimplificada) {
+  if (!sessao) return undefined;
+  if (coluna === sessao.colunaOrigem) return "origem" as const;
+  if (!sessao.colunasValidas.includes(coluna)) return "invalida" as const;
+  return sessao.colunaAlvo === coluna ? ("alvo" as const) : ("valida" as const);
+}
 
 // CSU05 — Bancada simplificada em 4 colunas espaçosas com scroll vertical individual por coluna
 // e abertura de serviço em modal sobreposto.
@@ -93,6 +104,14 @@ export function BancadaPage() {
       },
     );
   }
+
+  const transicoesDaOrdem = useCallback((atual: StatusOS) => gateway.transicoesPermitidas(atual), [gateway]);
+  const { sessao, iniciar } = useArrasteDeCartao({
+    desabilitado: moverOrdem.isPending,
+    transicoesPermitidas: transicoesDaOrdem,
+    onSoltar: handleMover,
+    onSoltarFora: (ordem) => toast.info(motivoSemDestino(ordem.status)),
+  });
 
   function handleAbrirOrcamento(ordem: OrdemNaBancada) {
     if (!precisaIniciarDiagnosticoParaOrcamento(ordem.status)) {
@@ -258,7 +277,7 @@ export function BancadaPage() {
           </Button>
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto md:grid-cols-2 lg:grid-cols-4 lg:overflow-hidden">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto select-none md:grid-cols-2 lg:grid-cols-4 lg:overflow-hidden">
           {COLUNAS_BANCADA_SIMPLIFICADA.map((coluna) => (
             <BancadaColuna
               key={coluna}
@@ -269,10 +288,15 @@ export function BancadaPage() {
               transicoesPermitidas={(atual) => gateway.transicoesPermitidas(atual)}
               onMover={handleMover}
               onAbrirOrcamento={handleAbrirOrcamento}
+              estadoArraste={estadoDaColuna(sessao, coluna)}
+              ordemArrastadaId={sessao?.ordem.id}
+              onIniciarArraste={iniciar}
             />
           ))}
         </div>
       )}
+
+      {sessao && <RastroArraste sessao={sessao} />}
 
       {/* Modal de serviços finalizados (Entregue / Recusada) */}
       <Dialog open={finalizadasAberto} onOpenChange={setFinalizadasAberto}>

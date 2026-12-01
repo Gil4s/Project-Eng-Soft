@@ -159,6 +159,27 @@ npm version minor -w @costuraos/desktop --no-git-tag-version
 4. Abra o PR `develop → main` e faça o merge.
 5. O workflow **Release** gera o instalador do Windows, assina a atualização e publica a versão no repositório público [Gil4s/costuraos-releases](https://github.com/Gil4s/costuraos-releases), porque o código é privado (ADR-008). Os apps já instalados avisam que há atualização e se atualizam sozinhos.
 
+### Publicação com hora marcada (ADR-010)
+
+Para a atualização chegar em um horário combinado, como numa demonstração:
+
+1. Com a versão nova já na branch (ainda sem merge na `main`), gere o rascunho:
+
+```bash
+gh workflow run release.yml --ref <branch> -f rascunho=true
+```
+
+2. No mesmo dia, até 5h50 antes, marque a publicação (hora de Mossoró). Sem `horario`, publica na hora:
+
+```bash
+gh workflow run publicar-versao.yml -f versao=1.2.0 -f horario="2026-12-01 14:00"
+```
+
+3. No horário, quem abrir o app (ou clicar em **Verificar agora**) recebe a versão. Um app que já está aberto confere sozinho a cada 4 horas.
+4. Depois, faça o merge normal na `main`. O Release reconhece que a versão já existe e não a gera de novo.
+
+Para cancelar ou trocar o horário, cancele a execução em **Actions** ou rode o comando de novo: a execução nova substitui a que estava esperando.
+
 ## 7. Front end: pesquise antes de criar
 
 Antes de construir um componente visual do zero (botão, card, fundo animado, efeito, gráfico), **procure um pronto** e adapte ao CosturaOS. O guia [`docs/08-frontend/guia-de-componentes.md`](docs/08-frontend/guia-de-componentes.md) traz:

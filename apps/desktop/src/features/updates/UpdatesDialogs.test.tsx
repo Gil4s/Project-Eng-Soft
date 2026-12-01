@@ -58,6 +58,42 @@ describe("Card sintetizado de atualizações e novidades", () => {
     });
   });
 
+  it("usa o ícone de download, muda de verde para azul e oferece adiar a atualização durante a operação", async () => {
+    const check = vi
+      .fn<UpdateProviderPort["check"]>()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ version: "1.2.0", notes: null, date: null });
+    const download = vi.fn(async () => undefined);
+    render(
+      <UpdateProvider
+        version="1.1.0"
+        provider={{ isChannelConfigured: async () => true, check, download, install: async () => undefined }}
+      >
+        <UpdateIndicator variant="titlebar" />
+        <UpdateAvailableDialog authenticated />
+      </UpdateProvider>,
+    );
+
+    fireEvent(window, new Event("online"));
+    const atual = await screen.findByRole("button", { name: "CosturaOS atualizado. Ver detalhes" });
+    expect(atual.className).toContain("text-green");
+    expect(atual.querySelector(".lucide-download")).toBeTruthy();
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByRole("dialog", { name: "Nova versão 1.2.0 pronta" })).toBeTruthy();
+    expect(screen.getByText(/Quer baixar a atualização agora/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Depois" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const nova = screen.getByRole("button", { name: "Nova versão 1.2.0 disponível" });
+    expect(nova.className).toContain("bg-blue-600");
+    expect(nova.querySelector(".lucide-download")).toBeTruthy();
+    fireEvent(window, new Event("online"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Nova versão 1.2.0 disponível" })).toBeTruthy(),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(download).not.toHaveBeenCalled();
+  });
+
   it("exibe o card sintetizado de novidades uma única vez e permite reabrir pelo painel Sobre", () => {
     const sampleMd = `# 0.5.0\n\nResumo da versão.\n\nO que muda:\n- Item novo: descrição curta.\n`;
 

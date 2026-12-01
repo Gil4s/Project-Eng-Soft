@@ -203,7 +203,8 @@ Suportam a tela de cadastro com código de convite da oficina e confirmação po
 | `registrar_perfil_operador()` | gatilho | Cria o perfil no cadastro e autoriza a conta somente se o convite conferir. |
 | `descartar_convite_dos_metadados()` | gatilho | Remove o convite dos metadados da conta, para ele não ir para o token de acesso. |
 | `definir_convite_cadastro(p_novo_codigo, p_rotulo)` | `TIMESTAMPTZ` | Redefine o código de convite da oficina (mínimo 6 caracteres, diferente do inicial) pela tela Serviços > Configurações. Só operadores autorizados. |
-| `ocupacao_bancada(p_inicio, p_dias)` | linhas por dia | Agenda (RF08): OS agendadas, minutos ocupados, capacidade, minutos livres e se o dia lotou. Padrão: hoje e os próximos 14 dias. |
-| `sugerir_dia_bancada(p_duracao_min, p_a_partir)` | `DATE` | Primeiro dia de funcionamento, nos próximos 60, com espaço para a duração pedida. |
+| `ocupacao_bancada(p_inicio, p_dias)` | linhas por dia | Agenda (RF08): OS agendadas, minutos ocupados, capacidade, minutos livres e se o dia lotou. Distribui serviços longos pelas jornadas de trabalho até o prazo. Padrão de 14 dias a partir de hoje. |
+| `sugerir_dia_bancada(p_duracao_min, p_a_partir)` | `DATE` | Primeiro prazo viável dentro dos próximos 90 dias, considerando jornadas consecutivas de funcionamento. |
 | `lotacao_oficina()` | 1 linha | Espaço físico (RN05): máquinas ainda na oficina, limite e se passou do limite. |
+| `abrir_pedido_aprovado` | `JSONB` | Abre a OS com orçamento aprovado e grava itens, acessórios e histórico na mesma transação. O identificador do formulário torna o reenvio idempotente. |
 | `preencher_triagem_pelo_servico()` | gatilho | Copia do serviço a modalidade e, se faltar, a duração da OS (RN02). |

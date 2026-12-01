@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  TIPO_TEMPO,
-  TIPO_TEMPO_LABEL,
-  type ConfiguracaoOficina,
-  type Servico,
-  type TipoTempo,
-} from "@costuraos/shared";
+import { TIPO_TEMPO, type ConfiguracaoOficina, type Servico, type TipoTempo } from "@costuraos/shared";
 import { Pencil, Plus, Power, Save, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -46,11 +40,14 @@ const DIAS_SEMANA = [
 
 type FiltroCatalogo = "todos" | "ativos" | "inativos";
 
+type UnidadeDuracao = "horas" | "dias" | "minutos";
+
 interface ServicoFormState {
   id: string | null;
   nome: string;
   classificacao_tempo: TipoTempo;
-  duracao_minutos: string;
+  duracao: string;
+  unidade: UnidadeDuracao;
   preco_base: string;
 }
 
@@ -58,8 +55,9 @@ const FORM_INICIAL: ServicoFormState = {
   id: null,
   nome: "",
   classificacao_tempo: "rapido_40min",
-  duracao_minutos: "40",
-  preco_base: "60",
+  duracao: "1",
+  unidade: "horas",
+  preco_base: "",
 };
 
 function ConfiguracaoCapacidadeCard({ config }: { config: ConfiguracaoOficina }) {
@@ -218,31 +216,36 @@ export function ServicosPage() {
   }
 
   function abrirEdicao(servico: Servico) {
+    const jornada = configuracao?.capacidade_diaria_min;
+    let unidade: UnidadeDuracao = "minutos";
+    let duracao = servico.duracao_minutos;
+    if (jornada && duracao % jornada === 0) {
+      unidade = "dias";
+      duracao /= jornada;
+    } else if (duracao % 60 === 0) {
+      unidade = "horas";
+      duracao /= 60;
+    }
     setForm({
       id: servico.id,
       nome: servico.nome,
       classificacao_tempo: servico.classificacao_tempo,
-      duracao_minutos: String(servico.duracao_minutos),
+      duracao: String(duracao),
+      unidade,
       preco_base: String(servico.preco_base),
     });
     setModalAberto(true);
   }
 
-  function handleMudarModalidade(novaModalidade: TipoTempo) {
-    setForm((atual) => {
-      const duracaoPadrao = novaModalidade === "rapido_40min" ? "40" : "240";
-      const usaPadraoAnterior = atual.duracao_minutos === "40" || atual.duracao_minutos === "240";
-      return {
-        ...atual,
-        classificacao_tempo: novaModalidade,
-        duracao_minutos: !atual.id && usaPadraoAnterior ? duracaoPadrao : atual.duracao_minutos,
-      };
-    });
-  }
-
   async function handleSalvarServico(event: React.FormEvent) {
     event.preventDefault();
-    const duracao = Number.parseInt(form.duracao_minutos, 10);
+    const minutosPorUnidade = { horas: 60, minutos: 1, dias: configuracao?.capacidade_diaria_min };
+    const fator = minutosPorUnidade[form.unidade];
+    const duracao = Math.round(Number(form.duracao) * (fator ?? 0));
+    if (!Number.isSafeInteger(duracao) || duracao < 1 || duracao > 2147483647) {
+      toast.error("Informe uma duração válida de pelo menos um minuto.");
+      return;
+    }
     const precoTexto = form.preco_base.trim().replace(",", ".");
     const preco = precoTexto === "" ? 0 : Number.parseFloat(precoTexto);
 
@@ -362,10 +365,18 @@ export function ServicosPage() {
                       <Badge
                         variant={servico.classificacao_tempo === "rapido_40min" ? "secondary" : "outline"}
                       >
-                        {TIPO_TEMPO_LABEL[servico.classificacao_tempo]}
+                        {servico.classificacao_tempo === "rapido_40min" ? "Rápido" : "Complexo"}
                       </Badge>
                     </TableCell>
-                    <TableCell>{formatarMinutos(servico.duracao_minutos)}</TableCell>
+                    <TableCell>
+                      {configuracao && servico.duracao_minutos % configuracao.capacidade_diaria_min === 0
+                        ? Intl.NumberFormat("pt-BR", {
+                            style: "unit",
+                            unit: "day",
+                            unitDisplay: "long",
+                          }).format(servico.duracao_minutos / configuracao.capacidade_diaria_min)
+                        : formatarMinutos(servico.duracao_minutos)}
+                    </TableCell>
                     <TableCell>{formatarMoeda(servico.preco_base)}</TableCell>
                     <TableCell>
                       <Badge variant={servico.ativo ? "default" : "outline"}>
@@ -405,32 +416,43 @@ export function ServicosPage() {
         </CardContent>
       </Card>
 
-      {carregandoConfig && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Carregando configuração da oficina…
-        </p>
-      )}
-      {erroConfig && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          Não foi possível carregar a configuração de capacidade da oficina.
-        </p>
-      )}
-      {configuracao && (
-        <ConfiguracaoCapacidadeCard
-          key={`${configuracao.atualizado_em}-${configuracao.capacidade_diaria_min}-${configuracao.limite_maquinas_simultaneas}`}
-          config={configuracao}
-        />
-      )}
-
-      <ConviteOperadoresCard />
+      <details className="rounded-xl border border-border bg-card">
+        <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 font-semibold text-navy focus-visible:outline-ring">
+          Funcionamento da oficina
+        </summary>
+        <div className="px-3 pb-3">
+          {carregandoConfig && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Carregando configuração da oficina…
+            </p>
+          )}
+          {erroConfig && (
+            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              Não foi possível carregar a configuração de capacidade da oficina.
+            </p>
+          )}
+          {configuracao && (
+            <ConfiguracaoCapacidadeCard
+              key={`${configuracao.atualizado_em}-${configuracao.capacidade_diaria_min}-${configuracao.limite_maquinas_simultaneas}`}
+              config={configuracao}
+            />
+          )}
+        </div>
+      </details>
+      <details className="rounded-xl border border-border bg-card">
+        <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 font-semibold text-navy focus-visible:outline-ring">
+          Acesso da equipe
+        </summary>
+        <div className="px-3 pb-3">
+          <ConviteOperadoresCard />
+        </div>
+      </details>
 
       <Dialog open={modalAberto} onOpenChange={setModalAberto}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{form.id ? "Editar serviço" : "Novo serviço do catálogo"}</DialogTitle>
-            <DialogDescription>
-              A modalidade e a duração estimam automaticamente a ocupação diária da bancada.
-            </DialogDescription>
+            <DialogDescription>A duração e o preço serão usados na abertura do pedido.</DialogDescription>
           </DialogHeader>
 
           <form className="flex flex-col gap-4" onSubmit={handleSalvarServico}>
@@ -446,16 +468,16 @@ export function ServicosPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="servico-modalidade">Modalidade de triagem</Label>
+              <Label htmlFor="servico-modalidade">Tipo de serviço</Label>
               <select
                 id="servico-modalidade"
                 value={form.classificacao_tempo}
-                onChange={(e) => handleMudarModalidade(e.target.value as TipoTempo)}
+                onChange={(e) => setForm((f) => ({ ...f, classificacao_tempo: e.target.value as TipoTempo }))}
                 className="h-9 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
               >
                 {TIPO_TEMPO.map((tipo) => (
                   <option key={tipo} value={tipo}>
-                    {TIPO_TEMPO_LABEL[tipo]}
+                    {tipo === "rapido_40min" ? "Rápido" : "Complexo"}
                   </option>
                 ))}
               </select>
@@ -463,25 +485,46 @@ export function ServicosPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="servico-duracao">Duração estimada (min)</Label>
+                <Label htmlFor="servico-duracao">Duração</Label>
                 <Input
                   id="servico-duracao"
                   type="number"
-                  min={5}
-                  step={5}
-                  value={form.duracao_minutos}
-                  onChange={(e) => setForm((f) => ({ ...f, duracao_minutos: e.target.value }))}
+                  min="0.000001"
+                  step="any"
+                  value={form.duracao}
+                  onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
                   required
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
+                <Label htmlFor="servico-unidade">Unidade de tempo</Label>
+                <select
+                  id="servico-unidade"
+                  className="h-9 rounded-lg border border-input bg-card px-3 text-sm focus-visible:outline-ring"
+                  value={form.unidade}
+                  onChange={(e) => setForm((f) => ({ ...f, unidade: e.target.value as UnidadeDuracao }))}
+                >
+                  <option value="horas">Horas</option>
+                  <option value="dias" disabled={!configuracao}>
+                    Dias de trabalho
+                  </option>
+                  <option value="minutos">Minutos</option>
+                </select>
+              </div>
+              {form.unidade === "dias" && configuracao && (
+                <p className="col-span-2 text-xs text-muted-foreground">
+                  Cada dia corresponde a {formatarMinutos(configuracao.capacidade_diaria_min)} de bancada.
+                </p>
+              )}
+              <div className="col-span-2 flex flex-col gap-1.5">
                 <Label htmlFor="servico-preco">Preço base (R$)</Label>
                 <Input
                   id="servico-preco"
                   type="number"
                   min={0}
                   step="0.01"
+                  placeholder="0,00"
                   value={form.preco_base}
                   onChange={(e) => setForm((f) => ({ ...f, preco_base: e.target.value }))}
                   required

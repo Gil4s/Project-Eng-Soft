@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Eye, EyeOff, LoaderCircle, Lock, Mail, ShieldCheck } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, LoaderCircle, Lock, Mail, ShieldCheck, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
@@ -208,12 +208,14 @@ export function LoginPage({ version, onSignIn }: LoginPageProps = {}) {
                 )}
               </Button>
 
-              <p className="text-center text-xs text-muted-foreground">
-                Novo operador na oficina?{" "}
-                <Link to="/cadastro" className="font-semibold text-navy underline-offset-4 hover:underline">
-                  Criar conta com convite
-                </Link>
-              </p>
+              {/* Mesmo formato de "Entrar na oficina", em verde, para quem ainda não tem conta. */}
+              <Link
+                to="/cadastro"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-green text-sm font-medium text-[#142544] transition-[background-color,transform] duration-150 ease-out hover:bg-green/85 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.98]"
+              >
+                <UserPlus className="size-4" aria-hidden="true" />
+                Criar conta com convite
+              </Link>
             </form>
           </CardContent>
 

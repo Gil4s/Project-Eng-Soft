@@ -17,10 +17,11 @@ export function useMaquinas(termo: string) {
   });
 }
 
-export function useClientesOpcoesMaquina() {
+export function useClientesOpcoesMaquina(enabled = true) {
   const gateway = useMaquinasGateway();
   return useQuery({
     queryKey: maquinasKeys.clientes,
+    enabled,
     queryFn: () => gateway.listarClientesOpcoes(),
   });
 }
@@ -42,6 +43,7 @@ export function useCriarMaquina() {
     mutationFn: (input: SalvarMaquinaInput) => gateway.criarMaquina(input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: maquinasKeys.todas });
+      void qc.invalidateQueries({ queryKey: ["ordens", "equipamentos"] });
     },
   });
 }
@@ -55,6 +57,7 @@ export function useAtualizarMaquina() {
       gateway.atualizarMaquina(id, input),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: maquinasKeys.todas });
+      void qc.invalidateQueries({ queryKey: ["ordens", "equipamentos"] });
     },
   });
 }

@@ -7,6 +7,18 @@ Uma seção por versão, a mais nova no topo, com título exatamente `# X.Y.Z`.
 Frases diretas e claras para quem opera o balcão da oficina.
 -->
 
+# 1.3.0
+
+Pedidos e Histórico ganharam mais espaço para consultar o calendário e os dados do serviço.
+
+O que muda:
+- O detalhe mostra o mês e o ano da entrada do pedido, com dia da semana, serviço, valor, cliente e situação ao lado.
+- Os cartões ganharam uma miniatura da data. Clique no número da OS para copiar. Selecione o restante do cartão para ver o detalhe.
+- O Histórico começa pelos pedidos finalizados. Use o filtro para consultar todos os pedidos.
+- Cadastre e edite o catálogo em Serviços. Funcionamento da oficina e acesso da equipe ficam em Ajustes.
+- A Agenda fica no botão redondo ao centro da barra. Em Máquinas, o proprietário aparece no cadastro e nos detalhes.
+- O cartão de atualização ficou mais alto, com as novidades à esquerda, as versões anteriores à direita e o botão de fechar em vermelho.
+
 # 1.2.0
 
 O balcão reúne os cadastros, os pedidos e a agenda sem sair da Bancada.

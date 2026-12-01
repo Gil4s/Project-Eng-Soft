@@ -1092,6 +1092,7 @@ O sistema foi implementado em um monorepo TypeScript com **Clean Architecture si
 - **Cartões e arraste:** todos os cartões têm o mesmo tamanho e são pintados pela situação do serviço. Ao arrastar, um rastro liga o ponto de origem ao ponteiro, as colunas permitidas ficam destacadas e o aviso explica onde soltar ou por que não é possível.
 - **Simulador (temporário):** botão na barra da janela que, depois de confirmar, apaga o movimento da oficina e monta um cenário com ordens em todas as etapas (ADR-011).
 - **Modal sobreposto Abrir Serviço:** acionado por botão principal na Bancada e atalhos em Clientes, Máquinas e Agenda, mantendo triagem pelo catálogo, sugestão de prazo pela duração do catálogo, descrição opcional dos acessórios, aprovação do orçamento antes de enviar, etiqueta térmica (58 mm / 80 mm) e comprovante no WhatsApp, sem siglas técnicas na interface.
+- **Financeiro por pedido:** Bancada, Pedidos e Histórico mostram o valor do serviço. O detalhe informa serviços, peças, desconto, pagamentos e movimentações.
 - **Agenda em Calendário Mapa de Calor e 3 Próximas Entregas:** consulta mensal via `ocupacao_bancada`, intensidade visual progressiva até vermelho conforme a lotação do dia, modal com as demandas do dia e painel lateral ao vivo com as 3 entregas mais próximas a partir de hoje.
 - **Distribuição e atualização automática:** instalador NSIS personalizado em português, notas de versão integradas (`docs/release/NOVIDADES.md`), publicação automatizada no repositório público `Gil4s/costuraos-releases` e verificação de assinatura criptográfica Ed25519 em cada atualização.
 - **Portal do Cliente e Agenda Online (`costuraos-portal.vercel.app`):** interface mobile-first com 3 abas (*Acompanhar OS*, *Agenda Online* pública + fila Realtime para operários autenticados e *Conta* com cadastro protegido por convite e confirmação via código OTP de 6 dígitos por SMTP customizado).
@@ -1118,7 +1119,7 @@ O botão de atualizações fica verde quando o aplicativo está em dia e azul ao
 
 - **Gestão contínua (Kanban):** a equipe adotou fluxo contínuo em quadro único no Trello (`CosturaOS`), com limite de 2 cards em andamento por integrante, miniquadros internos de Back end e Front end e entregas incrementais (`v0.1.0` a `v0.6.0` na `develop`, culminando na `v1.0.0` na `main`).
 - **Git Flow e revisão:** branches protegidas (`main` e `develop`), uma branch pessoal por integrante (`dev/<nome>`), Conventional Commits validados por hook local e CI, merge exclusivamente por *merge commit* e revisão obrigatória do Tech Lead.
-- **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, 43 suítes com 207 testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
+- **Qualidade automatizada:** pipeline GitHub Actions com 3 jobs obrigatórios (`commits`, `web` e `rust`), executando `tsc -b`, `oxlint`, Prettier, 44 suítes com 208 testes automatizados Web (Vitest), `cargo fmt`, `cargo clippy` com `-D warnings` e 7 testes unitários em Rust (`cargo test`).
 
 # Apêndice A — Dicionário de dados {-}
 

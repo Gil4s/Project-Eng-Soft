@@ -70,11 +70,15 @@ describe("BancadaPage (CSU05 — 4 colunas simplificadas)", () => {
   it("oferece ações diretas por etapa e envia Pronta para a tela de Entrega", async () => {
     renderizar(
       criarBancadaGatewayMemoria({
-        ordens: [ordem("1", { status: "em_bancada" }), ordem("2", { status: "pronta" })],
+        ordens: [ordem("1", { status: "em_bancada", valor_total: 125 }), ordem("2", { status: "pronta" })],
       }),
     );
 
     const cartaoEmConserto = await screen.findByRole("article", { name: "OS-2026-1" });
+    expect(within(cartaoEmConserto).getByText("R$ 125,00")).toBeTruthy();
+    expect(
+      within(cartaoEmConserto).getByRole("link", { name: "Ver detalhes de OS-2026-1" }).getAttribute("href"),
+    ).toBe("/pedidos?os=1");
     const botoes = within(cartaoEmConserto)
       .getAllByRole("button")
       .map((botao) => botao.textContent);

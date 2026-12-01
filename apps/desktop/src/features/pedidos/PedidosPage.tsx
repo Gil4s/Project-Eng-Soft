@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { ValorPedido } from "@/components/ValorPedido";
 import { StatusOSBadge } from "@/components/StatusOSBadge";
 import { Button } from "@/components/ui/button";
 import { useMoverOrdem } from "@/features/bancada/useBancada";
 import { EntregaPage } from "@/features/entrega/EntregaPage";
-import { formatarData, formatarMoeda } from "@/features/entrega/entrega.model";
+import { formatarData } from "@/features/entrega/entrega.model";
 import { EditorOrcamento } from "@/features/orcamento/OrcamentoPage";
-import { HistoricoPage, Paginacao } from "./HistoricoPage";
+import { HistoricoPedido, Paginacao } from "./HistoricoPage";
+import { FinanceiroPedido } from "./FinanceiroPedido";
 import { usePedido, usePedidos, type Pedido } from "./usePedidos";
 
 function DetalhePedido({ pedido, retirada }: { pedido: Pedido; retirada: boolean }) {
@@ -24,15 +26,9 @@ function DetalhePedido({ pedido, retirada }: { pedido: Pedido; retirada: boolean
           {pedido.servico} · {pedido.maquina}
         </p>
         <p className="break-words text-muted-foreground">{pedido.defeito_relatado}</p>
-        <dl className="mt-3 grid grid-cols-2 gap-4 border-t pt-3 text-sm">
-          <div>
-            <dt className="text-muted-foreground">Previsão de entrega</dt>
-            <dd>{formatarData(pedido.previsao_entrega) ?? "A combinar"}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Orçamento</dt>
-            <dd>{formatarMoeda(pedido.valor_total)}</dd>
-          </div>
+        <dl className="mt-3 border-t pt-3 text-sm">
+          <dt className="text-muted-foreground">Previsão de entrega</dt>
+          <dd>{formatarData(pedido.previsao_entrega) ?? "A combinar"}</dd>
         </dl>
         {pedido.status === "recebida" && (
           <Button
@@ -64,8 +60,9 @@ function DetalhePedido({ pedido, retirada }: { pedido: Pedido; retirada: boolean
         />
       )}
       {retirada && <EntregaPage ordemId={pedido.id} />}
-      <div className="print:hidden">
-        <HistoricoPage ordemId={pedido.id} />
+      <div className="space-y-4 print:hidden">
+        <FinanceiroPedido pedido={pedido} />
+        <HistoricoPedido ordemId={pedido.id} />
       </div>
     </section>
   );
@@ -100,12 +97,20 @@ export function PedidosPage() {
               <Link
                 to={"?os=" + encodeURIComponent(p.id)}
                 aria-current={selecionado === p.id ? "true" : undefined}
-                className="block rounded-lg border border-transparent px-3 py-2 text-sm hover:bg-muted aria-current:border-navy/20 aria-current:bg-secondary"
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-lg border border-transparent px-3 py-2 text-sm hover:bg-muted aria-current:border-navy/20 aria-current:bg-secondary"
               >
-                <span className="block font-mono text-xs text-navy">{p.numero_os}</span>
-                <strong className="block break-words">{p.cliente_nome}</strong>
-                <span className="block text-muted-foreground">{p.servico}</span>
-                <StatusOSBadge status={p.status} />
+                <span className="min-w-0">
+                  <span className="block font-mono text-xs text-navy">{p.numero_os}</span>
+                  <strong className="block break-words">{p.servico}</strong>
+                  <span className="block break-words text-muted-foreground">{p.cliente_nome}</span>
+                  <StatusOSBadge status={p.status} />
+                </span>
+                <ValorPedido
+                  status={p.status}
+                  total={p.valor_total}
+                  recebido={p.recebido}
+                  className="text-right"
+                />
               </Link>
             </li>
           ))}

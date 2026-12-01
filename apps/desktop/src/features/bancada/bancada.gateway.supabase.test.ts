@@ -31,6 +31,7 @@ describe("bancada.gateway.supabase", () => {
           duracao_prevista_min: "40",
           previsao_entrega: "2026-11-30T16:00:00.000Z",
           clientes: { nome: "Maria do Carmo" },
+          servicos: { nome: "Regulagem" },
           equipamentos: { marca: "Singer", modelo: "Facilita Pro" },
         },
       ],
@@ -50,6 +51,7 @@ describe("bancada.gateway.supabase", () => {
         duracao_prevista_min: 40,
         previsao_entrega: "2026-11-30T16:00:00.000Z",
         cliente_nome: "Maria do Carmo",
+        servico_nome: "Regulagem",
         maquina: "Singer Facilita Pro",
       },
     ]);

@@ -14,6 +14,7 @@ export interface UpdatePackageAdapter {
   date?: string;
   download(onEvent?: (event: DownloadEventPayload) => void): Promise<void>;
   install(): Promise<void>;
+  close?(): Promise<void>;
 }
 
 export interface UpdaterRuntimeAdapter {
@@ -40,6 +41,7 @@ export function createTauriUpdaterProvider(adapter: UpdaterRuntimeAdapter): Upda
     isChannelConfigured: () => adapter.isChannelConfigured(),
 
     async check(): Promise<AvailableUpdate | null> {
+      await pendingPackage?.close?.().catch(() => undefined);
       pendingPackage = null;
       try {
         pendingPackage = await adapter.check({ timeout: CHECK_TIMEOUT_MS });

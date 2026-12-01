@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BancadaGateway } from "./bancada.gateway";
 import { BancadaGatewayContext } from "./bancada.context";
 import { criarBancadaGatewayMemoria } from "./bancada.gateway.memoria";
@@ -43,7 +43,7 @@ function coluna(nome: string) {
 afterEach(cleanup);
 
 describe("BancadaPage (CSU05 — 4 colunas simplificadas)", () => {
-  it("exibe exatamente 4 colunas ativas e separa finalizadas no modal dedicado", async () => {
+  it("exibe exatamente 4 colunas ativas e oculta entregues", async () => {
     renderizar(
       criarBancadaGatewayMemoria({
         ordens: [
@@ -65,10 +65,6 @@ describe("BancadaPage (CSU05 — 4 colunas simplificadas)", () => {
     expect(within(coluna("Aguardando Peça")).getByText("OS-2026-4")).toBeTruthy();
     expect(within(coluna("Pronta")).getByText("OS-2026-5")).toBeTruthy();
     expect(screen.queryByText("OS-2026-6")).toBeNull();
-
-    // Abre modal de Finalizadas para consultar entregues/recusadas
-    fireEvent.click(screen.getByRole("button", { name: /Finalizadas/i }));
-    expect(await screen.findByText("OS-2026-6")).toBeTruthy();
   });
 
   it("oferece ações diretas por etapa e envia Pronta para a tela de Entrega", async () => {
@@ -89,15 +85,26 @@ describe("BancadaPage (CSU05 — 4 colunas simplificadas)", () => {
     expect(within(cartaoPronta).getByRole("link", { name: /Registrar entrega/ })).toBeTruthy();
   });
 
-  it("move o serviço, grava o histórico e atualiza o painel", async () => {
-    const gateway = criarBancadaGatewayMemoria({ ordens: [ordem("1", { status: "em_bancada" })] });
+  it("atualiza o painel e oferece a mensagem de retirada após confirmar Pronta", async () => {
+    const copiar = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: copiar } });
+    const gateway = criarBancadaGatewayMemoria({
+      ordens: [ordem("1", { status: "em_bancada", servico_nome: "Regulagem" })],
+      agora: () => new Date("2026-12-01T02:30:00Z"),
+    });
     renderizar(gateway);
 
     fireEvent.click(await screen.findByRole("button", { name: /Marcar pronta/ }));
 
-    await waitFor(() => expect(within(coluna("Pronta")).getByText("OS-2026-1")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("OS-2026-1")).toBeTruthy());
     expect(gateway.historico()).toMatchObject([{ status_anterior: "em_bancada", status_novo: "pronta" }]);
-    expect(screen.getByText("OS-2026-1 movida para Pronta.")).toBeTruthy();
+    const popup = await screen.findByRole("dialog", { name: "Avisar cliente da retirada" });
+    fireEvent.click(within(popup).getByRole("button", { name: "Copiar mensagem" }));
+    expect(copiar).toHaveBeenCalledWith(
+      "Olá, Cliente 1! Concluímos seu serviço (Regulagem) no dia 30/11/2026. Seu pedido está pronto para retirada. Até logo!",
+    );
+    fireEvent.click(within(popup).getByRole("button", { name: "Fechar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("avança automaticamente Recebida para Em Diagnóstico em 1 clique ao clicar em Fazer orçamento", async () => {

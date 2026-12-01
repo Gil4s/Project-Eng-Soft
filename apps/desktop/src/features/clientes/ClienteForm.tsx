@@ -12,7 +12,7 @@ import { createCliente, updateCliente } from "./clientesApi";
 
 interface ClienteFormProps {
   clienteInicial?: Cliente | null;
-  onSaved: () => void;
+  onSaved: (cliente: Cliente) => void;
   onCancel: () => void;
 }
 
@@ -40,14 +40,14 @@ export function ClienteForm({ clienteInicial = null, onSaved, onCancel }: Client
   const mutation = useMutation({
     mutationFn: (payload: ReturnType<typeof toNovoCliente>) =>
       clienteInicial ? updateCliente(clienteInicial.id, payload) : createCliente(payload),
-    onSuccess: async () => {
+    onSuccess: async (cliente) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["clientes"] }),
         queryClient.invalidateQueries({ queryKey: ["maquinas", "clientes"] }),
         queryClient.invalidateQueries({ queryKey: ["ordens", "clientes"] }),
       ]);
       toast.success(editando ? "Dados do cliente atualizados." : "Cliente cadastrado com sucesso.");
-      onSaved();
+      onSaved(cliente);
     },
   });
 

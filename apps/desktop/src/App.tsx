@@ -1,11 +1,14 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
 import { LoaderCircle } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { WorkshopSummaryPill } from "@/components/layout/WorkshopSummaryPill";
+import { WorkshopCalendar } from "@/components/layout/WorkshopCalendar";
+import { WorkshopPanels } from "@/components/layout/WorkshopPanels";
+import { BancadaPage } from "@/features/bancada/BancadaPage";
+import type { OrdemAbertaResumo } from "@/features/ordens/ordens.gateway";
 import { Toaster } from "@/components/ui/sonner";
 import { WindowFrame } from "@/components/window/WindowFrame";
 import { LoginPage } from "@/features/login/LoginPage";
@@ -33,16 +36,34 @@ const queryClient = new QueryClient({
 });
 
 // Escuta mudanças em tempo real na tabela ordens_servico (RF08) e atualiza as telas abertas.
-function RealtimeOrdensSync({ ativo }: { ativo: boolean }) {
+function RealtimeOrdensSync({ onReceived }: { onReceived: (id: string) => void }) {
   const qc = useQueryClient();
 
   useEffect(() => {
-    if (!ativo || !isSupabaseConfigured()) return;
+    const seen = new Set<string>();
+    function received(id: unknown) {
+      if (typeof id !== "string" || seen.has(id)) return;
+      seen.add(id);
+      onReceived(id);
+    }
+
+    const unsubscribe = qc.getMutationCache().subscribe((event) => {
+      if (event.type !== "updated" || event.action.type !== "success") return;
+      const key = event.mutation.options.mutationKey;
+      if (key?.[0] === "ordens" && key[1] === "abrir") {
+        const result = event.mutation.state.data as OrdemAbertaResumo;
+        received(result.ordem.id);
+      }
+    });
+
+    if (!isSupabaseConfigured()) return unsubscribe;
 
     const client = getSupabaseClient();
     const canal = client
       .channel("costuraos-ordens-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "ordens_servico" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "ordens_servico" }, (payload) => {
+        if (payload.eventType === "INSERT") received(payload.new.id);
+        void qc.invalidateQueries({ queryKey: ["pedidos"] });
         void qc.invalidateQueries({ queryKey: ["bancada"] });
         void qc.invalidateQueries({ queryKey: ["orcamento"] });
         void qc.invalidateQueries({ queryKey: ["entrega"] });
@@ -52,9 +73,10 @@ function RealtimeOrdensSync({ ativo }: { ativo: boolean }) {
       .subscribe();
 
     return () => {
+      unsubscribe();
       void client.removeChannel(canal);
     };
-  }, [ativo, qc]);
+  }, [onReceived, qc]);
 
   return null;
 }
@@ -72,10 +94,12 @@ function AppShell() {
   const qc = useQueryClient();
   const contextLabel = useWindowContextLabel();
   const runningInTauri = isTauri();
+  const [receivedId, setReceivedId] = useState<string | null>(null);
 
   async function handleSignOut() {
     await signOut();
     qc.clear();
+    setReceivedId(null);
     toast.info("Sessão encerrada.");
   }
 
@@ -117,12 +141,12 @@ function AppShell() {
     const rotasAutenticadas = routes.filter((route) => route.path !== "/login");
     content = (
       <>
-        <RealtimeOrdensSync ativo />
+        <RealtimeOrdensSync onReceived={setReceivedId} />
         <AppLayout
           routes={rotasAutenticadas}
           version={__APP_VERSION__}
           userEmail={userEmail}
-          summarySlot={<WorkshopSummaryPill />}
+          summarySlot={<WorkshopCalendar receivedId={receivedId} />}
           onOpenUpdates={openPanel}
           headerActions={
             !runningInTauri ? (
@@ -136,14 +160,7 @@ function AppShell() {
             void handleSignOut();
           }}
         >
-          <Routes>
-            {rotasAutenticadas.map((route) => (
-              <Route key={route.path} path={route.path} element={route.element} />
-            ))}
-            <Route path="/login" element={<Navigate to="/bancada" replace />} />
-            <Route path="/cadastro" element={<Navigate to="/bancada" replace />} />
-            <Route path="*" element={<Navigate to="/bancada" replace />} />
-          </Routes>
+          <WorkshopPanels routes={rotasAutenticadas} board={<BancadaPage />} />
         </AppLayout>
       </>
     );

@@ -8,14 +8,14 @@
 ## Catálogo de Regras de Negócio (RN)
 
 ### RN01 — Conferência Obrigatória de Acessórios
-- Nenhuma Ordem de Serviço pode avançar do status `Recebida` para `Em Diagnóstico` sem que o formulário de checklist de acessórios periféricos tenha sido preenchido e confirmado pelo operador.
+- Nenhuma Ordem de Serviço pode avançar do status `Recebida` para `Em Diagnóstico` sem conferência de entrada. Na abertura nova, o operador informa se há acessórios e os descreve quando presentes.
 - No ato da entrega final ao cliente, o sistema deve exibir novamente os itens marcados na entrada para conferência mútua antes da baixa definitiva.
 
 ### RN02 — Triagem Obrigatória de Tempo Operacional
 - Toda OS deve receber, na abertura, um serviço do catálogo da oficina. Cada serviço pertence a uma de duas categorias de tempo:
   1. **Serviço Rápido (~40 min):** Ajustes de ponto, troca de agulha/lançadeira, regulagem de tensão, lubrificação preventiva e limpeza superficial. Prazo padrão de entrega: até 24 horas.
   2. **Serviço Complexo (~4 horas):** Problemas eletrônicos em placas-mãe, sincronismo de cabeçote de bordadeiras computadorizadas, substituição de motores, peças sob encomenda. Prazo balizado pela chegada de insumos.
-- A OS herda do serviço a categoria e a duração estimada. O operador pode ajustar a duração prevista daquela OS; a categoria sempre segue o serviço.
+- A OS herda do serviço a categoria e a duração estimada. A duração é configurada no catálogo em minutos, horas ou dias de trabalho. Cada dia equivale à jornada configurada da oficina.
 - Serviço inativo não pode ser usado em OS nova. Serviço já usado em alguma OS não pode ser excluído, só desativado.
 
 ### RN03 — Aprovação Prévia de Orçamento
@@ -27,7 +27,7 @@
 
 ### RN05 — Limite de Capacidade Física de Bancada
 - A capacidade é controlada em duas medidas, ambas configuráveis pela oficina:
-  1. **Tempo de bancada por dia** (ex.: 8 horas): a agenda soma a duração prevista das OS que ainda vão para a bancada no dia da previsão de entrega. Na abertura, o sistema sugere o primeiro dia de funcionamento com espaço para o serviço escolhido.
+  1. **Tempo de bancada por dia** (ex.: 8 horas): a agenda soma a duração prevista das OS que ainda vão para a bancada a partir do prazo e distribui os serviços longos pelas jornadas de funcionamento anteriores. Na abertura, o sistema sugere um prazo compatível com a capacidade.
   2. **Espaço físico** (ex.: 8 máquinas simultâneas): conta as máquinas que ainda estão na oficina, inclusive as prontas à espera do cliente.
 - Ao atingir qualquer um dos limites, um aviso âmbar deve orientar o operador a priorizar OSs em estágio final antes de aceitar novas entradas complexas. O aviso não impede a abertura: o balcão decide.
 

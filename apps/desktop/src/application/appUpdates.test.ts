@@ -49,6 +49,9 @@ describe("appUpdates", () => {
     expect(controller.getState()).toEqual({ kind: "ready_to_install", update });
     expect(resolveUpdateSteps(controller.getState())).toEqual(["done", "done", "idle"]);
 
+    await controller.check();
+    expect(provider.check).toHaveBeenCalledTimes(1);
+    expect(controller.getState()).toEqual({ kind: "ready_to_install", update });
     await controller.install("0.3.1");
     expect(controller.getState()).toEqual({ kind: "installing", update });
     expect(resolveUpdateSteps(controller.getState())).toEqual(["done", "done", "active"]);

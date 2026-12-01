@@ -10,10 +10,11 @@ import {
 } from "lucide-react";
 import novidadesMarkdown from "../../../../../docs/release/NOVIDADES.md?raw";
 import { calculateProgressPercent, formatMegabytes, resolveUpdateSteps } from "@/application/appUpdates";
-import { getRecentReleaseNotes, parseReleaseNotes, summarizeReleaseItem } from "@/application/releaseNotes";
+import { getRecentReleaseNotes, parseReleaseNotes } from "@/application/releaseNotes";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SynthesizedUpdateCard, SynthesizedUpdateProgress } from "./SynthesizedUpdateCard";
+import { ReleaseHistory, ReleaseNotesContent } from "./ReleaseNotesContent";
 import { useUpdates } from "./updateContext";
 
 /**
@@ -27,8 +28,7 @@ export function UpdatesAndAboutDialog() {
 
   if (!panelOpen) return null;
 
-  const recentVersions = getRecentReleaseNotes(novidadesMarkdown, version, 3);
-  const hasCurrentNotes = parseReleaseNotes(novidadesMarkdown, version) !== null;
+  const installedNotes = parseReleaseNotes(novidadesMarkdown, version);
   const steps = resolveUpdateSteps(state);
   const busy = state.kind === "checking" || state.kind === "downloading" || state.kind === "installing";
 
@@ -49,6 +49,15 @@ export function UpdatesAndAboutDialog() {
     state.kind === "installing"
       ? state.update
       : null;
+
+  const displayedNotes = pendingUpdate
+    ? parseReleaseNotes(`# ${pendingUpdate.version}\n\n${pendingUpdate.notes ?? ""}`, pendingUpdate.version)
+    : installedNotes;
+  const priorVersions = installedNotes
+    ? getRecentReleaseNotes(novidadesMarkdown, version, 4)
+        .filter((entry) => entry.version !== displayedNotes?.version)
+        .slice(0, 3)
+    : [];
 
   let statusTitle = "Pronto para verificar atualizações";
   let statusDetail =
@@ -111,6 +120,11 @@ export function UpdatesAndAboutDialog() {
       waves={state.kind === "ready_to_install" || state.kind === "up_to_date"}
       dismissible={state.kind !== "installing"}
       onClose={closePanel}
+      history={
+        priorVersions.length > 0 ? (
+          <ReleaseHistory releases={priorVersions} installedVersion={version} />
+        ) : undefined
+      }
       progress={
         showProgressBlock ? (
           <SynthesizedUpdateProgress
@@ -126,7 +140,7 @@ export function UpdatesAndAboutDialog() {
       actions={
         <>
           <div className="flex items-center gap-2">
-            {hasCurrentNotes && state.kind !== "installing" && (
+            {installedNotes && state.kind !== "installing" && (
               <Button type="button" variant="outline" size="sm" onClick={openWhatsNewPreview}>
                 <Sparkles className="size-3.5 text-green-text" aria-hidden="true" />
                 Novidades da v{version}
@@ -184,75 +198,10 @@ export function UpdatesAndAboutDialog() {
         <p>{statusDetail}</p>
       </div>
 
-      {pendingUpdate?.notes && (
-        <div className="mt-4 space-y-1.5">
-          <p className="text-xs font-bold tracking-wide text-navy uppercase">
-            Novidades da v{pendingUpdate.version}
-          </p>
-          <p className="rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed whitespace-pre-wrap text-slate-600">
-            {pendingUpdate.notes}
-          </p>
-        </div>
-      )}
-
-      {/* Linha do tempo offline das últimas versões */}
-      {recentVersions.length > 0 && (
-        <section aria-labelledby="historico-versoes-titulo" className="mt-4 space-y-2">
-          <h3 id="historico-versoes-titulo" className="text-xs font-bold tracking-wide text-navy uppercase">
-            O que mudou nas últimas versões
-          </h3>
-          <ol className="space-y-3 rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5">
-            {recentVersions.map((entry, idx) => {
-              const isCurrent = entry.version === version;
-              const isLast = idx === recentVersions.length - 1;
-              return (
-                <li key={entry.version} className="relative grid grid-cols-[14px_minmax(0,1fr)] gap-x-3">
-                  <span aria-hidden="true" className="relative flex justify-center">
-                    <span
-                      className={cn(
-                        "relative z-10 mt-1 size-2.5 rounded-full",
-                        isCurrent
-                          ? "bg-green-text ring-4 ring-green/30"
-                          : "border-2 border-slate-300 bg-white",
-                      )}
-                    />
-                    {!isLast && <span className="absolute top-4 -bottom-3 w-px bg-slate-200" />}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-navy tabular-nums">
-                        v{entry.version}
-                      </span>
-                      {isCurrent && (
-                        <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-green-text">
-                          Versão instalada
-                        </span>
-                      )}
-                    </div>
-                    {entry.intro[0] && <p className="mt-0.5 text-xs text-slate-600">{entry.intro[0]}</p>}
-                    {entry.items.length > 0 && (
-                      <ul className="mt-1 space-y-0.5 text-xs text-slate-700">
-                        {entry.items.slice(0, 4).map((item) => (
-                          <li key={item} className="flex gap-1.5">
-                            <span
-                              aria-hidden="true"
-                              className="mt-1.5 size-1 shrink-0 rounded-full bg-navy/50"
-                            />
-                            <span>{summarizeReleaseItem(item)}</span>
-                          </li>
-                        ))}
-                        {entry.items.length > 4 && (
-                          <li className="pl-2.5 text-[11px] text-slate-500">
-                            e mais {entry.items.length - 4} melhorias
-                          </li>
-                        )}
-                      </ul>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+      {displayedNotes && (
+        <section className="mt-5 space-y-3" aria-label="Novidades da versão">
+          <h3 className="text-base font-semibold text-navy">Novidades da versão {displayedNotes.version}</h3>
+          <ReleaseNotesContent notes={displayedNotes} />
         </section>
       )}
     </SynthesizedUpdateCard>

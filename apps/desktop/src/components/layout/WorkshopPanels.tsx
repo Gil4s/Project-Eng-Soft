@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { AppRouteItem } from "./AppLayout";
+import { cn } from "@/lib/utils";
 
 interface Props {
   routes: (AppRouteItem & { element: ReactNode })[];
@@ -14,6 +15,8 @@ export function WorkshopPanels({ routes, board }: Props) {
   const navigate = useNavigate();
   const title = useRef<HTMLHeadingElement>(null);
   const panel = routes.find((route) => route.path === location.pathname && route.path !== "/bancada");
+  const pedidos = panel?.path === "/pedidos" || panel?.path === "/historico";
+  const amplo = pedidos || panel?.path === "/agenda";
   const onBoard = location.pathname === "/bancada";
   const boardLocation = onBoard ? location : "/bancada";
   let redirect: string | undefined;
@@ -63,7 +66,12 @@ export function WorkshopPanels({ routes, board }: Props) {
                   ).find((link) => link.getClientRects().length > 0)
                 );
               }}
-              className="workshop-panel flex h-[min(90dvh,900px)] max-h-dvh w-[min(96vw,1400px)] max-w-none flex-col gap-0 overflow-hidden p-0 max-sm:h-dvh max-sm:w-screen max-sm:rounded-none sm:max-w-none"
+              className={cn(
+                "workshop-panel flex max-h-dvh max-w-none flex-col gap-0 overflow-hidden p-0 max-sm:h-dvh max-sm:w-screen max-sm:rounded-none sm:max-w-none",
+                amplo
+                  ? "h-[min(97dvh,1100px)] w-[min(98vw,1650px)]"
+                  : "h-[min(90dvh,900px)] w-[min(96vw,1400px)]",
+              )}
             >
               <DialogHeader className="shrink-0 border-b border-border bg-card px-4 py-4 sm:px-6">
                 <DialogTitle ref={title} tabIndex={-1} className="flex items-center gap-2 outline-none">
@@ -73,7 +81,10 @@ export function WorkshopPanels({ routes, board }: Props) {
               </DialogHeader>
               <div
                 key={panel.path}
-                className="workshop-panel-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-paper p-3 sm:p-5"
+                className={cn(
+                  "workshop-panel-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-paper p-3 sm:p-5",
+                  pedidos && "md:overflow-hidden",
+                )}
               >
                 {panel.element}
               </div>

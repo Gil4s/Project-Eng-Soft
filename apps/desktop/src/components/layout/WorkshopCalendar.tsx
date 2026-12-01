@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, Package } from "lucide-react";
+import { Package } from "lucide-react";
 import { NavLink } from "react-router";
 
 const monthFormat = new Intl.DateTimeFormat("pt-BR", { month: "short" });
@@ -24,7 +24,13 @@ export function WorkshopCalendar({ receivedId }: { receivedId: string | null }) 
   }, [receivedId]);
 
   return (
-    <NavLink to="/agenda" className="workshop-calendar" aria-label="Abrir agenda" aria-haspopup="dialog">
+    <NavLink
+      to="/agenda"
+      className="workshop-calendar"
+      aria-label="Abrir agenda"
+      aria-haspopup="dialog"
+      title={`Agenda · ${dayFormat.format(today)}`}
+    >
       <span className="workshop-calendar-sheet" aria-hidden="true">
         <span className="workshop-calendar-month">{monthFormat.format(today).replace(".", "")}</span>
         <strong>{today.getDate()}</strong>
@@ -34,13 +40,12 @@ export function WorkshopCalendar({ receivedId }: { receivedId: string | null }) 
           </span>
         )}
       </span>
-      <span className="min-w-0 text-left">
-        <strong className="block text-sm leading-tight text-navy">Agenda</strong>
-        <span className="block truncate text-[11px] text-muted-foreground">
-          {arriving ? "Pedido recebido" : dayFormat.format(today)}
+      <strong className="workshop-calendar-label">Agenda</strong>
+      {arriving && (
+        <span className="workshop-calendar-arrival" aria-hidden="true">
+          Pedido recebido
         </span>
-      </span>
-      <ChevronDown size={14} aria-hidden="true" className="text-muted-foreground" />
+      )}
       <span className="sr-only" role="status">
         {arriving ? "Novo pedido recebido." : ""}
       </span>

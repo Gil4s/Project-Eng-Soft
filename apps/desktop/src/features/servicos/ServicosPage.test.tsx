@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ServicosGatewayContext } from "./servicos.context";
 import type { ServicosGateway } from "./servicos.gateway";
+import { AjustesPage } from "@/features/ajustes/AjustesPage";
 import { ServicosPage } from "./ServicosPage";
 
 afterEach(cleanup);
@@ -67,13 +68,11 @@ function criarGatewayFake(): ServicosGateway {
   };
 }
 
-function renderizar(gateway: ServicosGateway) {
+function renderizar(gateway: ServicosGateway, pagina = <ServicosPage />) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <ServicosGatewayContext.Provider value={gateway}>
-        <ServicosPage />
-      </ServicosGatewayContext.Provider>
+      <ServicosGatewayContext.Provider value={gateway}>{pagina}</ServicosGatewayContext.Provider>
     </QueryClientProvider>,
   );
 }
@@ -95,7 +94,7 @@ describe("ServicosPage (CSU12)", () => {
     });
   });
 
-  it("cadastra novo serviço e atualiza capacidade da oficina (RN05)", async () => {
+  it("cadastra novo serviço no catálogo", async () => {
     const gateway = criarGatewayFake();
     renderizar(gateway);
 
@@ -116,14 +115,22 @@ describe("ServicosPage (CSU12)", () => {
       });
     });
 
-    fireEvent.click(screen.getByText("Funcionamento da oficina"));
+    expect(screen.queryByText("Funcionamento da oficina")).toBeNull();
+  });
+
+  it("mostra funcionamento e acesso da equipe em Ajustes e salva a capacidade", async () => {
+    const gateway = criarGatewayFake();
+    renderizar(gateway, <AjustesPage />);
+    await screen.findByText("Funcionamento da oficina");
+    expect(screen.getByText("Acesso da equipe")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Novo serviço" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Tempo de bancada por dia (minutos)"), {
       target: { value: "420" },
     });
     fireEvent.change(screen.getByLabelText("Limite físico (máquinas na oficina)"), {
       target: { value: "10" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Salvar capacidade" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar funcionamento" }));
 
     await waitFor(() => {
       expect(gateway.atualizarConfiguracao).toHaveBeenCalledWith(

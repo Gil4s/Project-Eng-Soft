@@ -2,19 +2,43 @@
 # que o app instalado usa para se atualizar sozinho. A versão vem de apps/desktop/package.json.
 # O código é privado, então a release vai para o repositório público Gil4s/costuraos-releases
 # (ADR-008). O Secret RELEASES_TOKEN é um token com permissão de escrita só nesse repositório.
+# Para publicar com hora marcada, rode este workflow à mão marcando `rascunho` e depois use o
+# workflow Publicar versão (ADR-010). Rascunho não chega aos computadores.
 name: Release
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      rascunho:
+        description: "Gerar como rascunho, sem distribuir aos computadores"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
+  conferir:
+    name: conferir a versão
+    runs-on: ubuntu-latest
+    outputs:
+      gerar: ${{ steps.versao.outputs.gerar }}
+    steps:
+      - uses: actions/checkout@v5
+      # Um merge sem versão nova não refaz o instalador nem publica um rascunho que está esperando.
+      - id: versao
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          EVENTO: ${{ github.event_name }}
+          RASCUNHO: ${{ inputs.rascunho }}
+        run: bash scripts/conferir-versao-release.sh
+
   windows:
     name: instalador Windows
+    needs: conferir
+    if: needs.conferir.outputs.gerar == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -54,6 +78,6 @@ jobs:
           tagName: v__VERSION__
           releaseName: CosturaOS v__VERSION__
           releaseBody: ${{ steps.notas.outputs.body }}
-          releaseDraft: false
+          releaseDraft: ${{ inputs.rascunho == true }}
           prerelease: false
           includeUpdaterJson: true

@@ -302,6 +302,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           options: {
             data: {
               nome: input.name.trim(),
+              // O banco confere o convite e autoriza a conta; sem ele, a conta não acessa nada.
+              convite: input.inviteCode.trim(),
             },
           },
         });

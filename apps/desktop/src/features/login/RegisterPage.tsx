@@ -340,7 +340,7 @@ export function RegisterPage({ version, onSignUp, onVerifyCode, onResendCode }: 
                         id="cadastro-convite"
                         type="text"
                         autoComplete="off"
-                        placeholder="Ex.: COSTURA-2026"
+                        placeholder="Código fornecido pela oficina"
                         className="h-10 pl-9 font-mono uppercase"
                         aria-invalid={errors.inviteCode ? true : undefined}
                         disabled={isSubmitting}

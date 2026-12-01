@@ -32,6 +32,7 @@ describe("bancada.gateway.supabase", () => {
           previsao_entrega: "2026-11-30T16:00:00.000Z",
           clientes: { nome: "Maria do Carmo" },
           servicos: { nome: "Regulagem" },
+          valor_total: "125.50",
           equipamentos: { marca: "Singer", modelo: "Facilita Pro" },
         },
       ],
@@ -52,6 +53,7 @@ describe("bancada.gateway.supabase", () => {
         previsao_entrega: "2026-11-30T16:00:00.000Z",
         cliente_nome: "Maria do Carmo",
         servico_nome: "Regulagem",
+        valor_total: 125.5,
         maquina: "Singer Facilita Pro",
       },
     ]);

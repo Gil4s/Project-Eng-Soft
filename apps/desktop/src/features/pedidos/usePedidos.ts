@@ -1,11 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import type { StatusOS } from "@costuraos/shared";
+import type { ItemServicoPeca, Pagamento, StatusOS } from "@costuraos/shared";
 import { extrairRelacao, formatarNomeMaquina } from "@/infrastructure/authSession";
 import { getSupabaseClient } from "@/infrastructure/supabase";
 
 const TAMANHO_PAGINA = 20;
 const CAMPOS =
-  "id, numero_os, status, data_entrada, previsao_entrega, valor_total, defeito_relatado, clientes(nome), servicos(nome), equipamentos(marca, modelo)";
+  "id, numero_os, status, data_entrada, previsao_entrega, valor_total, defeito_relatado, clientes(nome), servicos(nome), equipamentos(marca, modelo), pagamentos(id, metodo, status, valor, data_pagamento)";
+const CAMPOS_DETALHE =
+  CAMPOS +
+  ", valor_servicos, valor_pecas, valor_desconto, itens_servico_peca(id, tipo, descricao, quantidade, subtotal)";
+
+type PagamentoPedido = Pick<Pagamento, "id" | "metodo" | "status" | "valor" | "data_pagamento">;
+type ItemPedido = Pick<ItemServicoPeca, "id" | "tipo" | "descricao" | "quantidade" | "subtotal">;
 
 interface LinhaPedido {
   id: string;
@@ -14,13 +20,23 @@ interface LinhaPedido {
   data_entrada: string;
   previsao_entrega: string | null;
   valor_total: number;
+  pagamentos: PagamentoPedido[] | null;
   defeito_relatado: string;
   clientes: { nome: string } | null;
   servicos: { nome: string } | null;
   equipamentos: { marca: string; modelo: string } | null;
 }
 
+interface LinhaDetalhePedido extends LinhaPedido {
+  valor_servicos: number;
+  valor_pecas: number;
+  valor_desconto: number;
+  itens_servico_peca: ItemPedido[] | null;
+}
+
 function lerPedido(linha: LinhaPedido) {
+  const pagamentos = (linha.pagamentos ?? []).map((p) => ({ ...p, valor: Number(p.valor) }));
+  const aprovados = pagamentos.filter((p) => p.status === "aprovado");
   return {
     id: linha.id,
     numero_os: linha.numero_os,
@@ -29,13 +45,27 @@ function lerPedido(linha: LinhaPedido) {
     previsao_entrega: linha.previsao_entrega,
     defeito_relatado: linha.defeito_relatado,
     valor_total: Number(linha.valor_total),
+    recebido: aprovados.length
+      ? aprovados.reduce((centavos, p) => centavos + Math.round(p.valor * 100), 0) / 100
+      : null,
+    pagamentos,
     cliente_nome: extrairRelacao(linha.clientes)?.nome ?? "Cliente",
     maquina: formatarNomeMaquina(extrairRelacao(linha.equipamentos)),
     servico: extrairRelacao(linha.servicos)?.nome ?? "Serviço",
   };
 }
 
-export type Pedido = ReturnType<typeof lerPedido>;
+function lerDetalhePedido(linha: LinhaDetalhePedido) {
+  return {
+    ...lerPedido(linha),
+    servicos: Number(linha.valor_servicos),
+    pecas: Number(linha.valor_pecas),
+    desconto: Number(linha.valor_desconto),
+    itens: (linha.itens_servico_peca ?? []).map((item) => ({ ...item, subtotal: Number(item.subtotal) })),
+  };
+}
+
+export type Pedido = ReturnType<typeof lerDetalhePedido>;
 
 export function usePedidos(pagina: number) {
   return useQuery({
@@ -65,34 +95,31 @@ export function usePedido(id: string | null) {
     queryFn: async () => {
       const { data, error } = await getSupabaseClient()
         .from("ordens_servico")
-        .select(CAMPOS)
+        .select(CAMPOS_DETALHE)
         .eq("id", id!)
         .maybeSingle();
       if (error) throw new Error(error.message);
-      return data ? lerPedido(data as unknown as LinhaPedido) : null;
+      return data ? lerDetalhePedido(data as unknown as LinhaDetalhePedido) : null;
     },
   });
 }
 
 interface Movimento {
   id: string;
-  ordem_servico_id: string;
   status_novo: StatusOS;
   data_mudanca: string;
   observacao: string | null;
-  ordens_servico: { numero_os: string } | null;
 }
 
-export function useMovimentos(pagina: number, ordemId?: string) {
+export function useMovimentos(pagina: number, ordemId: string) {
   return useQuery({
-    queryKey: ["pedidos", "historico", ordemId ?? "todas", pagina],
+    queryKey: ["pedidos", "historico", ordemId, pagina],
     queryFn: async () => {
-      let query = getSupabaseClient()
-        .from("historico_status")
-        .select("id, ordem_servico_id, status_novo, data_mudanca, observacao, ordens_servico(numero_os)");
-      if (ordemId) query = query.eq("ordem_servico_id", ordemId);
       const inicio = pagina * TAMANHO_PAGINA;
-      const { data, error } = await query
+      const { data, error } = await getSupabaseClient()
+        .from("historico_status")
+        .select("id, status_novo, data_mudanca, observacao")
+        .eq("ordem_servico_id", ordemId)
         .order("data_mudanca", { ascending: false })
         .order("id")
         .range(inicio, inicio + TAMANHO_PAGINA);

@@ -10,6 +10,7 @@ Operação da oficina em painéis sobre a Bancada. Documentação de entrega **v
 
 - Abertura de pedido com orçamento aprovado, acessórios em texto e cadastros no mesmo formulário. A ordem, os itens e o histórico são gravados juntos.
 - Duração configurada no catálogo em minutos, horas ou dias de trabalho. A agenda distribui a carga pelos dias de funcionamento.
+- Histórico por pedido com valor em destaque, separação entre orçamento e pagamento recebido e detalhe dos itens e pagamentos.
 - Calendário central com sinal de novo pedido, painel de Pedidos com entrega e histórico e mensagem de retirada para copiar.
 - Atualizador com ícone de download, indicador verde ou azul e checagem a cada cinco minutos. O pacote baixado é preservado entre checagens.
 - Botão de criação de conta com convite em destaque no login.

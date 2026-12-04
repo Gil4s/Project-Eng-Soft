@@ -100,6 +100,12 @@ def build_reference(path):
     styles["Image Caption"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     if "TOC Heading" in styles:
         style_font(styles["TOC Heading"], 18, NAVY, bold=True)
+    if "Verbatim Char" in styles:
+        vc = styles["Verbatim Char"]
+        vc.font.name = "Consolas"
+        vc.element.rPr.rFonts.set(qn("w:eastAsia"), "Consolas")
+        vc.font.size = Pt(8.5)
+        vc.font.color.rgb = NAVY
 
     footer = sec.footer.paragraphs[0] if sec.footer.paragraphs else sec.footer.add_paragraph()
     footer.text = ""
@@ -167,8 +173,10 @@ def fit_table_columns(doc):
             pref_w.append(max(longest_text * CHAR_CM + CELL_PADDING_CM, min_w[-1]))
         if sum(pref_w) <= TEXT_WIDTH_CM:
             widths = [w * TEXT_WIDTH_CM / sum(pref_w) for w in pref_w]
+        elif sum(min_w) > TEXT_WIDTH_CM:
+            widths = [m * TEXT_WIDTH_CM / sum(min_w) for m in min_w]
         else:
-            spare = max(TEXT_WIDTH_CM - sum(min_w), 0)
+            spare = TEXT_WIDTH_CM - sum(min_w)
             extra = [p - m for p, m in zip(pref_w, min_w)]
             total_extra = sum(extra) or 1
             widths = [m + spare * e / total_extra for m, e in zip(min_w, extra)]

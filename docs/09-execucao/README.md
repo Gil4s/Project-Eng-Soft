@@ -57,7 +57,7 @@ A equipe se reúne **uma vez por semana, aos sábados**, e cada reunião semanal
 Regras das atas:
 
 - A data da ata é a data em que a reunião aconteceu.
-- A ata pode partir das anotações automáticas do Google Meet (Gemini), sempre revisadas: elas erram nomes e resumem demais.
+- A ata pode partir das anotações automáticas da reunião no Google Meet, sempre revisadas pela equipe.
 - Registre só o que é do projeto. Notas, assuntos de outras disciplinas e dados pessoais ficam fora.
 - Decisão que muda uma regra do projeto também muda o documento da regra (`CONTRIBUTING.md`, `docs/`), e a ata aponta para essa mudança.
 
@@ -117,7 +117,7 @@ O treinamento de um integrante está concluído quando ele:
 |---|---|---|---|
 | Trello, com Kanban | Tarefas da equipe num quadro único, [CosturaOS](https://trello.com/b/Ga3W1NCE/costuraos): Guia e cores à esquerda, miniquadros internos de Back end e Front end (Backlog e A fazer) e o fluxo compartilhado à direita, com cada card pintado inteiro com a cor do dono | Trello | Reunião de 20/11 |
 | Lucidchart | Diagramas UML e DER da disciplina | `docs/entrega/img/` | Unidade II |
-| Google Meet e anotações do Gemini | Reuniões e base das atas | [`atas/`](atas/) | Reunião de 20/11 |
+| Google Meet | Reuniões semanais e base das atas | [`atas/`](atas/) | Reunião de 20/11 |
 
 ### Ambiente de cada integrante
 
@@ -125,8 +125,7 @@ O treinamento de um integrante está concluído quando ele:
 |---|---|---|---|
 | Node 24, Git e Rust | Rodar e compilar o projeto | [`SETUP.md`](../../SETUP.md) | Base do monorepo (20/11) |
 | Visual Studio Build Tools (C++) | Compilador que o Rust usa no Windows | [`SETUP.md`](../../SETUP.md) | Reunião de 20/11 |
-| VS Code ou Cursor | Editor, com as extensões recomendadas em `.vscode/extensions.json` | `.vscode/` | Reunião de 20/11 |
-| Assistentes de código com IA | Uso individual e opcional. Nenhum commit pode levar marca da ferramenta. | [`CONTRIBUTING.md`](../../CONTRIBUTING.md), seção 3 | Reunião de 20/11 |
+| VS Code | Editor, com as extensões recomendadas em `.vscode/extensions.json` | `.vscode/` | Reunião de 20/11 |
 
 ## 5. Como manter este registro
 

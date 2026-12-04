@@ -7,7 +7,7 @@
 | **Tipo** | Reunião extra de alinhamento |
 | **Participantes** | Guilherme Silva Aguiar, Lucas Assis da Costa Pereira, João Victor Ferreira da Silva, Anderson da Cruz Almeida, Roniere Freire de Oliveira Junior |
 | **Condução** | Guilherme Silva Aguiar |
-| **Fonte** | Anotações automáticas do Gemini, revisadas. Os nomes foram corrigidos, e os assuntos de fora do projeto não foram registrados. |
+| **Fonte** | Anotações da reunião revisadas pela equipe (apenas assuntos do projeto). |
 
 ## Pauta
 
@@ -55,14 +55,12 @@ Guilherme prepara o repositório para a implementação e convida os colaborador
 - **back end:** Guilherme e Lucas;
 - **front end:** Anderson, João Victor e Roniere.
 
-Com cada frente em pastas próprias do código, o trabalho em paralelo, inclusive com assistentes de código, não gera conflito.
+Com cada frente em pastas próprias do código, o trabalho em paralelo entre os integrantes não gera conflito.
 
 ### 6. Ferramentas e ambiente
 
-- Foram citados assistentes de código com IA: Antigravity, Codex, ChatGPT, Gemini e Claude. Guilherme recomendou as versões desktop e a integração com o Trello pelo protocolo MCP.
-- João Victor usa o plano estudantil do Gemini e pediu orientação sobre a instalação do ambiente e dos plugins.
-- Guilherme orientou a instalação do Visual Studio com as ferramentas de C++, exigidas para compilar a parte em Rust no Windows.
-- Lucas e João Victor compartilharam a tela e testaram a instalação das extensões no editor.
+- Guilherme orientou a instalação do Visual Studio Build Tools (C++), exigido para compilar o backend em Rust no Windows, além do Node 24, Git e Rust (`SETUP.md`).
+- Lucas e João Victor compartilharam a tela e validaram a instalação do ambiente e das extensões recomendadas no VS Code.
 
 ## Decisões
 

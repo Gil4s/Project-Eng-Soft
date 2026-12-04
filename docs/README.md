@@ -3,9 +3,9 @@
 > **Disciplina:** Engenharia de Software (UFERSA 2026.2)  
 > **Sistema:** CosturaOS — Gestão Especializada de Manutenção de Máquinas de Costura e Bordar  
 > **Tech Lead & Arquiteto:** Guilherme Silva Aguiar (Gil)  
-> **Guia de Contexto para Agentes de IA e Desenvolvedores**
+> **Guia de Documentação Técnica do Repositório**
 
-Este diretório contém toda a documentação viva, formal e técnica do projeto CosturaOS, estruturada de forma modular para guiar tanto os desenvolvedores da equipe quanto agentes autônomos de Inteligência Artificial (Claude Code, Cursor, Codex, Antigravity).
+Este diretório reúne toda a documentação de engenharia, modelagem, arquitetura, banco de dados e execução do projeto **CosturaOS**, estruturada de forma modular para apoiar o desenvolvimento e a manutenção do sistema.
 
 ---
 
@@ -43,9 +43,8 @@ docs/
 ├── entrega/                                   # Documentação oficial de entrega (versão 4.6)
 │   ├── documentacao-costuraos.md              # Fonte do documento (editar aqui)
 │   ├── CosturaOS_Documentacao_Engenharia_Software.docx / .pdf  # Gerados por scripts/build_documentacao.py
+│   ├── separados/                             # 5 documentos individuais em PDF
 │   └── img/                                   # Diagramas exportados do Lucidchart (versão enxuta)
-├── 07-prompts-ia/
-│   └── CLAUDE_LUCIDCHART_PROMPT.md            # Prompt otimizado para gerar os 5 diagramas no Lucidchart
 ├── 08-frontend/
 │   └── guia-de-componentes.md                 # Onde buscar componentes prontos, como adaptar e limites de uso
 ├── 09-execucao/
@@ -54,15 +53,8 @@ docs/
 │   ├── roteiro-demonstracao.md                # Roteiro de demonstração ao vivo dos requisitos funcionais
 │   ├── treinamento-git-flow.md                # Treinamento da equipe: branches, ciclo do card, testes e correção urgente
 │   └── atas/                                  # Uma ata por reunião (AAAA-MM-DD-assunto.md) e o modelo
-└── dist-pdf/                                  # Caderno oficial de PDFs gerados para a disciplina
-    ├── 00_Documento_Completo_Consolidado.pdf
-    ├── 01_Visao_e_Escopo.pdf
-    ├── 02_Levantamento_Requisitos.pdf
-    ├── 03_Diagrama_Casos_de_Uso_UML.pdf
-    ├── 04_Diagrama_Classes_UML.pdf
-    ├── 05_Diagrama_Entidade_Relacionamento_DER.pdf
-    ├── 06_Arquitetura_e_Estados_OS.pdf
-    └── 07_Guia_Tarefas_Equipe_e_Cronograma.pdf
+└── release/
+    └── NOVIDADES.md                           # Notas das versões exibidas no app e no canal de atualização
 ```
 
 ---

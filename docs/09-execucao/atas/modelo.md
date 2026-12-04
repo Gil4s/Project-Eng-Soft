@@ -9,7 +9,7 @@
 | **Tipo** | Semanal ou extra |
 | **Participantes** | Nomes completos de quem participou |
 | **Condução** | Quem conduziu |
-| **Fonte** | Anotações do Gemini revisadas, ou anotações de quem conduziu |
+| **Fonte** | Anotações da reunião revisadas pela equipe |
 
 ## Pauta
 

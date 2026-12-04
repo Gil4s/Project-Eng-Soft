@@ -1,6 +1,6 @@
 # Como contribuir
 
-Regras de trabalho da equipe do CosturaOS. Valem para todos, inclusive para quem usa ferramentas de IA para escrever código.
+Regras de trabalho, versionamento e revisão de código da equipe do CosturaOS.
 
 ## 1. Fluxo de trabalho: Kanban
 
@@ -94,14 +94,12 @@ tipo(escopo): descrição curta no imperativo
 
 Exemplos: `feat(clientes): add phone search`, `fix(bancada): block move to em_bancada without approval`.
 
-**Proibido marca de ferramenta.** Nenhum commit pode ter `Co-Authored-By` de IA (Claude, Copilot, Cursor, ChatGPT, Gemini…) nem linhas como "Generated with…". Co-autoria entre **pessoas da equipe** é permitida.
+**Co-autoria da equipe:** quando mais de um integrante colabora numa entrega, registre os co-autores com `Co-authored-by: Nome <email>` no rodapé do commit. Mensagens fora do padrão ou com assinaturas automáticas de ferramentas externas são recusadas.
 
 Essas regras são **automáticas**:
 
 - o hook de commit (instalado no `npm install`) recusa a mensagem fora do padrão;
 - o CI confere todos os commits do PR.
-
-Se uma ferramenta acrescentar a marca, desligue a opção de co-autoria ou atribuição nas configurações dela.
 
 ## 4. Pull Requests
 

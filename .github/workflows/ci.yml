@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-      - name: Conventional Commits e sem marca de IA
+      - name: Conventional Commits
         run: node scripts/check-pr-commits.mjs ${{ github.event.pull_request.base.sha }}
 
   web:

@@ -115,11 +115,11 @@ Project-Eng-Soft/
 2. **Configure as variáveis de ambiente** (copie os arquivos `.env.example` para `.env` em `apps/desktop/` e `apps/portal/` e informe `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` do projeto Supabase; nunca commite `.env`).
 3. **Execute as aplicações em modo de desenvolvimento:**
    ```bash
-   # Interface web do aplicativo de balcão (Vite)
-   npm run dev:desktop
+   # Interface web do aplicativo de balcão (Vite, sem compilar Rust)
+   npm run dev:desktop:web
 
    # Aplicativo desktop nativo no Windows (Tauri v2 + Rust)
-   npm run tauri -w @costuraos/desktop -- dev
+   npm run dev:desktop
 
    # Portal público do cliente e agenda online
    npm run dev:portal

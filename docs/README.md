@@ -34,12 +34,13 @@ docs/
 │   ├── schema.sql                             # DDL executável para PostgreSQL / Supabase
 │   └── dicionario-de-dados.md                 # Descrição das tabelas, tipos e restrições
 ├── 05-arquitetura/
-│   ├── arquitetura-sistema.md                 # Visão geral, camadas e tecnologias
-│   └── decisoes-arquiteturais.md              # ADRs (Vite, Supabase, Tauri, WhatsApp, Mercado Pago)
+│   ├── arquitetura-sistema.md                 # Visão geral, tecnologias, pastas, fluxo e responsabilidades
+│   └── decisoes-arquiteturais.md              # ADRs (ADR-001 a ADR-011)
 ├── 06-metodologia-cronograma/
-│   ├── cronograma-ufersa.md                   # Calendário acadêmico, sprints e datas de entrega
+│   ├── backlog.md                             # Backlog atualizado: histórias de usuário, priorização e status
+│   ├── cronograma-ufersa.md                   # Calendário acadêmico, marcos Kanban e datas de entrega
 │   └── equipe-e-papeis.md                     # Atribuições dos 5 membros e regras de review
-├── entrega/                                   # Documentação oficial de entrega (versão 4.1)
+├── entrega/                                   # Documentação oficial de entrega (versão 4.6)
 │   ├── documentacao-costuraos.md              # Fonte do documento (editar aqui)
 │   ├── CosturaOS_Documentacao_Engenharia_Software.docx / .pdf  # Gerados por scripts/build_documentacao.py
 │   └── img/                                   # Diagramas exportados do Lucidchart (versão enxuta)
@@ -49,6 +50,8 @@ docs/
 │   └── guia-de-componentes.md                 # Onde buscar componentes prontos, como adaptar e limites de uso
 ├── 09-execucao/
 │   ├── README.md                              # Registro de execução: linha do tempo, reuniões, treinamento e tecnologias
+│   ├── alinhamento-v0.6.0.md                  # Divisão de tarefas e alinhamento da equipe
+│   ├── roteiro-demonstracao.md                # Roteiro de demonstração ao vivo dos requisitos funcionais
 │   ├── treinamento-git-flow.md                # Treinamento da equipe: branches, ciclo do card, testes e correção urgente
 │   └── atas/                                  # Uma ata por reunião (AAAA-MM-DD-assunto.md) e o modelo
 └── dist-pdf/                                  # Caderno oficial de PDFs gerados para a disciplina

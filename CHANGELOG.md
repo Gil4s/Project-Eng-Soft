@@ -77,7 +77,7 @@ Primeira versão oficial de produção promovida de `develop` para `main`, conso
 
 ### Corrigido
 
-- **Documentação de arquitetura, cronograma e prompts (`docs/05-arquitetura/`, `docs/06-metodologia-cronograma/`, `docs/07-prompts-ia/CLAUDE_LUCIDCHART_PROMPT.md`):** status de ADR-006/ADR-007 atualizado para aprovado e implementado, versão do React ajustada para React 19, marcos do Kanban marcados como concluídos e delimitador externo Markdown do prompt do Lucidchart corrigido para renderização limpa.
+- **Documentação de arquitetura e cronograma (`docs/05-arquitetura/`, `docs/06-metodologia-cronograma/`):** status de ADR-006/ADR-007 atualizado para aprovado e implementado, versão do React ajustada para React 19 e marcos do Kanban marcados como concluídos.
 
 ## [0.6.0] — 29/11/2026
 

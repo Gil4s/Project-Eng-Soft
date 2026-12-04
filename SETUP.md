@@ -66,8 +66,8 @@ cp apps/desktop/.env.example apps/desktop/.env
 cp apps/portal/.env.example apps/portal/.env
 ```
 
-- **Login de teste:** todos usam a mesma conta, `teste@example.com`. A senha vem no mesmo e-mail. Não existe cadastro público de usuários.
-- **Dados de demonstração:** clientes, máquinas e OS fictícios (OS de 9001 a 9009). No portal, teste com `OS-2026-9001` e os dígitos `1234`. Para recriar com datas atualizadas, o Guilherme roda `supabase/seed/demo.sql`.
+- **Acesso da equipe:** operadores autenticam-se com e-mail e senha; novos operadores criam conta em `/cadastro` usando o código de convite da oficina (definido em **Ajustes → Acesso da equipe**) e confirmação por código OTP de 6 dígitos enviado por e-mail (`ADR-009`).
+- **Dados de demonstração:** clientes, máquinas e OS fictícios (OS de 9001 a 9009). No portal, teste com `OS-2026-9001` e os dígitos `1234`. Para recriar com datas atualizadas, use o botão **Simulador** na barra do aplicativo ou rode `supabase/seed/demo.sql`.
 
 ## 6. Conferir o ambiente
 
@@ -95,7 +95,7 @@ Quem só quer usar o app, sem programar, instala a última versão publicada em 
 
 ### Cadastro de operadores e e-mail de confirmação
 
-O app possui tela de cadastro (`/cadastro`) protegida pelo **código de convite da oficina**. Não existe código padrão: um operador define o convite em **Serviços → Convite para novos operadores** e passa somente à equipe. O banco confere o convite no cadastro, e conta sem convite válido não acessa os dados (ADR-009). Nunca escreva o código no repositório, no Trello ou em mensagem aberta.
+O app possui tela de cadastro (`/cadastro`) protegida pelo **código de convite da oficina**. Não existe código padrão: um operador define o convite em **Ajustes → Acesso da equipe** e passa somente à equipe. O banco confere o convite no cadastro, e conta sem convite válido não acessa os dados (ADR-009). Nunca escreva o código no repositório, no Trello ou em mensagem aberta.
 
 Para ativar o envio real de e-mail no Supabase:
 
